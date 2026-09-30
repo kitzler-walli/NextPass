@@ -16,6 +16,10 @@ struct KeeForgeApp: App {
     @State private var macLockMonitor = MacLockMonitor()
     @State private var macWindowCloseGuard = MacWindowCloseGuard()
     @State private var browserBridge: BrowserBridgeServer?
+    #if KEEFORGE_AUTO_TYPE
+    @State private var autoTypeTargetTracker: AutoTypeTargetTracker
+    @State private var autoTypeCoordinator: AutoTypeCoordinator
+    #endif
     #else
     @State private var isShowingAppSettings = false
     #endif
@@ -24,6 +28,11 @@ struct KeeForgeApp: App {
 
     init() {
         AutoFillDiagnostics.migrateLegacyLogLocation()
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        let tracker = AutoTypeTargetTracker()
+        _autoTypeTargetTracker = State(initialValue: tracker)
+        _autoTypeCoordinator = State(initialValue: AutoTypeCoordinator(environment: .live(workspace: tracker)))
+        #endif
         #if os(iOS)
         WatchSyncService.shared.activate()
         #endif
@@ -52,6 +61,12 @@ struct KeeForgeApp: App {
             // toolbar and would otherwise sit flush with the window's bottom.
             .frame(minWidth: 900, minHeight: 620)
             .focusedSceneValue(\.databaseViewModel, activeDatabaseViewModel)
+            #if KEEFORGE_AUTO_TYPE
+            .environment(autoTypeCoordinator)
+            .sheet(isPresented: $autoTypeCoordinator.isShowingPermissionPrompt) {
+                AutoTypePermissionView(permission: autoTypeCoordinator.permission)
+            }
+            #endif
             #else
             // App-owned Settings sheet (⌘, / the Mac-compat toolbar gear),
             // above the root so it survives the lock/unlock root swap.
@@ -111,10 +126,18 @@ struct KeeForgeApp: App {
         return windowGroup
             .defaultSize(width: 1080, height: 700)
             .commands {
+                #if KEEFORGE_AUTO_TYPE
+                KeeForgeCommands(
+                    listViewModel: listViewModel,
+                    activeDatabaseViewModel: $activeDatabaseViewModel,
+                    autoTypeCoordinator: autoTypeCoordinator
+                )
+                #else
                 KeeForgeCommands(
                     listViewModel: listViewModel,
                     activeDatabaseViewModel: $activeDatabaseViewModel
                 )
+                #endif
                 #if KEEFORGE_DIRECT_DOWNLOAD
                 CommandGroup(after: .appInfo) {
                     CheckForUpdatesCommand()
@@ -175,7 +198,14 @@ struct KeeForgeApp: App {
         let activeViewModel = $activeDatabaseViewModel
         let listViewModel = self.listViewModel
 
-        macLockMonitor.onLockTriggered = { _ in
+        #if KEEFORGE_AUTO_TYPE
+        let autoTypeCoordinator = self.autoTypeCoordinator
+        autoTypeTargetTracker.start()
+        #endif
+        macLockMonitor.onLockTriggered = { trigger in
+            #if KEEFORGE_AUTO_TYPE
+            autoTypeCoordinator.handleLockTrigger(trigger)
+            #endif
             activeViewModel.wrappedValue?.handleSceneDidEnterBackground()
         }
         macLockMonitor.onDidBecomeActive = {

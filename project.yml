@@ -138,6 +138,7 @@ targets:
           - "AppSupport/MacLockMonitor.swift"
           - "AppSupport/MacWindowCloseGuard.swift"
           - "BrowserBridge/**"
+          - "AutoType/**"
       - path: KeeForge/ViewModels
         excludes: ["README.md", "CLAUDE.md", "AGENTS.md"]
       - path: KeeForge/Views
@@ -178,6 +179,9 @@ targets:
         SPARKLE_INSTALLER_LAUNCHER_SERVICE: ""
         SWIFT_EMIT_LOC_STRINGS: "YES"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+        # Auto-Type's gate. To ship it in the direct download only, drop it here
+        # and on KeeForgeMacTests, not in project-direct.yml.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_AUTO_TYPE
     dependencies:
       - target: KeeForgeMacAutoFill
         embed: true
@@ -520,6 +524,7 @@ targets:
         TEST_TARGET_NAME: KeeForgeMac
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/NextPass.app/Contents/MacOS/NextPass"
         BUNDLE_LOADER: "$(TEST_HOST)"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_AUTO_TYPE
     # Same raw-catalog copy as on KeeForgeTests (see the comment there):
     # LocalizationTests compiles into this bundle too, and reads the five raw
     # .xcstrings sources from Bundle(for:), so they must travel with the Mac

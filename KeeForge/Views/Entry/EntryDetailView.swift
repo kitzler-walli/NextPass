@@ -302,6 +302,10 @@ struct EntryDetailView: View {
                                 CloudSyncWarningButton(message: warningText)
                             }
 
+                            #if os(macOS) && KEEFORGE_AUTO_TYPE
+                            AutoTypeEntryAction(entryID: entryID, viewModel: viewModel, placement: .toolbar)
+                            #endif
+
                             if viewModel.isReadOnly == false {
                                 Button("Edit") {
                                     guard let currentEntry = viewModel.entry(withID: entryID),

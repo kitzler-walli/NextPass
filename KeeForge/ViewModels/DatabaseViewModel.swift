@@ -1040,6 +1040,21 @@ final class DatabaseViewModel {
         return resolvingFieldReferences(plaintext)
     }
 
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    /// A snapshot that resolves Auto-Type values off the main actor, the same
+    /// way `resolvedPassword(for:)` does; nil while locked.
+    func autoTypeFieldResolver() -> AutoTypeFieldResolver? {
+        guard let sessionKey else { return nil }
+        return AutoTypeFieldResolver(sessionKey: sessionKey, references: currentFieldReferenceResolver())
+    }
+
+    /// Whether the entry and its groups allow Auto-Type; false for an unknown entry.
+    func isAutoTypeEnabled(forEntryID entryID: UUID) -> Bool {
+        _ = contentRevision
+        return currentRootGroup?.isAutoTypeEnabled(forEntryID: entryID) ?? false
+    }
+    #endif
+
     private func currentFieldReferenceResolver() -> FieldReferenceResolver {
         if let fieldReferenceResolver { return fieldReferenceResolver }
         let resolver = FieldReferenceResolver(entries: currentRootGroup?.allEntries ?? [], sessionKey: sessionKey)

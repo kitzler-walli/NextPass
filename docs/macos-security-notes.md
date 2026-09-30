@@ -363,6 +363,41 @@ What bounds it:
   extension allowed; it learns nothing else. Local malware with
   that reach can also read the screen and keystrokes (see below).
 
+## Auto-Type
+
+Perform Auto-Type (⇧⌘V, `KeeForge/Services/AutoType/`) types an entry's
+username and password into the previously active app as synthetic keystrokes.
+It is compiled only with `KEEFORGE_AUTO_TYPE`, so it can be dropped from the App
+Store build alone. What bounds it:
+
+- The only permission is the post-event privilege (`CGPreflightPostEventAccess`
+  / `CGRequestPostEventAccess`), listed under Privacy & Security ▸
+  Accessibility. Sandboxed apps may post events with it; NextPass does not use
+  the AX API and asks for no Screen Recording. Without it NextPass explains
+  and posts nothing. No entitlement or Info.plist key was added for it; that
+  still has to be confirmed on a sandboxed Developer ID build and an App Store
+  build before release.
+- The plan (the entry's effective Auto-Type sequence with its fields filled
+  in, `{REF:}` resolved as copying does, `{TOTP}` computed) is built while the
+  vault is unlocked, behind the same Touch ID gate as copying a password when
+  it types the password or a protected field, and only then does focus move.
+  A sequence that does not parse, or names a missing field, types nothing. It lives only in the typing task.
+  The strict "lock when another app becomes active" policy therefore locks the
+  vault as NextPass hides without stopping the typing; screen lock, sleep,
+  screensaver, user switching, and closing the last window cancel it at once.
+- NextPass never types into itself, stops if the frontmost app changes before
+  any keystroke, and does not type at all while another app holds Secure Event
+  Input (`IsSecureEventInputEnabled()`), e.g. Terminal's Secure Keyboard Entry.
+- Characters are posted on the key that types them on the current keyboard
+  layout (with the Unicode string attached), so remote-desktop and VM clients
+  that forward keycodes receive the real key; characters the layout lacks go
+  out as a Unicode string only.
+- Residual: typed characters are ordinary key events. The receiving app sees
+  them, and so does any process allowed to monitor input (an event tap with
+  Input Monitoring or Accessibility access). An app that becomes frontmost in
+  the start delay's half second is caught; a window switch *inside* the same
+  target app is not, because window titles need Screen Recording.
+
 ## Sparkle update channel — direct builds only
 
 Attack surface the iOS app never had, and it exists in exactly one of the two

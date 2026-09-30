@@ -18,6 +18,9 @@ extension FocusedValues {
 struct KeeForgeCommands: Commands {
     let listViewModel: DatabaseListViewModel
     @Binding var activeDatabaseViewModel: DatabaseViewModel?
+    #if KEEFORGE_AUTO_TYPE
+    let autoTypeCoordinator: AutoTypeCoordinator
+    #endif
     @FocusedValue(\.databaseViewModel) private var focusedDatabaseViewModel
 
     /// Prefer the focused scene's session; fall back to the app's active
@@ -151,6 +154,20 @@ struct KeeForgeCommands: Commands {
             }
             .keyboardShortcut("t", modifiers: [.command, .shift])
             .disabled(selectedEntry?.totpConfig == nil || viewModel?.sessionKey == nil)
+
+            #if KEEFORGE_AUTO_TYPE
+            Divider()
+
+            Button("Perform Auto-Type") {
+                guard let viewModel, let entry = selectedEntry else { return }
+                autoTypeCoordinator.start(entryID: entry.id, in: viewModel)
+            }
+            .keyboardShortcut("v", modifiers: [.command, .shift])
+            .disabled(
+                autoTypeCoordinator.isRunning
+                    || selectedEntry.map { viewModel?.isAutoTypeEnabled(forEntryID: $0.id) == true } != true
+            )
+            #endif
 
             Divider()
 

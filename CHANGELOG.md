@@ -4,6 +4,7 @@
 
 ### New Features
 
+- Mac: Auto-Type an entry's username and password into the previous app with ⇧⌘V, for apps where paste and AutoFill don't work. Auto-Type follows custom Auto-Type sequences and disabled groups from your database, including delays, special keys, and one-time codes.
 - Mac: fill passwords in Brave and Chrome with the new NextPass browser extension. It lists the entries for the site you're on, searches your whole database, and fills the login; the database stays in NextPass. Turn on Settings → AutoFill → Allow Browser Extension; the first time a browser connects, NextPass asks you to allow it after checking that its code matches the one in the browser.
 - Merge two entries: right-click an entry (long-press on iPhone and iPad) and choose "Merge Into Another Entry…", then search or browse your folders for the entry to keep. It keeps its own title, username, password and website and gains what it lacks — a passkey, verification code, extra websites, fields, tags and notes. A preview shows what changes, and the merged entry goes to the Recycle Bin.
 - When you save a new passkey, choose where it goes: add it to the site's existing login entry (so password and passkey live in one entry, as in KeePassXC), or create a new entry in the group you pick. An existing entry with the same user name is suggested automatically.

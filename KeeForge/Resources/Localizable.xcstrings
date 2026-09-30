@@ -2608,6 +2608,46 @@
         }
       }
     },
+    "After allowing NextPass there, choose Perform Auto-Type again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle nach dem Erlauben von NextPass dort erneut „Auto-Type ausführen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de permitir NextPass allí, elige de nuevo «Ejecutar escritura automática»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après avoir autorisé NextPass, choisissez à nouveau « Lancer la saisie automatique »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そこで NextPass を許可したら、もう一度「自動入力を実行」を選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在那里允许 NextPass 后，请再次选择“执行自动输入”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在那裡允許 NextPass 後，請再次選擇「執行自動輸入」。"
+          }
+        }
+      }
+    },
     "After you click Create, choose the %@ folder for the encrypted .kdbx database." : {
       "localizations" : {
         "de" : {
@@ -3008,6 +3048,86 @@
         }
       }
     },
+    "Allow NextPass to Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass das Eingeben erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que NextPass escriba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser NextPass à saisir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass に入力を許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许 NextPass 输入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 NextPass 輸入"
+          }
+        }
+      }
+    },
+    "Allow Typing…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeben erlauben …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir escritura…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser la saisie…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力を許可…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许输入…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許輸入…"
+          }
+        }
+      }
+    },
     "Allow Unencrypted FTP" : {
       "localizations" : {
         "de" : {
@@ -3084,6 +3204,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許未加密的 HTTP"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允許"
+          }
+        }
+      }
+    },
+    "Another app came to the front, so NextPass stopped typing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App ist in den Vordergrund gekommen, daher hat NextPass die Eingabe angehalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app pasó al primer plano, así que NextPass dejó de escribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app est passée au premier plan, NextPass a donc arrêté la saisie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のアプリが前面に来たため、NextPass は入力を中止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用切换到了前台，因此 NextPass 停止了输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個 App 切換到了前景，因此 NextPass 停止了輸入。"
+          }
+        }
+      }
+    },
+    "Another app has Secure Keyboard Entry turned on, which blocks typed input. Nothing was typed. Turn it off in that app (in Terminal: Terminal ▸ Secure Keyboard Entry) and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App hat die sichere Tastatureingabe aktiviert, die eingegebene Zeichen blockiert. Es wurde nichts eingegeben. Deaktiviere sie in dieser App (im Terminal: Terminal ▸ Sichere Tastatureingabe) und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app tiene activada la entrada segura por teclado, que bloquea lo que se escribe. No se ha escrito nada. Desactívala en esa app (en Terminal: Terminal ▸ Entrada segura por teclado) y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app a activé la saisie sécurisée au clavier, qui bloque la frappe. Rien n'a été saisi. Désactivez-la dans cette app (dans Terminal : Terminal ▸ Saisie sécurisée au clavier) et réessayez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のアプリでキーボード入力のセキュリティ保護がオンになっているため、入力がブロックされます。何も入力されていません。そのアプリでオフにしてから（ターミナルの場合：ターミナル ▸ キーボード入力のセキュリティ保護）、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用开启了安全键盘输入，这会阻止模拟输入。未输入任何内容。请在该应用中将其关闭（在“终端”中：终端 ▸ 安全键盘输入），然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個 App 開啟了安全鍵盤輸入，這會阻擋模擬輸入。未輸入任何內容。請在該 App 中將其關閉（在「終端機」中：終端機 ▸ 安全鍵盤輸入），然後再試一次。"
           }
         }
       }
@@ -3804,6 +4044,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動鎖定時限"
+          }
+        }
+      }
+    },
+    "Auto-Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escritura automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie automatique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入"
+          }
+        }
+      }
+    },
+    "Auto-Type Is Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type ist deaktiviert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escritura automática desactivada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie automatique désactivée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力はオフです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入已關閉"
+          }
+        }
+      }
+    },
+    "Auto-Type is turned off for this entry or one of its groups." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type ist für diesen Eintrag oder eine seiner Gruppen deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La escritura automática está desactivada para esta entrada o uno de sus grupos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie automatique est désactivée pour cette entrée ou l'un de ses groupes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この項目またはその親グループのいずれかで自動入力がオフになっています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此条目或其所在的某个群组已关闭自动输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此項目或其所在的某個群組已關閉自動輸入。"
+          }
+        }
+      }
+    },
+    "Auto-Type password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort per Auto-Type eingeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir la contraseña automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir automatiquement le mot de passe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを自動入力"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入密碼"
+          }
+        }
+      }
+    },
+    "Auto-Type Stopped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type angehalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escritura automática detenida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie automatique interrompue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力を中止しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入已停止"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入已停止"
+          }
+        }
+      }
+    },
+    "Auto-Type types an entry's username and password into the app you were using, as if you typed them yourself. macOS asks you once to allow this under Privacy & Security ▸ Accessibility." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type gibt Benutzername und Passwort eines Eintrags in die App ein, die du zuletzt verwendet hast – so, als würdest du sie selbst tippen. macOS fragt einmalig nach der Erlaubnis unter Datenschutz & Sicherheit ▸ Bedienungshilfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La escritura automática escribe el nombre de usuario y la contraseña de una entrada en la app que estabas usando, como si los escribieras tú. macOS te pide una sola vez que lo permitas en Privacidad y seguridad ▸ Accesibilidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie automatique tape le nom d'utilisateur et le mot de passe d'une entrée dans l'app que vous utilisiez, comme si vous les tapiez vous-même. macOS vous demande une seule fois de l'autoriser dans Confidentialité et sécurité ▸ Accessibilité."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力は、項目のユーザ名とパスワードを直前に使っていたアプリに、自分でタイプしたかのように入力します。macOS から「プライバシーとセキュリティ ▸ アクセシビリティ」で一度だけ許可を求められます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入会将条目的用户名和密码输入到你之前使用的应用中，就像你亲自键入一样。macOS 会在“隐私与安全性 ▸ 辅助功能”中请你授权一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入會將項目的使用者名稱和密碼輸入到你先前使用的 App 中，就像你親自鍵入一樣。macOS 會在「隱私權與安全性 ▸ 輔助使用」中請你授權一次。"
           }
         }
       }
@@ -16256,6 +16736,46 @@
         }
       }
     },
+    "Invalid Auto-Type Sequence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültige Auto-Type-Sequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secuencia de escritura automática no válida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séquence de saisie automatique non valide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力シーケンスが無効です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入序列无效"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入序列無效"
+          }
+        }
+      }
+    },
     "Invalid File" : {
       "localizations" : {
         "de" : {
@@ -19617,6 +20137,52 @@
         }
       }
     },
+    "NextPass doesn't support “{%@}” at position %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass unterstützt „{%1$@}“ an Position %2$lld nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NextPass doesn't support “{%1$@}” at position %2$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass no admite «{%1$@}» en la posición %2$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass ne prend pas en charge « {%1$@} » à la position %2$lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass は位置 %2$lld の「{%1$@}」に対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 不支持位置 %2$lld 处的“{%1$@}”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 不支援位置 %2$lld 的「{%1$@}」。"
+          }
+        }
+      }
+    },
     "NextPass has no local copy of this database yet. Open it once while online, then try exporting again." : {
       "localizations" : {
         "de" : {
@@ -20653,6 +21219,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niels Ferguson Twofish 實作"
+          }
+        }
+      }
+    },
+    "No App to Type Into" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine App zum Eingeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna app donde escribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app où saisir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力先のアプリがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可输入的应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可輸入的 App"
           }
         }
       }
@@ -21697,6 +22303,46 @@
         }
       }
     },
+    "Not Allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erlaubt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non autorisée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未允許"
+          }
+        }
+      }
+    },
     "Note: Dropbox may warn that NextPass has low number of users. That is normal for an indie app. NextPass is open source and will only use the database file you choose to open or create." : {
       "localizations" : {
         "de" : {
@@ -21773,6 +22419,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "備註"
+          }
+        }
+      }
+    },
+    "Nothing to Auto-Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts für Auto-Type"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que escribir automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à saisir automatiquement"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力する内容がありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可自动输入的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可自動輸入的內容"
           }
         }
       }
@@ -22658,6 +23344,46 @@
         }
       }
     },
+    "Open System Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes del Sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages Système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定を開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開系統設定"
+          }
+        }
+      }
+    },
     "Open-source components and their licenses are listed in Settings › About › Acknowledgments." : {
       "localizations" : {
         "de" : {
@@ -23334,6 +24060,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "待處理的上傳衝突"
+          }
+        }
+      }
+    },
+    "Perform Auto-Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type ausführen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutar escritura automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer la saisie automatique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力を実行"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行自动输入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "執行自動輸入"
+          }
+        }
+      }
+    },
+    "Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ Accessibility. The receiving app, and any app that monitors keyboard input, sees the typed characters." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Auto-Type ausführen“ (⇧⌘V) gibt Benutzername und Passwort des ausgewählten Eintrags in die App ein, die du zuletzt verwendet hast. macOS führt die Berechtigung unter Datenschutz & Sicherheit ▸ Bedienungshilfen. Die empfangende App und jede App, die Tastatureingaben überwacht, sieht die eingegebenen Zeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Ejecutar escritura automática» (⇧⌘V) escribe el nombre de usuario y la contraseña de la entrada seleccionada en la app que estabas usando. macOS muestra este permiso en Privacidad y seguridad ▸ Accesibilidad. La app que recibe la escritura, y cualquier app que supervise el teclado, ve los caracteres escritos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Lancer la saisie automatique » (⇧⌘V) tape le nom d'utilisateur et le mot de passe de l'entrée sélectionnée dans l'app que vous utilisiez. macOS affiche cette autorisation dans Confidentialité et sécurité ▸ Accessibilité. L'app qui reçoit la saisie, et toute app qui surveille le clavier, voit les caractères tapés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自動入力を実行」（⇧⌘V）は、選択した項目のユーザ名とパスワードを直前に使っていたアプリに入力します。この許可は macOS の「プライバシーとセキュリティ ▸ アクセシビリティ」に表示されます。入力先のアプリと、キーボード入力を監視するアプリは、入力された文字を見ることができます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“执行自动输入”（⇧⌘V）会将所选条目的用户名和密码输入到你之前使用的应用中。macOS 在“隐私与安全性 ▸ 辅助功能”中列出此权限。接收输入的应用以及任何监视键盘输入的应用都能看到输入的字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「執行自動輸入」（⇧⌘V）會將所選項目的使用者名稱和密碼輸入到你先前使用的 App 中。macOS 在「隱私權與安全性 ▸ 輔助使用」中列出此權限。接收輸入的 App 以及任何監視鍵盤輸入的 App 都能看到輸入的字元。"
           }
         }
       }
@@ -26620,6 +27426,46 @@
         }
       }
     },
+    "Secure Keyboard Entry Is On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichere Tastatureingabe ist aktiv"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada segura por teclado está activada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie sécurisée au clavier est activée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボード入力のセキュリティ保護がオンです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全键盘输入已开启"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全鍵盤輸入已開啟"
+          }
+        }
+      }
+    },
     "Secure random data could not be generated." : {
       "localizations" : {
         "de" : {
@@ -28620,6 +29466,46 @@
         }
       }
     },
+    "Switch to the app you want to type into, then come back to NextPass and choose Perform Auto-Type." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechsle zu der App, in die du eingeben möchtest, kehre dann zu NextPass zurück und wähle „Auto-Type ausführen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia a la app en la que quieres escribir, vuelve a NextPass y elige «Ejecutar escritura automática»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passez à l'app dans laquelle vous voulez saisir, puis revenez dans NextPass et choisissez « Lancer la saisie automatique »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力先のアプリに切り替えてから NextPass に戻り、「自動入力を実行」を選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到要输入的应用，然后回到 NextPass 并选择“执行自动输入”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到要輸入的 App，然後回到 NextPass 並選擇「執行自動輸入」。"
+          }
+        }
+      }
+    },
     "Symbols" : {
       "localizations" : {
         "de" : {
@@ -29456,6 +30342,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取目前的金鑰檔案。請重新選取或清除它，然後再試一次。"
+          }
+        }
+      }
+    },
+    "The current keyboard layout has no key for “%@”, so it can't be pressed with a modifier. Nothing was typed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das aktuelle Tastaturlayout hat keine Taste für „%@“, daher kann sie nicht mit einer Sondertaste gedrückt werden. Es wurde nichts eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distribución de teclado actual no tiene ninguna tecla para «%@», así que no se puede pulsar con una tecla modificadora. No se ha escrito nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La disposition de clavier actuelle n'a aucune touche pour « %@ », elle ne peut donc pas être utilisée avec une touche de modification. Rien n'a été saisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のキーボードレイアウトには「%@」のキーがないため、修飾キーと一緒に押せません。何も入力されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前键盘布局中没有可输入“%@”的按键，因此无法与修饰键一起按下。未输入任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前的鍵盤配置中沒有可輸入「%@」的按鍵，因此無法與輔助鍵一起按下。未輸入任何內容。"
           }
         }
       }
@@ -30341,6 +31267,46 @@
         }
       }
     },
+    "The modifier at position %lld must be followed by a key or character." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf die Sondertaste an Position %lld muss eine Taste oder ein Zeichen folgen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tecla modificadora de la posición %lld debe ir seguida de una tecla o un carácter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche de modification à la position %lld doit être suivie d'une touche ou d'un caractère."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld の修飾キーの後にはキーまたは文字が必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 处的修饰键后面必须跟一个按键或字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 的輔助鍵後面必須接著一個按鍵或字元。"
+          }
+        }
+      }
+    },
     "The new database could not be verified after encryption." : {
       "localizations" : {
         "de" : {
@@ -30458,6 +31424,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新的主金鑰已上傳，但本機副本無法更新。雲端檔案現在需要新的主金鑰。"
+          }
+        }
+      }
+    },
+    "The number in “{%@}” at position %lld is invalid or too large." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahl in „{%1$@}“ an Position %2$lld ist ungültig oder zu groß."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The number in “{%1$@}” at position %2$lld is invalid or too large."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número de «{%1$@}» en la posición %2$lld no es válido o es demasiado grande."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nombre dans « {%1$@} » à la position %2$lld n'est pas valide ou est trop grand."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld の「{%1$@}」の数値が無効か、大きすぎます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld 处“{%1$@}”中的数字无效或过大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld 的「{%1$@}」中的數字無效或過大。"
           }
         }
       }
@@ -32548,6 +33560,46 @@
         }
       }
     },
+    "This entry has no field named “%@”. Nothing was typed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Eintrag hat kein Feld namens „%@“. Es wurde nichts eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta entrada no tiene ningún campo llamado «%@». No se ha escrito nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette entrée n'a aucun champ nommé « %@ ». Rien n'a été saisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この項目には「%@」という名前のフィールドがありません。何も入力されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此条目没有名为“%@”的字段。未输入任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此項目沒有名為「%@」的欄位。未輸入任何內容。"
+          }
+        }
+      }
+    },
     "This entry has no website address to download an icon from. Add one to the entry first." : {
       "localizations" : {
         "de" : {
@@ -32744,6 +33796,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此項目將被立即移除，且無法從 NextPass 回復。"
+          }
+        }
+      }
+    },
+    "This entry's Auto-Type sequence has nothing to type." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Auto-Type-Sequenz dieses Eintrags gibt nichts ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La secuencia de escritura automática de esta entrada no tiene nada que escribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La séquence de saisie automatique de cette entrée n'a rien à saisir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この項目の自動入力シーケンスには入力する内容がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此条目的自动输入序列没有可输入的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此項目的自動輸入序列沒有可輸入的內容。"
           }
         }
       }
@@ -34268,6 +35360,46 @@
         }
       }
     },
+    "Typing Permission" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigung zum Eingeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiso de escritura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisation de saisie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力の許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入權限"
+          }
+        }
+      }
+    },
     "Unavailable" : {
       "localizations" : {
         "de" : {
@@ -34424,6 +35556,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存此項目時會保留未知的 KeePass XML。"
+          }
+        }
+      }
+    },
+    "Unknown placeholder “{%@}” at position %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Platzhalter „{%1$@}“ an Position %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unknown placeholder “{%1$@}” at position %2$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcador desconocido «{%1$@}» en la posición %2$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace réservé inconnu « {%1$@} » à la position %2$lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld のプレースホルダ「{%1$@}」は不明です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld 处的占位符“{%1$@}”无法识别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %2$lld 的預留位置「{%1$@}」無法辨識。"
           }
         }
       }
@@ -34824,6 +36002,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解鎖你的密碼資料庫"
+          }
+        }
+      }
+    },
+    "Unmatched “{” at position %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht geschlossenes „{“ an Position %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«{» sin cerrar en la posición %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« { » sans correspondance à la position %lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld の「{」に対応する括弧がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 处的“{”没有匹配项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 的「{」沒有對應的括號。"
+          }
+        }
+      }
+    },
+    "Unmatched “}” at position %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„}“ ohne Gegenstück an Position %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«}» sin abrir en la posición %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« } » sans correspondance à la position %lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld の「}」に対応する括弧がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 处的“}”没有匹配项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置 %lld 的「}」沒有對應的括號。"
           }
         }
       }

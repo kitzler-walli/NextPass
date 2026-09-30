@@ -22,6 +22,10 @@ struct EntryRowCopyActions: View {
             }
             .accessibilityIdentifier("entry-row.copy-password-context")
         }
+
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        AutoTypeEntryAction(entryID: entry.id, viewModel: viewModel, placement: .contextMenu)
+        #endif
     }
 
     static func copyUsername(of entry: KPEntry, viewModel: DatabaseViewModel) {

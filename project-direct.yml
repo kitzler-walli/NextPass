@@ -29,7 +29,9 @@ targets:
   KeeForgeMac:
     settings:
       base:
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_DIRECT_DOWNLOAD
+        # Replaces project.yml's value rather than appending to it, so the
+        # Auto-Type gate is restated here.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_DIRECT_DOWNLOAD KEEFORGE_AUTO_TYPE
         # project.yml blanks these at target level so the App Store build never
         # advertises an update feed. This is the only channel that links
         # Sparkle, so it is the only one that takes the project-level values
@@ -52,4 +54,4 @@ targets:
   KeeForgeMacTests:
     settings:
       base:
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_DIRECT_DOWNLOAD
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) KEEFORGE_DIRECT_DOWNLOAD KEEFORGE_AUTO_TYPE

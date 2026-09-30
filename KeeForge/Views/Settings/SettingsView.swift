@@ -800,6 +800,10 @@ private struct MacSecuritySettingsTab: View {
                 }
             }
 
+            #if KEEFORGE_AUTO_TYPE
+            AutoTypeSettingsSection()
+            #endif
+
             Section {
                 Toggle("Block Screen Capture", isOn: $blockScreenCapture)
                     .accessibilityIdentifier("settings.block-screen-capture.toggle")
@@ -885,6 +889,46 @@ private struct MacDisplaySettingsTab: View {
     }
 }
 
+#endif
+
+#if os(macOS) && KEEFORGE_AUTO_TYPE
+/// Settings ▸ Security row: the permission's state, with the same two actions.
+private struct AutoTypeSettingsSection: View {
+    private let permission = AutoTypePermission()
+    @State private var isGranted = false
+
+    var body: some View {
+        Section {
+            LabeledContent("Typing Permission") {
+                Text(isGranted ? String(localized: "Allowed") : String(localized: "Not Allowed"))
+                    .foregroundStyle(isGranted ? .primary : .secondary)
+            }
+            .accessibilityIdentifier("settings.auto-type.permission-status")
+
+            if isGranted == false {
+                HStack {
+                    Button("Allow Typing…") {
+                        isGranted = permission.request()
+                    }
+                    .accessibilityIdentifier("settings.auto-type.grant")
+
+                    Button("Open System Settings") {
+                        permission.openSystemSettings()
+                    }
+                    .accessibilityIdentifier("settings.auto-type.open-settings")
+                }
+            }
+        } header: {
+            Text("Auto-Type")
+        } footer: {
+            Text("Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ Accessibility. The receiving app, and any app that monitors keyboard input, sees the typed characters.")
+        }
+        .onAppear { isGranted = permission.isGranted }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            isGranted = permission.isGranted
+        }
+    }
+}
 #endif
 
 #if os(macOS)

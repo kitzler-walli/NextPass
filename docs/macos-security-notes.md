@@ -398,6 +398,28 @@ Store build alone. What bounds it:
   the start delay's half second is caught; a window switch *inside* the same
   target app is not, because window titles need Screen Recording.
 
+### Global hotkey and picker
+
+- The hotkey is registered with Carbon `RegisterEventHotKey` through the
+  KeyboardShortcuts package (App Store builds included); it needs no permission
+  and only exists while NextPass runs. None is set by default. It fires only on
+  the exact combination the user recorded, so it observes no other input.
+- On a press NextPass reads the frontmost app's name, bundle ID, and PID
+  (`NSWorkspace`); a press while NextPass itself is frontmost does nothing.
+  Matching uses only those plus the entry's own data — no window titles, no
+  Screen Recording. The typing path afterwards is the one above, with the
+  captured app as the target and the same Touch ID gate.
+- The picker is a floating panel over the other app that lists entry titles,
+  user names, database names, and which rule matched — never passwords. That is
+  more than NextPass otherwise shows while another app is in front: anyone
+  looking at the screen can see it, and the panel honors Block Screen Capture
+  with the same best-effort limits as the main window. It closes on Escape, on a choice, or
+  when the user clicks elsewhere. With "Always Ask Before Typing" turned off and
+  exactly one match, nothing is shown and typing starts at once.
+- A press while every database is locked brings NextPass forward to unlock and
+  remembers only the target app, for two minutes; leaving the unlock screen for
+  the database list drops it.
+
 ## Sparkle update channel — direct builds only
 
 Attack surface the iOS app never had, and it exists in exactly one of the two

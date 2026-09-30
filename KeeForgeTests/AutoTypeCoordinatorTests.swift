@@ -108,13 +108,15 @@ final class AutoTypeCoordinatorTests: XCTestCase {
 
     private func perform(
         _ entry: KPEntry,
-        groupChain: [KPGroup] = []
+        groupChain: [KPGroup] = [],
+        sequence: String? = nil,
+        target: AutoTypeTarget? = nil
     ) async {
         let resolver = AutoTypeFieldResolver(
             sessionKey: sessionKey,
             references: FieldReferenceResolver(entries: [entry], sessionKey: sessionKey)
         )
-        await coordinator.perform(entry: entry, groupChain: groupChain) { resolver }
+        await coordinator.perform(entry: entry, groupChain: groupChain, sequence: sequence, target: target) { resolver }
     }
 
     private func makeEntry(sequence: String) throws -> KPEntry {
@@ -375,6 +377,45 @@ final class AutoTypeCoordinatorTests: XCTestCase {
         XCTAssertEqual(delays, [
             AutoTypeCoordinator.startDelay, .milliseconds(5), .milliseconds(1000), .milliseconds(5),
         ])
+    }
+
+    func testExplicitSequenceReplacesTheEffectiveOne() async throws {
+        await perform(try makeEntry(sequence: "{PASSWORD}"), sequence: "{USERNAME}{ENTER}")
+
+        XCTAssertEqual(poster.events, [.text("a"), .text("l"), .key(.enter)])
+    }
+
+    func testEmptyExplicitSequenceFallsBackToTheEffectiveOne() async throws {
+        await perform(try makeEntry(sequence: "{PASSWORD}"), sequence: "")
+
+        XCTAssertEqual(poster.events, [.text("p"), .text("1")])
+    }
+
+    func testExplicitTargetWinsOverThePreviousApp() async throws {
+        let hotkeyTarget = AutoTypeTarget(processIdentifier: 300, bundleIdentifier: "com.example.remote", name: "Remote")
+
+        await perform(try makeEntry(), target: hotkeyTarget)
+
+        XCTAssertEqual(workspace.handOffs, [hotkeyTarget])
+        XCTAssertEqual(poster.events, Self.fullSequence)
+    }
+
+    func testExplicitTargetBeingNextPassIsAnError() async throws {
+        let ownApp = AutoTypeTarget(processIdentifier: Self.ownPID, bundleIdentifier: "at.kw.nextpass", name: "NextPass")
+
+        await perform(try makeEntry(), target: ownApp)
+
+        XCTAssertEqual(failures, [.noTargetApplication])
+        XCTAssertEqual(poster.events, [])
+    }
+
+    func testMissingPermissionBringsNextPassForwardForThePrompt() async throws {
+        permission.isGranted = false
+
+        await perform(try makeEntry(), target: Self.target)
+
+        XCTAssertTrue(coordinator.isShowingPermissionPrompt)
+        XCTAssertEqual(workspace.broughtForward, 1)
     }
 
     func testTimingUsesStartDelayThenKeyDelay() async throws {

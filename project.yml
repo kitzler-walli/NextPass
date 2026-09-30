@@ -32,6 +32,11 @@ packages:
   swift-psl:
     url: https://github.com/ameshkov/swift-psl.git
     from: 1.1.161
+  # The global Auto-Type hotkey (Carbon RegisterEventHotKey, sandbox-safe).
+  # Linked into KeeForgeMac only; project-direct.yml inherits it.
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts.git
+    from: 3.1.0
 targetTemplates:
   # Fixture bundles shared by more than one test target. Templates merge their
   # `sources` into the target's own, so a target adds only its extras.
@@ -190,6 +195,7 @@ targets:
       - package: KeeForgeTwofish
       - package: swift-psl
         product: PublicSuffixList
+      - package: KeyboardShortcuts
     sources:
       - path: KeeForge/App
         excludes: ["README.md", "CLAUDE.md", "AGENTS.md"]

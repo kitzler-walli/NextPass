@@ -2888,6 +2888,46 @@
         }
       }
     },
+    "All Entries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einträge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las entradas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les entrées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての項目"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有条目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有項目"
+          }
+        }
+      }
+    },
     "Allow" : {
       "localizations" : {
         "de" : {
@@ -3284,6 +3324,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已允許"
+          }
+        }
+      }
+    },
+    "Always Ask Before Typing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Eingeben immer fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar siempre antes de escribir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours demander avant de saisir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力前に常に確認"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入前始终询问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入前一律詢問"
           }
         }
       }
@@ -4284,6 +4364,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動輸入"
+          }
+        }
+      }
+    },
+    "Auto-Type Hotkey" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type-Tastenkürzel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atajo de escritura automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourci de saisie automatique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力のホットキー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入快捷键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入快速鍵"
+          }
+        }
+      }
+    },
+    "Auto-Type into %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type in %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escritura automática en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie automatique dans %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に自動入力"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入到 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入到 %@"
           }
         }
       }
@@ -19177,6 +19337,46 @@
         }
       }
     },
+    "Matches “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt zu „%@“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincide con «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspond à « %@ »"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に一致"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匹配“%@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "符合「%@」"
+          }
+        }
+      }
+    },
     "Maximum" : {
       "localizations" : {
         "de" : {
@@ -22423,6 +22623,46 @@
         }
       }
     },
+    "No entries match this app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Einträge passen zu dieser App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna entrada coincide con esta app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune entrée ne correspond à cette app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリに一致する項目はありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有与此应用匹配的条目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有與此 App 相符的項目。"
+          }
+        }
+      }
+    },
     "No entries matched \"%@\"." : {
       "localizations" : {
         "de" : {
@@ -25224,6 +25464,46 @@
         }
       }
     },
+    "Press the hotkey in any app to type an entry that matches it. The picker shows entry titles and user names above that app; turn off Always Ask to type a single match right away." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke das Tastenkürzel in einer beliebigen App, um einen passenden Eintrag einzugeben. Die Auswahl zeigt Titel und Benutzernamen der Einträge über dieser App an; schalte „Vor dem Eingeben immer fragen“ aus, um einen einzelnen Treffer sofort einzugeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa el atajo en cualquier app para escribir una entrada que coincida con ella. El selector muestra los títulos y nombres de usuario de las entradas sobre esa app; desactiva «Preguntar siempre antes de escribir» para escribir al instante una única coincidencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur le raccourci dans n'importe quelle app pour saisir une entrée qui lui correspond. Le sélecteur affiche les titres et noms d'utilisateur des entrées par-dessus cette app ; désactivez « Toujours demander avant de saisir » pour saisir immédiatement une correspondance unique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意のアプリでホットキーを押すと、そのアプリに一致する項目を入力できます。選択画面には項目のタイトルとユーザ名がそのアプリの上に表示されます。一致が 1 件だけのときにすぐ入力するには、「入力前に常に確認」をオフにします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任意应用中按下快捷键，即可输入与该应用匹配的条目。选择器会在该应用上方显示条目的标题和用户名；关闭“输入前始终询问”可在只有一个匹配项时立即输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任何 App 中按下快速鍵，即可輸入與該 App 相符的項目。選擇器會在該 App 上方顯示項目的標題和使用者名稱；關閉「輸入前一律詢問」可在只有一個相符項目時立即輸入。"
+          }
+        }
+      }
+    },
     "Privacy" : {
       "localizations" : {
         "de" : {
@@ -27064,6 +27344,46 @@
         }
       }
     },
+    "Return types the selected entry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Zeilenschalter wird der ausgewählte Eintrag eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa Retorno para escribir la entrada seleccionada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur Retour pour saisir l'entrée sélectionnée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return キーで選択した項目を入力します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 Return 键输入所选条目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 Return 鍵輸入所選項目。"
+          }
+        }
+      }
+    },
     "Right-click an entry and choose Duplicate to start a new entry already filled in from it." : {
       "localizations" : {
         "de" : {
@@ -28182,6 +28502,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋結果和標籤瀏覽器現在會顯示每個項目所在的資料夾，名稱相近的項目更容易區分。"
+          }
+        }
+      }
+    },
+    "Search to choose any entry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche, um einen beliebigen Eintrag auszuwählen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca para elegir cualquier entrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effectuez une recherche pour choisir n'importe quelle entrée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索して任意の項目を選択できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索以选择任意条目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋以選擇任何項目。"
           }
         }
       }
@@ -31022,6 +31382,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該項目已不在資料庫中。"
+          }
+        }
+      }
+    },
+    "The app you wanted to type into has quit. Nothing was typed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App, in die eingegeben werden sollte, wurde beendet. Es wurde nichts eingegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app en la que querías escribir se ha cerrado. No se ha escrito nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app dans laquelle vous vouliez saisir a été fermée. Rien n'a été saisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力先のアプリが終了しました。何も入力されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你要输入的应用已退出。未输入任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你要輸入的 App 已結束。未輸入任何內容。"
           }
         }
       }
@@ -35840,6 +36240,46 @@
         }
       }
     },
+    "Title matches the app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel passt zur App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título coincide con la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le titre correspond à l'app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルがアプリに一致"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题与应用匹配"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題與 App 相符"
+          }
+        }
+      }
+    },
     "To fill passwords from NextPass in Safari and other apps, enable NextPass in iOS AutoFill settings." : {
       "localizations" : {
         "de" : {
@@ -37602,6 +38042,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL %lld"
+          }
+        }
+      }
+    },
+    "URL matches the app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL passt zur App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La URL coincide con la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'URL correspond à l'app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL がアプリに一致"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 与应用匹配"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL 與 App 相符"
           }
         }
       }

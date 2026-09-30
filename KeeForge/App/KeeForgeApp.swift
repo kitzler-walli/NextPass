@@ -19,6 +19,7 @@ struct KeeForgeApp: App {
     #if KEEFORGE_AUTO_TYPE
     @State private var autoTypeTargetTracker: AutoTypeTargetTracker
     @State private var autoTypeCoordinator: AutoTypeCoordinator
+    @State private var autoTypeHotkey: AutoTypeHotkeyService?
     #endif
     #else
     @State private var isShowingAppSettings = false
@@ -65,6 +66,18 @@ struct KeeForgeApp: App {
             .environment(autoTypeCoordinator)
             .sheet(isPresented: $autoTypeCoordinator.isShowingPermissionPrompt) {
                 AutoTypePermissionView(permission: autoTypeCoordinator.permission)
+            }
+            // A hotkey press while locked resumes here, or is dropped when the
+            // user backs out to the database list.
+            .onChange(of: activeDatabaseViewModel?.state) { _, newState in
+                if newState == .unlocked {
+                    autoTypeHotkey?.picker.databaseDidUnlock()
+                }
+            }
+            .onChange(of: activeDatabaseViewModel == nil) { _, isClosed in
+                if isClosed {
+                    autoTypeHotkey?.picker.unlockDidCancel()
+                }
             }
             #endif
             #else
@@ -201,6 +214,11 @@ struct KeeForgeApp: App {
         #if KEEFORGE_AUTO_TYPE
         let autoTypeCoordinator = self.autoTypeCoordinator
         autoTypeTargetTracker.start()
+        if autoTypeHotkey == nil {
+            let hotkey = AutoTypeHotkeyService(vault: { activeViewModel.wrappedValue }, coordinator: autoTypeCoordinator)
+            hotkey.start()
+            autoTypeHotkey = hotkey
+        }
         #endif
         macLockMonitor.onLockTriggered = { trigger in
             #if KEEFORGE_AUTO_TYPE

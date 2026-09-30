@@ -1,6 +1,15 @@
 {
-  "originHash" : "6164db63f47be591d16cb337176d0356d858ac832cddd18d5ac0c16a0965ed9f",
+  "originHash" : "6846ca13ce4d4f20756169b2adc443dea9244ab88d8b36f3106cdaf6aa152e25",
   "pins" : [
+    {
+      "identity" : "keyboardshortcuts",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sindresorhus/KeyboardShortcuts.git",
+      "state" : {
+        "revision" : "772133d9dbe800fdac0473226822994c5c162c58",
+        "version" : "3.1.0"
+      }
+    },
     {
       "identity" : "microsoft-authentication-library-for-objc",
       "kind" : "remoteSourceControl",

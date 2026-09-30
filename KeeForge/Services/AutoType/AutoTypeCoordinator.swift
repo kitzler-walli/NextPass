@@ -9,6 +9,7 @@ enum AutoTypeFailure: Error, Equatable, Sendable {
     case nothingToType
     case noTargetApplication
     case targetChanged
+    case targetQuit
     case secureInputEnabled
     case shortcutUnavailable(String)
 
@@ -21,7 +22,7 @@ enum AutoTypeFailure: Error, Equatable, Sendable {
         case .invalidSequence, .missingField: String(localized: "Invalid Auto-Type Sequence")
         case .nothingToType: String(localized: "Nothing to Auto-Type")
         case .noTargetApplication: String(localized: "No App to Type Into")
-        case .targetChanged, .shortcutUnavailable: String(localized: "Auto-Type Stopped")
+        case .targetChanged, .targetQuit, .shortcutUnavailable: String(localized: "Auto-Type Stopped")
         case .secureInputEnabled: String(localized: "Secure Keyboard Entry Is On")
         }
     }
@@ -42,6 +43,8 @@ enum AutoTypeFailure: Error, Equatable, Sendable {
             String(localized: "Switch to the app you want to type into, then come back to NextPass and choose Perform Auto-Type.")
         case .targetChanged:
             String(localized: "Another app came to the front, so NextPass stopped typing.")
+        case .targetQuit:
+            String(localized: "The app you wanted to type into has quit. Nothing was typed.")
         case .secureInputEnabled:
             String(localized: "Another app has Secure Keyboard Entry turned on, which blocks typed input. Nothing was typed. Turn it off in that app (in Terminal: Terminal ▸ Secure Keyboard Entry) and try again.")
         }
@@ -85,13 +88,15 @@ final class AutoTypeCoordinator {
         environment.permission
     }
 
-    /// Fire-and-forget entry point for menus and buttons.
-    func start(entryID: UUID, in viewModel: DatabaseViewModel) {
+    /// Fire-and-forget entry point for menus, buttons, and the hotkey picker.
+    /// `sequence` overrides the entry's effective one (a matched association's);
+    /// `target` overrides the previously active app (the app the hotkey was pressed in).
+    func start(entryID: UUID, in viewModel: DatabaseViewModel, sequence: String? = nil, target: AutoTypeTarget? = nil) {
         guard let groupChain = viewModel.currentRootGroup?.groupChain(toEntryID: entryID),
               let entry = groupChain.last?.entries.first(where: { $0.id == entryID })
         else { return }
         Task {
-            await perform(entry: entry, groupChain: groupChain) {
+            await perform(entry: entry, groupChain: groupChain, sequence: sequence, target: target) {
                 viewModel.autoTypeFieldResolver()
             }
         }
@@ -102,6 +107,8 @@ final class AutoTypeCoordinator {
     func perform(
         entry: KPEntry,
         groupChain: [KPGroup],
+        sequence sequenceSource: String? = nil,
+        target explicitTarget: AutoTypeTarget? = nil,
         fields: @MainActor () -> AutoTypeFieldResolver?
     ) async {
         guard isRunning == false else { return }
@@ -113,7 +120,11 @@ final class AutoTypeCoordinator {
         }
         let sequence: AutoTypeSequence
         do {
-            sequence = try AutoTypeSequence.effective(for: entry, groupChain: groupChain)
+            if let sequenceSource, sequenceSource.isEmpty == false {
+                sequence = try AutoTypeSequenceParser.parse(sequenceSource)
+            } else {
+                sequence = try AutoTypeSequence.effective(for: entry, groupChain: groupChain)
+            }
         } catch let error as AutoTypeSequenceError {
             return environment.presentFailure(.invalidSequence(error))
         } catch {
@@ -125,11 +136,13 @@ final class AutoTypeCoordinator {
         guard sequence.isEmpty == false else {
             return environment.presentFailure(.nothingToType)
         }
-        guard let target = environment.workspace.previousTarget,
+        guard let target = explicitTarget ?? environment.workspace.previousTarget,
               target.processIdentifier != environment.ownProcessIdentifier else {
             return environment.presentFailure(.noTargetApplication)
         }
         guard environment.permission.isGranted else {
+            // The hotkey path runs while another app is in front.
+            environment.workspace.bringNextPassForward()
             isShowingPermissionPrompt = true
             return
         }

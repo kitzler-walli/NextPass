@@ -20,6 +20,7 @@ enum SettingsService {
         static let browserExtensionEnabled = "KeeForge.browserExtensionEnabled"
         static let requireAuthenticationToCopyPasswords = "KeeForge.requireAuthenticationToCopyPasswords"
         static let passwordGeneratorOptions = "KeeForge.passwordGeneratorOptions"
+        static let autoTypeAlwaysAsk = "KeeForge.autoTypeAlwaysAsk"
     }
 
     static let appearanceModeDefaultsKey = Key.appearanceMode
@@ -337,5 +338,16 @@ enum SettingsService {
         set {
             UserDefaults.standard.set(newValue, forKey: Key.requireAuthenticationToCopyPasswords)
         }
+    }
+
+    // MARK: - Auto-Type Hotkey (macOS)
+    //
+    // Whether the hotkey always shows its picker, even for a single match.
+    // On by default, as in KeePassXC. The hotkey itself lives in
+    // KeyboardShortcuts' own storage.
+
+    static var autoTypeAlwaysAsk: Bool {
+        get { UserDefaults.standard.object(forKey: Key.autoTypeAlwaysAsk) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Key.autoTypeAlwaysAsk) }
     }
 }

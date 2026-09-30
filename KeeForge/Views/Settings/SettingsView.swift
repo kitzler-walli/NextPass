@@ -896,9 +896,19 @@ private struct MacDisplaySettingsTab: View {
 private struct AutoTypeSettingsSection: View {
     private let permission = AutoTypePermission()
     @State private var isGranted = false
+    @State private var alwaysAsk = SettingsService.autoTypeAlwaysAsk
 
     var body: some View {
         Section {
+            AutoTypeHotkeyRecorder()
+                .accessibilityIdentifier("settings.auto-type.hotkey")
+
+            Toggle("Always Ask Before Typing", isOn: $alwaysAsk)
+                .accessibilityIdentifier("settings.auto-type.always-ask")
+                .onChange(of: alwaysAsk) { _, newValue in
+                    SettingsService.autoTypeAlwaysAsk = newValue
+                }
+
             LabeledContent("Typing Permission") {
                 Text(isGranted ? String(localized: "Allowed") : String(localized: "Not Allowed"))
                     .foregroundStyle(isGranted ? .primary : .secondary)
@@ -922,6 +932,7 @@ private struct AutoTypeSettingsSection: View {
             Text("Auto-Type")
         } footer: {
             Text("Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ Accessibility. The receiving app, and any app that monitors keyboard input, sees the typed characters.")
+            Text("Press the hotkey in any app to type an entry that matches it. The picker shows entry titles and user names above that app; turn off Always Ask to type a single match right away.")
         }
         .onAppear { isGranted = permission.isGranted }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

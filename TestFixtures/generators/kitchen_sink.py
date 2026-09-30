@@ -427,10 +427,10 @@ def add_attachments_group(kp) -> None:
 # Round Trip -- opaque XML in known positions (was
 # round-trip/unknown-elements.kdbx)
 #
-# KeeForge models `<AutoType>`, entry `<CustomData>` and `Meta/CustomData` as
-# opaque XML: it never interprets them, it only has to re-emit them at the
-# position it found them. What this section contributes is therefore the
-# POSITIONS, not the values:
+# KeeForge models entry `<CustomData>` and `Meta/CustomData` as opaque XML: it
+# never interprets them, it only has to re-emit them at the position it found
+# them. (`<AutoType>` is parsed structurally; its values are asserted too.)
+# What this section contributes is therefore the POSITIONS, not the values:
 #
 # * the entry's `<CustomData>` sits AFTER `<Binary>` and BEFORE `<History>`, so
 #   an opaque fragment wedged between two structured siblings has a carrier;

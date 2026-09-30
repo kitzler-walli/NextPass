@@ -68,6 +68,12 @@ final class KPGroup: Identifiable, @unchecked Sendable {
     var entries: [KPEntry]
     var groups: [KPGroup]
     var isExpanded: Bool
+    /// KDBX `<DefaultAutoTypeSequence>`. `nil` means no element; empty means
+    /// an empty one. Either way entries fall through to the parent group.
+    var defaultAutoTypeSequence: String?
+    /// KDBX `<EnableAutoType>`, with the same presence semantics as
+    /// `searchingEnabled`.
+    var autoTypeEnabled: KPInheritableBool?
     /// KDBX `<EnableSearching>`. `nil` means the source group had no such
     /// element at all, which behaves like `.inherit` but is kept distinct so
     /// the writer doesn't add an element the original app never wrote.
@@ -95,6 +101,8 @@ final class KPGroup: Identifiable, @unchecked Sendable {
         entries: [KPEntry] = [],
         groups: [KPGroup] = [],
         isExpanded: Bool = true,
+        defaultAutoTypeSequence: String? = nil,
+        autoTypeEnabled: KPInheritableBool? = nil,
         searchingEnabled: KPInheritableBool? = nil,
         creationTime: Date? = nil,
         lastModificationTime: Date? = nil,
@@ -113,6 +121,8 @@ final class KPGroup: Identifiable, @unchecked Sendable {
         self.entries = entries
         self.groups = groups
         self.isExpanded = isExpanded
+        self.defaultAutoTypeSequence = defaultAutoTypeSequence
+        self.autoTypeEnabled = autoTypeEnabled
         self.searchingEnabled = searchingEnabled
         self.creationTime = creationTime
         self.lastModificationTime = lastModificationTime
@@ -142,6 +152,8 @@ final class KPGroup: Identifiable, @unchecked Sendable {
             entries: entries,
             groups: groups.map { $0.deepCopy() },
             isExpanded: isExpanded,
+            defaultAutoTypeSequence: defaultAutoTypeSequence,
+            autoTypeEnabled: autoTypeEnabled,
             searchingEnabled: searchingEnabled,
             creationTime: creationTime,
             lastModificationTime: lastModificationTime,
@@ -192,6 +204,60 @@ final class KPGroup: Identifiable, @unchecked Sendable {
         }
     }
 
+    /// The entries Auto-Type may type, honouring `<EnableAutoType>` down the
+    /// tree the way `autoFillEntries` honours `<EnableSearching>`: the nearest
+    /// explicit group value wins, the root defaults to enabled, and an entry
+    /// must also be enabled itself.
+    func autoTypeEntries(
+        excludingGroupID excludedGroupID: UUID? = nil,
+        inheritedAutoTypeEnabled: Bool = true
+    ) -> [KPEntry] {
+        guard id != excludedGroupID else { return [] }
+
+        let isEnabled = autoTypeEnabled?.boolValue ?? inheritedAutoTypeEnabled
+        let ownEntries = isEnabled ? entries.filter(\.isAutoTypeEnabledOnEntry) : []
+
+        return ownEntries + groups.flatMap {
+            $0.autoTypeEntries(
+                excludingGroupID: excludedGroupID,
+                inheritedAutoTypeEnabled: isEnabled
+            )
+        }
+    }
+
+    /// The groups from this one down to the group directly holding `entryID`,
+    /// outermost first; `nil` when the entry is not in this subtree. History
+    /// versions are not searched.
+    func groupChain(toEntryID entryID: UUID) -> [KPGroup]? {
+        if entries.contains(where: { $0.id == entryID }) {
+            return [self]
+        }
+        for group in groups {
+            if let chain = group.groupChain(toEntryID: entryID) {
+                return [self] + chain
+            }
+        }
+        return nil
+    }
+
+    /// Whether Auto-Type is effectively enabled for `entryID`, resolved from
+    /// this group as the root. `false` for an entry not in the subtree.
+    func isAutoTypeEnabled(forEntryID entryID: UUID) -> Bool {
+        guard let chain = groupChain(toEntryID: entryID),
+              let entry = chain.last?.entries.first(where: { $0.id == entryID })
+        else { return false }
+        return entry.isAutoTypeEnabled(groupChain: chain)
+    }
+
+    /// The sequence Auto-Type types for `entryID`: the entry's own default,
+    /// else the nearest group's, else `nil` for the built-in default.
+    func effectiveAutoTypeSequence(forEntryID entryID: UUID) -> String? {
+        guard let chain = groupChain(toEntryID: entryID),
+              let entry = chain.last?.entries.first(where: { $0.id == entryID })
+        else { return nil }
+        return entry.effectiveAutoTypeSequence(groupChain: chain)
+    }
+
     /// Returns a new version of this group with one direct child group replaced.
     func replacingChildGroup(_ updatedGroup: KPGroup) -> KPGroup? {
         guard let index = groups.firstIndex(where: { $0.id == updatedGroup.id }) else {
@@ -213,6 +279,8 @@ final class KPGroup: Identifiable, @unchecked Sendable {
             entries: entries,
             groups: updatedGroups,
             isExpanded: isExpanded,
+            defaultAutoTypeSequence: defaultAutoTypeSequence,
+            autoTypeEnabled: autoTypeEnabled,
             searchingEnabled: searchingEnabled,
             creationTime: creationTime,
             lastModificationTime: lastModificationTime,
@@ -225,5 +293,34 @@ final class KPGroup: Identifiable, @unchecked Sendable {
     /// System icon name based on KeePass icon ID
     var systemIconName: String {
         KPEntry.systemIconName(for: iconID, fallback: "folder.fill")
+    }
+}
+
+extension KPEntry {
+    /// The entry's own `<AutoType><Enabled>`; an entry without the element is
+    /// enabled, as in KeePass.
+    var isAutoTypeEnabledOnEntry: Bool {
+        autoType?.enabled ?? true
+    }
+
+    /// Resolves the enabled flag against `groupChain` (outermost first, ending
+    /// with the entry's own group): the entry must be enabled and the nearest
+    /// group with an explicit `<EnableAutoType>` must not be disabled.
+    func isAutoTypeEnabled(groupChain: [KPGroup]) -> Bool {
+        guard isAutoTypeEnabledOnEntry else { return false }
+        return groupChain.reversed().lazy.compactMap { $0.autoTypeEnabled?.boolValue }.first ?? true
+    }
+
+    /// The entry's non-empty default sequence, else the nearest non-empty
+    /// group `<DefaultAutoTypeSequence>` in `groupChain` (outermost first),
+    /// else `nil`, meaning the built-in default.
+    func effectiveAutoTypeSequence(groupChain: [KPGroup]) -> String? {
+        if let own = autoType?.defaultSequence, !own.isEmpty {
+            return own
+        }
+        return groupChain.reversed().lazy.compactMap { group -> String? in
+            guard let sequence = group.defaultAutoTypeSequence, !sequence.isEmpty else { return nil }
+            return sequence
+        }.first
     }
 }

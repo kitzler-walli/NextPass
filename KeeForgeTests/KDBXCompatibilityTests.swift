@@ -417,7 +417,8 @@ final class KDBXCompatibilityTests: XCTestCase {
         try collector.emit()
     }
 
-    /// The `Round Trip` entry's opaque XML and its history-carried attachment.
+    /// The `Round Trip` entry's opaque XML, its modeled `<AutoType>`, and its
+    /// history-carried attachment.
     ///
     /// `<Binary>` refs are parsed structurally into `KPEntry.attachments`
     /// rather than falling into `unknownXML`, so the attachment is checked by
@@ -450,7 +451,10 @@ final class KDBXCompatibilityTests: XCTestCase {
         let entryUnknownXML = entry.unknownXML.nodes.map(\.xml).joined()
         XCTAssertFalse(entryUnknownXML.contains("round-trip.txt"), file: file, line: line)
         XCTAssertTrue(entryUnknownXML.contains("RoundTripEntryValue-Expected"), file: file, line: line)
-        XCTAssertTrue(entryUnknownXML.contains("RoundTrip Login"), file: file, line: line)
+        XCTAssertFalse(entryUnknownXML.contains("AutoType"), file: file, line: line)
+        XCTAssertEqual(entry.autoType?.defaultSequence, "{USERNAME}{TAB}{PASSWORD}{ENTER}", file: file, line: line)
+        XCTAssertEqual(entry.autoType?.associations.map(\.window), ["RoundTrip Login"], file: file, line: line)
+        XCTAssertEqual(version.autoType, entry.autoType, file: file, line: line)
         XCTAssertTrue(
             snapshot.meta.unknownXML.nodes.map(\.xml).joined().contains("RoundTripMetaValue-Expected"),
             file: file,
@@ -633,7 +637,7 @@ final class KDBXCompatibilityTests: XCTestCase {
 
         // The artifact set never shrinks silently: the gate's merged manifest
         // is compared against exactly this count.
-        XCTAssertEqual(descriptors.count, 33)
+        XCTAssertEqual(descriptors.count, 35)
     }
 
     func test_externalExpectationTables_areExhaustiveOverEveryArtifactScenario() throws {

@@ -41,6 +41,10 @@ struct KPEntry: Identifiable, Sendable {
     /// not invent one. Set on every reparent (recycling is a move) so a merge
     /// can tell which side moved an object more recently.
     var locationChanged: Date?
+    /// KDBX `<AutoType>`. `nil` means the source had no such element, or had
+    /// one this model cannot reproduce exactly, which then stays in
+    /// `unknownXML`; the writer never invents one.
+    var autoType: KPAutoType?
     var history: [KPEntry]
     var unknownXML: OpaqueXMLNodes
     var protectedStringKeys: Set<String>
@@ -72,6 +76,7 @@ struct KPEntry: Identifiable, Sendable {
         expires: Bool = false,
         expiryTime: Date? = nil,
         locationChanged: Date? = nil,
+        autoType: KPAutoType? = nil,
         history: [KPEntry] = [],
         unknownXML: OpaqueXMLNodes = .empty,
         protectedStringKeys: Set<String> = [],
@@ -96,6 +101,7 @@ struct KPEntry: Identifiable, Sendable {
         self.expires = expires
         self.expiryTime = expiryTime
         self.locationChanged = locationChanged
+        self.autoType = autoType
         self.history = history
         self.unknownXML = unknownXML
         self.protectedStringKeys = protectedStringKeys
@@ -229,6 +235,45 @@ struct KPEntry: Identifiable, Sendable {
         var clone = self
         clone.history = []
         return clone
+    }
+}
+
+/// An entry's KDBX `<AutoType>` element.
+struct KPAutoType: Sendable, Hashable {
+    struct Association: Sendable, Hashable {
+        /// KeePass matches this against window titles; `//…//` marks a regex.
+        /// Stored verbatim.
+        var window: String
+        /// `nil` means the element was absent, which KeePass tolerates and
+        /// KeePassXC rejects; edits always author it. Empty or absent both
+        /// mean "use the entry's sequence".
+        var keystrokeSequence: String?
+
+        init(window: String, keystrokeSequence: String? = nil) {
+            self.window = window
+            self.keystrokeSequence = keystrokeSequence
+        }
+    }
+
+    var enabled: Bool
+    /// KeePass two-channel obfuscation mode, stored and written back as-is.
+    var dataTransferObfuscation: Int
+    /// `nil` means no `<DefaultSequence>` element; empty means an empty one.
+    /// Either way the entry inherits its group's sequence.
+    var defaultSequence: String?
+    /// Kept in source order.
+    var associations: [Association]
+
+    init(
+        enabled: Bool = true,
+        dataTransferObfuscation: Int = 0,
+        defaultSequence: String? = nil,
+        associations: [Association] = []
+    ) {
+        self.enabled = enabled
+        self.dataTransferObfuscation = dataTransferObfuscation
+        self.defaultSequence = defaultSequence
+        self.associations = associations
     }
 }
 

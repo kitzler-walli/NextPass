@@ -2863,3 +2863,186 @@ final class DatabaseDraftTests: XCTestCase {
         }
     }
 }
+
+// MARK: - Auto-Type
+
+extension DatabaseDraftTests {
+    func test_updateEntry_withAutoTypeWritesOneElementAndDropsThePreservedCopy() throws {
+        let opaque = "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+            + "<FutureField>x</FutureField></AutoType>"
+        var unknownXML = OpaqueXMLNodes()
+        unknownXML.append(xml: opaque, insertionIndex: 7)
+        unknownXML.append(xml: "<CustomData><Item><Key>k</Key><Value>v</Value></Item></CustomData>", insertionIndex: 7)
+        let entry = KPEntry(
+            title: "Auto",
+            password: try EncryptedValue.encrypt("secret", using: sessionKey),
+            unknownXML: unknownXML
+        )
+        let root = KPGroup(name: "Root", entries: [entry])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+        let autoType = EntryAutoTypePayload(
+            enabled: false,
+            defaultSequence: "{PASSWORD}{ENTER}",
+            associations: [.init(window: "App"), .init(window: "Other", keystrokeSequence: "{USERNAME}")]
+        )
+        var payload = try makeDraftPayload(from: entry)
+        payload.autoType = autoType
+
+        let updatedDraft = try draft.apply(.updateEntry(entryID: entry.id, draft: payload))
+
+        let updated = try XCTUnwrap(findEntry(withID: entry.id, in: updatedDraft.rootGroup))
+        XCTAssertEqual(updated.autoType, autoType.modelValue)
+        XCTAssertFalse(updated.unknownXML.nodes.contains { $0.elementName == "AutoType" })
+        XCTAssertTrue(updated.unknownXML.nodes.contains { $0.elementName == "CustomData" })
+        let xml = try liveEntryXML(of: updatedDraft)
+        XCTAssertEqual(xml.components(separatedBy: "<AutoType>").count - 1, 1)
+        XCTAssertFalse(xml.contains("FutureField"))
+        XCTAssertTrue(xml.contains("<AutoType><Enabled>False</Enabled>"))
+        XCTAssertTrue(
+            xml.contains("<Association><Window>App</Window><KeystrokeSequence></KeystrokeSequence></Association>"),
+            "KeePassXC refuses an association without <KeystrokeSequence>, so edits always write one"
+        )
+    }
+
+    func test_updateEntry_withoutAutoTypeLeavesAPreservedOpaqueCopyAlone() throws {
+        let opaque = "<AutoType><FutureField>x</FutureField></AutoType>"
+        var unknownXML = OpaqueXMLNodes()
+        unknownXML.append(xml: opaque, insertionIndex: 7)
+        let entry = KPEntry(
+            title: "Auto",
+            password: try EncryptedValue.encrypt("secret", using: sessionKey),
+            unknownXML: unknownXML
+        )
+        let root = KPGroup(name: "Root", entries: [entry])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+        var payload = try makeDraftPayload(from: entry)
+        payload.notes = "unrelated"
+
+        let updatedDraft = try draft.apply(.updateEntry(entryID: entry.id, draft: payload))
+
+        let updated = try XCTUnwrap(findEntry(withID: entry.id, in: updatedDraft.rootGroup))
+        XCTAssertNil(updated.autoType)
+        XCTAssertEqual(updated.unknownXML, unknownXML)
+        XCTAssertTrue(try liveEntryXML(of: updatedDraft).contains(opaque))
+    }
+
+    func test_updateEntry_changingFieldsAndAutoTypePushesOneHistoryVersion() throws {
+        let previous = KPAutoType(defaultSequence: "{USERNAME}")
+        let entry = KPEntry(
+            title: "Auto",
+            password: try EncryptedValue.encrypt("secret", using: sessionKey),
+            lastModificationTime: Date(timeIntervalSince1970: 0),
+            autoType: previous
+        )
+        let root = KPGroup(name: "Root", entries: [entry])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+        var payload = try makeDraftPayload(from: entry)
+        payload.title = "Renamed"
+        payload.autoType = EntryAutoTypePayload(defaultSequence: "{PASSWORD}")
+
+        let updatedDraft = try draft.apply(.updateEntry(entryID: entry.id, draft: payload))
+
+        let updated = try XCTUnwrap(findEntry(withID: entry.id, in: updatedDraft.rootGroup))
+        XCTAssertEqual(updated.title, "Renamed")
+        XCTAssertEqual(updated.autoType?.defaultSequence, "{PASSWORD}")
+        XCTAssertEqual(updated.history.count, 1)
+        XCTAssertEqual(updated.history.first?.title, "Auto")
+        XCTAssertEqual(updated.history.first?.autoType, previous)
+        XCTAssertGreaterThan(try XCTUnwrap(updated.lastModificationTime), Date(timeIntervalSince1970: 0))
+    }
+
+    func test_createEntry_carriesAutoType() throws {
+        let root = KPGroup(name: "Root")
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+        let autoType = EntryAutoTypePayload(defaultSequence: "{PASSWORD}{ENTER}", associations: [.init(window: "Terminal")])
+
+        let updatedDraft = try draft.apply(
+            .createEntry(parentGroupID: root.id, draft: EntryDraftPayload(title: "New", autoType: autoType))
+        )
+
+        let created = try XCTUnwrap(updatedDraft.rootGroup.entries.first)
+        XCTAssertEqual(created.autoType, autoType.modelValue)
+        XCTAssertTrue(created.history.isEmpty)
+        XCTAssertNil(
+            try updatedDraft.apply(.createEntry(parentGroupID: root.id, draft: EntryDraftPayload(title: "Plain")))
+                .rootGroup.entries.last?.autoType
+        )
+    }
+
+    func test_updateEntry_keepsAutoTypeAndSnapshotsIt() throws {
+        let autoType = KPAutoType(associations: [.init(window: "App")])
+        let entry = KPEntry(
+            title: "Auto",
+            password: try EncryptedValue.encrypt("secret", using: sessionKey),
+            autoType: autoType
+        )
+        let root = KPGroup(name: "Root", entries: [entry])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+
+        var payload = try makeDraftPayload(from: entry)
+        payload.title = "Renamed"
+        let updatedDraft = try draft.apply(.updateEntry(entryID: entry.id, draft: payload))
+
+        let updated = try XCTUnwrap(findEntry(withID: entry.id, in: updatedDraft.rootGroup))
+        XCTAssertEqual(updated.autoType, autoType)
+        XCTAssertEqual(updated.history.first?.autoType, autoType)
+    }
+
+    func test_setGroupAutoType_inheritWritesNullAndClearingTheSequenceRemovesIt() throws {
+        let group = KPGroup(
+            name: "Child",
+            defaultAutoTypeSequence: "{USERNAME}",
+            autoTypeEnabled: .disabled,
+            searchingEnabled: .enabled
+        )
+        let root = KPGroup(name: "Root", groups: [group])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+
+        let updatedDraft = try draft.apply(
+            .setGroupAutoType(groupID: group.id, settings: GroupAutoTypePayload(defaultSequence: nil, enabled: .inherit))
+        )
+
+        let updated = try XCTUnwrap(findGroup(withID: group.id, in: updatedDraft.rootGroup))
+        XCTAssertNil(updated.defaultAutoTypeSequence)
+        XCTAssertEqual(updated.autoTypeEnabled, .inherit)
+        XCTAssertEqual(updated.searchingEnabled, .enabled)
+        let xml = try serializedXML(of: updatedDraft)
+        XCTAssertTrue(xml.contains("<EnableAutoType>null</EnableAutoType><EnableSearching>True</EnableSearching>"))
+        XCTAssertFalse(xml.contains("DefaultAutoTypeSequence"))
+    }
+
+    func test_setGroupAutoType_replacesUnparsablePreservedCopiesOnlyWhenSet() throws {
+        var unknownXML = OpaqueXMLNodes()
+        unknownXML.append(xml: "<DefaultAutoTypeSequence a=\"b\">{X}</DefaultAutoTypeSequence>", insertionIndex: 4)
+        unknownXML.append(xml: "<EnableAutoType>maybe</EnableAutoType>", insertionIndex: 4)
+        let group = KPGroup(name: "Weird", unknownXML: unknownXML)
+        let root = KPGroup(name: "Root", groups: [group])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+
+        let updatedDraft = try draft.apply(
+            .setGroupAutoType(groupID: group.id, settings: GroupAutoTypePayload(defaultSequence: nil, enabled: .enabled))
+        )
+
+        let updated = try XCTUnwrap(findGroup(withID: group.id, in: updatedDraft.rootGroup))
+        XCTAssertEqual(updated.unknownXML.nodes.compactMap(\.elementName), ["DefaultAutoTypeSequence"])
+        let xml = try serializedXML(of: updatedDraft)
+        XCTAssertEqual(xml.components(separatedBy: "<EnableAutoType>").count - 1, 1)
+        XCTAssertTrue(xml.contains("<EnableAutoType>True</EnableAutoType>"))
+    }
+
+    func test_groupAutoTypeSurvivesUnrelatedGroupEdits() throws {
+        let group = KPGroup(name: "Child", defaultAutoTypeSequence: "{PASSWORD}", autoTypeEnabled: .disabled)
+        let root = KPGroup(name: "Root", groups: [group])
+        let draft = DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+
+        let updatedDraft = try draft
+            .apply(.updateGroup(groupID: group.id, draft: GroupDraftPayload(name: "Renamed")))
+            .apply(.setGroupIcon(groupID: group.id, iconID: 3))
+            .apply(.setGroupSearchingEnabled(groupID: group.id, value: .disabled))
+            .apply(.createEntry(parentGroupID: group.id, draft: EntryDraftPayload(title: "New")))
+
+        let updated = try XCTUnwrap(findGroup(withID: group.id, in: updatedDraft.rootGroup))
+        XCTAssertEqual(updated.defaultAutoTypeSequence, "{PASSWORD}")
+        XCTAssertEqual(updated.autoTypeEnabled, .disabled)
+    }
+}

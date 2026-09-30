@@ -297,6 +297,8 @@ extension KDBXMerger {
             target.tags = source.tags
             target.hasTagsElement = source.hasTagsElement
             target.isExpanded = source.isExpanded
+            target.defaultAutoTypeSequence = source.defaultAutoTypeSequence
+            target.autoTypeEnabled = source.autoTypeEnabled
             target.searchingEnabled = source.searchingEnabled
             target.creationTime = source.creationTime
             target.lastModificationTime = source.lastModificationTime
@@ -596,6 +598,7 @@ extension KDBXMerger {
                   sameInstant(lhs.expiryTime, rhs.expiryTime),
                   lhs.protectedStringKeys == rhs.protectedStringKeys,
                   lhs.attachments == rhs.attachments,
+                  lhs.autoType == rhs.autoType,
                   lhs.unknownXML == rhs.unknownXML
             else { return false }
 

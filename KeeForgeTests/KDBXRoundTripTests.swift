@@ -244,20 +244,14 @@ final class KDBXRoundTripTests: XCTestCase {
                 in: entry.unknownXML
             )
         )
-        let autoType = try XCTUnwrap(
-            unknownFragment(
-                named: "AutoType",
-                containing: "RoundTrip Login",
-                in: entry.unknownXML
-            )
-        )
+        let autoType = try XCTUnwrap(entry.autoType)
         // `<Binary>` attachment refs are structurally parsed into
         // `KPEntry.attachments`, not captured as unknown XML.
         let binaryAttachment = try XCTUnwrap(entry.attachments.first)
 
         XCTAssertFalse(metaCustomData.isEmpty)
         XCTAssertFalse(entryCustomData.isEmpty)
-        XCTAssertFalse(autoType.isEmpty)
+        XCTAssertEqual(autoType.associations.map(\.window), ["RoundTrip Login"])
         XCTAssertEqual(binaryAttachment.name, "round-trip.txt")
         XCTAssertEqual(entry.history.count, 1)
         XCTAssertTrue(entry.history[0].notes.contains("Historical revision for round-trip coverage"))
@@ -281,13 +275,7 @@ final class KDBXRoundTripTests: XCTestCase {
                 in: reparsedEntry.unknownXML
             )
         )
-        XCTAssertNotNil(
-            unknownFragment(
-                named: "AutoType",
-                containing: "RoundTrip Login",
-                in: reparsedEntry.unknownXML
-            )
-        )
+        XCTAssertEqual(reparsedEntry.autoType, autoType)
         XCTAssertEqual(reparsedEntry.attachments.first?.name, "round-trip.txt")
         XCTAssertEqual(reparsedEntry.attachments.first?.ref, binaryAttachment.ref)
         XCTAssertEqual(reparsedEntry.history.count, 1)
@@ -759,14 +747,17 @@ final class KDBXRoundTripTests: XCTestCase {
         let xmlString = String(data: try serializer.serialize(), encoding: .utf8)!
 
         XCTAssertTrue(xmlString.contains("<Notes>group notes</Notes>"))
-        XCTAssertTrue(xmlString.contains("<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence>"))
-        XCTAssertTrue(xmlString.contains("<EnableAutoType>null</EnableAutoType>"))
+        XCTAssertTrue(xmlString.contains(
+            "<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence><EnableAutoType>null</EnableAutoType><EnableSearching>False</EnableSearching>"
+        ))
         XCTAssertTrue(xmlString.contains("<LastTopVisibleEntry>AAAAAAAAAAAAAAAAAAAAAA==</LastTopVisibleEntry>"))
 
         let reparsed = try parseXML(Data(xmlString.utf8))
         let container = try XCTUnwrap(reparsed.rootGroup.groups.first)
         let nested = try XCTUnwrap(container.groups.first)
         XCTAssertEqual(nested.searchingEnabled, .disabled)
+        XCTAssertEqual(nested.defaultAutoTypeSequence, "{USERNAME}")
+        XCTAssertEqual(nested.autoTypeEnabled, .inherit)
         XCTAssertEqual(nested.name, "Nested")
     }
 
@@ -1010,8 +1001,9 @@ final class KDBXRoundTripTests: XCTestCase {
         let xmlString = String(data: try serializer.serialize(), encoding: .utf8)!
 
         XCTAssertTrue(xmlString.contains("<Notes>group notes</Notes>"))
-        XCTAssertTrue(xmlString.contains("<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence>"))
-        XCTAssertTrue(xmlString.contains("<EnableAutoType>null</EnableAutoType>"))
+        XCTAssertTrue(xmlString.contains(
+            "<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence><EnableAutoType>null</EnableAutoType><EnableSearching>False</EnableSearching>"
+        ))
         XCTAssertTrue(xmlString.contains("<LastTopVisibleEntry>AAAAAAAAAAAAAAAAAAAAAA==</LastTopVisibleEntry>"))
 
         let reparsed = try parseXML(Data(xmlString.utf8))
@@ -1020,6 +1012,8 @@ final class KDBXRoundTripTests: XCTestCase {
         XCTAssertEqual(nested.tags, ["team", "shared"])
         XCTAssertTrue(nested.hasTagsElement)
         XCTAssertEqual(nested.searchingEnabled, .disabled)
+        XCTAssertEqual(nested.defaultAutoTypeSequence, "{USERNAME}")
+        XCTAssertEqual(nested.autoTypeEnabled, .inherit)
         XCTAssertEqual(nested.name, "Nested")
         XCTAssertEqual(
             KDBXTreeAssertions.normalizedOpaqueXML(nested.unknownXML),
@@ -1272,8 +1266,9 @@ final class KDBXRoundTripTests: XCTestCase {
         let xmlString = String(data: try serializer.serialize(), encoding: .utf8)!
 
         XCTAssertTrue(xmlString.contains("<CustomIconUUID>3q2+7wAAAAAAAAAAAAAAAA==</CustomIconUUID>"))
-        XCTAssertTrue(xmlString.contains("<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence>"))
-        XCTAssertTrue(xmlString.contains("<EnableAutoType>null</EnableAutoType>"))
+        XCTAssertTrue(xmlString.contains(
+            "<DefaultAutoTypeSequence>{USERNAME}</DefaultAutoTypeSequence><EnableAutoType>null</EnableAutoType><EnableSearching>False</EnableSearching>"
+        ))
         XCTAssertTrue(xmlString.contains("<LastTopVisibleEntry>AAAAAAAAAAAAAAAAAAAAAA==</LastTopVisibleEntry>"))
 
         let reparsed = try parseXML(Data(xmlString.utf8))
@@ -1283,6 +1278,8 @@ final class KDBXRoundTripTests: XCTestCase {
         XCTAssertTrue(nested.hasNotesElement)
         XCTAssertEqual(nested.tags, ["team", "shared"])
         XCTAssertEqual(nested.searchingEnabled, .disabled)
+        XCTAssertEqual(nested.defaultAutoTypeSequence, "{USERNAME}")
+        XCTAssertEqual(nested.autoTypeEnabled, .inherit)
         XCTAssertEqual(nested.name, "Nested")
         XCTAssertEqual(
             KDBXTreeAssertions.normalizedOpaqueXML(nested.unknownXML),
@@ -1732,5 +1729,232 @@ final class KDBXRoundTripTests: XCTestCase {
 
     private func kpDate(_ secondsSinceKeePassEpoch: Int64) -> Date {
         Date(timeIntervalSinceReferenceDate: -63_113_904_000 + TimeInterval(secondsSinceKeePassEpoch))
+    }
+}
+
+// MARK: - Auto-Type round-trip
+
+extension KDBXRoundTripTests {
+    private func serializedXML(_ tree: (rootGroup: KPGroup, meta: KPMeta)) throws -> String {
+        var serializer = KDBXXMLSerializer(
+            rootGroup: tree.rootGroup,
+            meta: tree.meta,
+            innerStreamKey: roundTripInnerStreamKey,
+            sessionKey: roundTripSessionKey
+        )
+        return try XCTUnwrap(String(data: try serializer.serialize(), encoding: .utf8))
+    }
+
+    private func autoTypeFragments(in xml: String) -> [String] {
+        xml.components(separatedBy: "<AutoType>").dropFirst().compactMap { tail in
+            tail.range(of: "</AutoType>").map { "<AutoType>" + tail[..<$0.lowerBound] + "</AutoType>" }
+        }
+    }
+
+    private func entryXML(autoType: String, history: String = "") -> String {
+        """
+        <KeePassFile><Root><Group><Name>Root</Name>\
+        <Entry><UUID>rG5FhCLXQ0GDRLRUEBEHUw==</UUID><IconID>0</IconID>\
+        <String><Key>Title</Key><Value>Auto</Value></String>\
+        \(autoType)\(history)</Entry>\
+        </Group></Root></KeePassFile>
+        """
+    }
+
+    func test_autoType_roundTripFixtureEntry_isModeledAndReserializesIdentically() throws {
+        let parsed = try parseFixture(.kitchenSink)
+        let entry = try controlledUnknownsEntry(in: parsed.rootGroup)
+        let autoType = try XCTUnwrap(entry.autoType)
+
+        XCTAssertTrue(autoType.enabled)
+        XCTAssertEqual(autoType.dataTransferObfuscation, 0)
+        XCTAssertEqual(autoType.defaultSequence, "{USERNAME}{TAB}{PASSWORD}{ENTER}")
+        XCTAssertEqual(autoType.associations.map(\.window), ["RoundTrip Login"])
+        XCTAssertNil(
+            unknownFragment(named: "AutoType", containing: "RoundTrip Login", in: entry.unknownXML),
+            "A modeled <AutoType> must not also be preserved opaquely"
+        )
+        XCTAssertEqual(entry.history.first?.autoType, autoType, "The history version carries its own copy")
+
+        let firstXML = try serializedXML(parsed)
+        let reparsed = try parseXML(Data(firstXML.utf8))
+        let secondXML = try serializedXML(reparsed)
+        XCTAssertEqual(try controlledUnknownsEntry(in: reparsed.rootGroup).autoType, autoType)
+        XCTAssertEqual(firstXML, secondXML, "A second save must not change a byte")
+        XCTAssertTrue(autoTypeFragments(in: firstXML).contains {
+            $0.contains("<DefaultSequence>{USERNAME}{TAB}{PASSWORD}{ENTER}</DefaultSequence><Association><Window>RoundTrip Login</Window>")
+        })
+    }
+
+    func test_autoType_associationsKeepOrderOptionalSequencesAndEscaping() throws {
+        let autoTypeXML = "<AutoType><Enabled>False</Enabled><DataTransferObfuscation>1</DataTransferObfuscation>"
+            + "<DefaultSequence>{USERNAME}{TAB}&lt;&amp;{{}{ENTER}</DefaultSequence>"
+            + "<Association><Window>Zeta*</Window><KeystrokeSequence>{PASSWORD}</KeystrokeSequence></Association>"
+            + "<Association><Window>//^Alpha.*$//</Window></Association>"
+            + "<Association><Window>Middle</Window><KeystrokeSequence></KeystrokeSequence></Association>"
+            + "</AutoType>"
+        let parsed = try parseXML(Data(entryXML(autoType: autoTypeXML).utf8))
+        let entry = try XCTUnwrap(parsed.rootGroup.allEntries.first)
+
+        XCTAssertEqual(entry.autoType, KPAutoType(
+            enabled: false,
+            dataTransferObfuscation: 1,
+            defaultSequence: "{USERNAME}{TAB}<&{{}{ENTER}",
+            associations: [
+                .init(window: "Zeta*", keystrokeSequence: "{PASSWORD}"),
+                .init(window: "//^Alpha.*$//", keystrokeSequence: nil),
+                .init(window: "Middle", keystrokeSequence: ""),
+            ]
+        ))
+        XCTAssertTrue(entry.unknownXML.isEmpty)
+        XCTAssertEqual(autoTypeFragments(in: try serializedXML(parsed)), [autoTypeXML])
+    }
+
+    func test_autoType_emptyDefaultSequenceIsWrittenBackAndAbsentOneIsNotInvented() throws {
+        let withEmpty = "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+            + "<DefaultSequence></DefaultSequence></AutoType>"
+        let withoutElement = "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation></AutoType>"
+
+        for source in [withEmpty, withoutElement] {
+            let parsed = try parseXML(Data(entryXML(autoType: source).utf8))
+            XCTAssertNotNil(parsed.rootGroup.allEntries.first?.autoType)
+            XCTAssertEqual(autoTypeFragments(in: try serializedXML(parsed)), [source])
+        }
+
+        let selfClosing = try parseXML(Data(entryXML(autoType: withEmpty.replacingOccurrences(
+            of: "<DefaultSequence></DefaultSequence>", with: "<DefaultSequence/>"
+        )).utf8))
+        XCTAssertEqual(selfClosing.rootGroup.allEntries.first?.autoType?.defaultSequence, "")
+    }
+
+    func test_autoType_entryWithoutElementWritesNone() throws {
+        let parsed = try parseXML(Data(entryXML(autoType: "").utf8))
+        XCTAssertNil(parsed.rootGroup.allEntries.first?.autoType)
+        XCTAssertFalse(try serializedXML(parsed).contains("AutoType"))
+    }
+
+    /// Anything the model cannot write back identically keeps the whole
+    /// element opaque rather than losing part of it.
+    func test_autoType_unmodelableElementsStayOpaqueAndUnchanged() throws {
+        let cases = [
+            "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+                + "<Association><Window>W</Window><FutureField>x</FutureField></Association></AutoType>",
+            "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+                + "<FutureField>x</FutureField></AutoType>",
+            "<AutoType></AutoType>",
+            "<AutoType><Enabled>true</Enabled><DataTransferObfuscation>0</DataTransferObfuscation></AutoType>",
+            "<AutoType><DataTransferObfuscation>0</DataTransferObfuscation><Enabled>True</Enabled></AutoType>",
+            "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>00</DataTransferObfuscation></AutoType>",
+            "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+                + "<Association><KeystrokeSequence>{ENTER}</KeystrokeSequence></Association></AutoType>",
+            "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+                + "<DefaultSequence a=\"b\">x</DefaultSequence></AutoType>",
+        ]
+
+        for source in cases {
+            let parsed = try parseXML(Data(entryXML(autoType: source).utf8))
+            let entry = try XCTUnwrap(parsed.rootGroup.allEntries.first)
+            XCTAssertNil(entry.autoType, source)
+            XCTAssertEqual(entry.unknownXML.nodes.map(\.xml), [source], source)
+            XCTAssertEqual(autoTypeFragments(in: try serializedXML(parsed)), [source], source)
+        }
+
+        let selfClosing = try parseXML(Data(entryXML(autoType: "<AutoType/>").utf8))
+        XCTAssertNil(selfClosing.rootGroup.allEntries.first?.autoType)
+        XCTAssertEqual(autoTypeFragments(in: try serializedXML(selfClosing)), ["<AutoType></AutoType>"])
+    }
+
+    func test_autoType_historyEntriesKeepTheirOwnValue() throws {
+        let current = "<AutoType><Enabled>True</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+            + "<DefaultSequence>{PASSWORD}</DefaultSequence></AutoType>"
+        let old = "<AutoType><Enabled>False</Enabled><DataTransferObfuscation>0</DataTransferObfuscation>"
+            + "<DefaultSequence>{USERNAME}</DefaultSequence></AutoType>"
+        let history = "<History><Entry><UUID>rG5FhCLXQ0GDRLRUEBEHUw==</UUID><IconID>0</IconID>"
+            + "<String><Key>Title</Key><Value>Old</Value></String>\(old)</Entry></History>"
+
+        let parsed = try parseXML(Data(entryXML(autoType: current, history: history).utf8))
+        let entry = try XCTUnwrap(parsed.rootGroup.allEntries.first)
+        XCTAssertEqual(entry.autoType?.defaultSequence, "{PASSWORD}")
+        XCTAssertEqual(entry.history.first?.autoType?.defaultSequence, "{USERNAME}")
+        XCTAssertEqual(entry.history.first?.autoType?.enabled, false)
+
+        let xml = try serializedXML(parsed)
+        XCTAssertEqual(autoTypeFragments(in: xml), [current, old])
+        XCTAssertTrue(xml.contains("\(current)<History>"), "<AutoType> is written before <History>")
+    }
+
+    func test_groupAutoType_allStatesRoundTripNextToEnableSearching() throws {
+        let xml = """
+        <KeePassFile><Root><Group><Name>Root</Name>
+        <Group><Name>Off</Name><DefaultAutoTypeSequence>{PASSWORD}</DefaultAutoTypeSequence>\
+        <EnableAutoType>False</EnableAutoType><EnableSearching>True</EnableSearching></Group>
+        <Group><Name>On</Name><EnableAutoType>True</EnableAutoType></Group>
+        <Group><Name>Inherit</Name><DefaultAutoTypeSequence></DefaultAutoTypeSequence>\
+        <EnableAutoType>null</EnableAutoType></Group>
+        <Group><Name>NoElement</Name></Group>
+        </Group></Root></KeePassFile>
+        """
+
+        let parsed = try parseXML(Data(xml.utf8))
+        let written = try serializedXML(parsed)
+        let reparsed = try parseXML(Data(written.utf8))
+
+        for tree in [parsed, reparsed] {
+            let container = try XCTUnwrap(tree.rootGroup.groups.first)
+            let groups = Dictionary(uniqueKeysWithValues: container.groups.map { ($0.name, $0) })
+            XCTAssertEqual(groups["Off"]?.autoTypeEnabled, .disabled)
+            XCTAssertEqual(groups["Off"]?.defaultAutoTypeSequence, "{PASSWORD}")
+            XCTAssertEqual(groups["On"]?.autoTypeEnabled, .enabled)
+            XCTAssertNil(groups["On"]?.defaultAutoTypeSequence)
+            XCTAssertEqual(groups["Inherit"]?.autoTypeEnabled, .inherit)
+            XCTAssertEqual(groups["Inherit"]?.defaultAutoTypeSequence, "")
+            XCTAssertNil(groups["NoElement"]?.autoTypeEnabled)
+            XCTAssertNil(groups["NoElement"]?.defaultAutoTypeSequence)
+            XCTAssertTrue(container.groups.allSatisfy { $0.unknownXML.isEmpty })
+        }
+
+        XCTAssertTrue(written.contains(
+            "<DefaultAutoTypeSequence>{PASSWORD}</DefaultAutoTypeSequence><EnableAutoType>False</EnableAutoType><EnableSearching>True</EnableSearching>"
+        ))
+        XCTAssertTrue(written.contains("<DefaultAutoTypeSequence></DefaultAutoTypeSequence><EnableAutoType>null</EnableAutoType>"))
+        XCTAssertTrue(written.contains("<Name>NoElement</Name><IconID>48</IconID><IsExpanded>True</IsExpanded></Group>"))
+        XCTAssertEqual(written, try serializedXML(reparsed))
+    }
+
+    func test_groupAutoType_unparsableValuesStayOpaque() throws {
+        let xml = """
+        <KeePassFile><Root><Group><Name>Root</Name>
+        <Group><UUID>rG5FhCLXQ0GDRLRUEBEHUw==</UUID><Name>Weird</Name><IconID>48</IconID>\
+        <IsExpanded>True</IsExpanded><DefaultAutoTypeSequence mode="x">{A}</DefaultAutoTypeSequence>\
+        <EnableAutoType>maybe</EnableAutoType><EnableSearching>False</EnableSearching></Group>
+        </Group></Root></KeePassFile>
+        """
+
+        let parsed = try parseXML(Data(xml.utf8))
+        let weird = try XCTUnwrap(parsed.rootGroup.groups.first?.groups.first)
+        XCTAssertNil(weird.autoTypeEnabled)
+        XCTAssertNil(weird.defaultAutoTypeSequence)
+        XCTAssertEqual(weird.searchingEnabled, .disabled)
+
+        let written = try serializedXML(parsed)
+        XCTAssertTrue(written.contains(
+            "<DefaultAutoTypeSequence mode=\"x\">{A}</DefaultAutoTypeSequence><EnableAutoType>maybe</EnableAutoType><EnableSearching>False</EnableSearching>"
+        ))
+    }
+
+    func test_autoType_legacyKDBX31FixtureParsesTheSameFields() throws {
+        let parsed = try parseFixture(.legacyKDBX31)
+
+        func groups(_ group: KPGroup) -> [KPGroup] { [group] + group.groups.flatMap(groups) }
+        let allGroups = groups(parsed.rootGroup)
+        let allEntries = parsed.rootGroup.allEntries
+        XCTAssertFalse(allEntries.isEmpty)
+        XCTAssertTrue(allEntries.allSatisfy { $0.autoType != nil }, "KeePassXC writes <AutoType> on every entry")
+        XCTAssertTrue(allGroups.dropFirst().allSatisfy { $0.autoTypeEnabled != nil })
+        let opaqueNames = allGroups.flatMap(\.unknownXML.nodes).compactMap(\.elementName)
+            + allEntries.flatMap(\.unknownXML.nodes).compactMap(\.elementName)
+        XCTAssertFalse(opaqueNames.contains("AutoType"))
+        XCTAssertFalse(opaqueNames.contains("EnableAutoType"))
+        XCTAssertFalse(opaqueNames.contains("DefaultAutoTypeSequence"))
     }
 }

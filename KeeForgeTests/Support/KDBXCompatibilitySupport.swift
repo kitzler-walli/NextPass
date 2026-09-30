@@ -452,6 +452,8 @@ enum KDBXCompatibilitySupport {
         "hard-delete-recycled-group",
         "move-entry",
         "move-group",
+        "set-entry-auto-type",
+        "set-group-auto-type",
         "recycle-bin-creation",
         "keeotp-source-matrix",
         "fixture-smoke-aes-baseline",
@@ -531,6 +533,12 @@ enum KDBXCompatibilitySupport {
         table["group-tags-update-group"] = [
             .init(entryTitle: "Delta Login", password: "GroupTagDelta4"),
             .init(entryTitle: "Alpha Login", password: "GroupTagAlpha1"),
+        ]
+        table["set-entry-auto-type"] = [
+            .init(entryTitle: "Compat Untouched Entry", password: "untouched-password"),
+        ]
+        table["set-group-auto-type"] = [
+            .init(entryTitle: "Compat Nested Entry", password: "nested-password"),
         ]
         // A merge grafts protected values across from a database KeeForge did
         // not write this session; reading them back externally is what proves
@@ -640,6 +648,8 @@ enum KDBXCompatibilitySupport {
             "hard-delete-recycled-group",
             "move-entry",
             "move-group",
+            "set-entry-auto-type",
+            "set-group-auto-type",
             "recycle-bin-creation",
             "attachments-update-entry",
             "attachments-soft-delete-entry",
@@ -725,6 +735,8 @@ enum KDBXCompatibilitySupport {
             hardDeleteRecycledGroupScenario(),
             moveEntryScenario(),
             moveGroupScenario(),
+            setEntryAutoTypeScenario(),
+            setGroupAutoTypeScenario(),
         ]
     }
 
@@ -1911,6 +1923,7 @@ struct CompatibilitySnapshot {
         /// touch `<Times>/<LocationChanged>` — every other scenario has to keep
         /// it byte-identical across the save.
         var locationChanged: Date?
+        let autoType: KPAutoType?
         var history: [Entry]
         let unknownXML: OpaqueXMLNodes
         let protectedStringKeys: Set<String>
@@ -1938,6 +1951,8 @@ struct CompatibilitySnapshot {
         let tags: [String]
         let hasTagsElement: Bool
         let isExpanded: Bool
+        let defaultAutoTypeSequence: String?
+        let autoTypeEnabled: KPInheritableBool?
         let searchingEnabled: KPInheritableBool?
         let creationTime: Date?
         let lastModificationTime: Date?
@@ -1957,6 +1972,8 @@ struct CompatibilitySnapshot {
                 tags: tags,
                 hasTagsElement: hasTagsElement,
                 isExpanded: isExpanded,
+                defaultAutoTypeSequence: defaultAutoTypeSequence,
+                autoTypeEnabled: autoTypeEnabled,
                 searchingEnabled: searchingEnabled,
                 creationTime: creationTime,
                 lastModificationTime: lastModificationTime,
@@ -2004,6 +2021,10 @@ struct CompatibilitySnapshot {
         let tags: [String]
         let hasTagsElement: Bool
         let isExpanded: Bool
+        /// Covered here so an unrelated edit cannot silently drop or flip a
+        /// group's Auto-Type settings.
+        let defaultAutoTypeSequence: String?
+        let autoTypeEnabled: KPInheritableBool?
         /// Covered here so an unrelated edit cannot silently drop or flip a
         /// group's `<EnableSearching>` without a compatibility scenario failing.
         let searchingEnabled: KPInheritableBool?
@@ -2078,6 +2099,8 @@ struct CompatibilitySnapshot {
             tags: group.tags,
             hasTagsElement: group.hasTagsElement,
             isExpanded: group.isExpanded,
+            defaultAutoTypeSequence: group.defaultAutoTypeSequence,
+            autoTypeEnabled: group.autoTypeEnabled,
             searchingEnabled: group.searchingEnabled,
             creationTime: group.creationTime,
             lastModificationTime: group.lastModificationTime,
@@ -2136,6 +2159,7 @@ struct CompatibilitySnapshot {
             creationTime: entry.creationTime,
             lastModificationTime: entry.lastModificationTime,
             locationChanged: entry.locationChanged,
+            autoType: entry.autoType,
             history: try entry.history.map { try capture(entry: $0, sessionKey: sessionKey, binaryPool: binaryPool) },
             unknownXML: entry.unknownXML,
             protectedStringKeys: entry.protectedStringKeys,
@@ -2354,6 +2378,91 @@ private extension KDBXCompatibilitySupport {
                 XCTAssertEqual(afterGroup.groupIDs, beforeGroup.groupIDs)
                 XCTAssertEqual(afterGroup.unknownXML, beforeGroup.unknownXML)
                 XCTAssertEqual(afterGroup.creationTime, beforeGroup.creationTime)
+            }
+        )
+    }
+
+    static func setEntryAutoTypeScenario() -> Scenario {
+        let autoType = EntryAutoTypePayload(
+            enabled: true,
+            dataTransferObfuscation: 0,
+            defaultSequence: "{USERNAME}{TAB}{PASSWORD}{ENTER}",
+            associations: [
+                .init(window: "*Remote Desktop*", keystrokeSequence: "{PASSWORD}{ENTER}"),
+                .init(window: "//^Compat & <Login>$//"),
+            ]
+        )
+        return Scenario(
+            id: "set-entry-auto-type",
+            title: "Set an entry's Auto-Type sequence and associations",
+            artifactFileName: "synthetic-rich-set-entry-auto-type.kdbx",
+            expectedSearchTerms: ["Compat Untouched Entry"],
+            expectedGroupPaths: ["Compat Group Delete Target"],
+            makeEdit: { loaded in
+                let entry = try XCTUnwrap(findEntry(titled: "Compat Untouched Entry", in: loaded.rootGroup))
+                return .updateEntry(
+                    entryID: entry.id,
+                    draft: EntryDraftPayload(
+                        title: entry.title,
+                        username: entry.username,
+                        password: try entry.password.decrypt(using: loaded.sessionKey),
+                        url: entry.url,
+                        notes: entry.notes,
+                        customFields: entry.customFields,
+                        tags: entry.tags,
+                        autoType: autoType
+                    )
+                )
+            },
+            assertChange: { before, after, _ in
+                let entryID = try XCTUnwrap(before.entryID(titled: "Compat Untouched Entry"))
+                try assertUnchangedEntries(before: before, after: after, excluding: [entryID])
+                try assertSurvivingGroupsPreserveScalars(before: before, after: after)
+                assertMetaUnchanged(before: before, after: after)
+
+                let beforeEntry = try XCTUnwrap(before.entries[entryID])
+                let afterEntry = try XCTUnwrap(after.entries[entryID])
+                XCTAssertEqual(afterEntry.autoType, autoType.modelValue)
+                XCTAssertEqual(afterEntry.history.count, beforeEntry.history.count + 1)
+                XCTAssertEqual(afterEntry.history.first?.autoType, beforeEntry.autoType)
+                XCTAssertEqual(afterEntry.title, beforeEntry.title)
+                XCTAssertEqual(afterEntry.password, beforeEntry.password)
+                XCTAssertEqual(afterEntry.customFields, beforeEntry.customFields)
+                XCTAssertEqual(afterEntry.attachments, beforeEntry.attachments)
+                XCTAssertFalse(afterEntry.unknownXML.nodes.contains { $0.elementName == "AutoType" })
+            }
+        )
+    }
+
+    static func setGroupAutoTypeScenario() -> Scenario {
+        Scenario(
+            id: "set-group-auto-type",
+            title: "Set a group's default Auto-Type sequence and disable it",
+            artifactFileName: "synthetic-rich-set-group-auto-type.kdbx",
+            expectedSearchTerms: ["Compat Untouched Entry"],
+            expectedGroupPaths: ["Compat Group Delete Target"],
+            makeEdit: { loaded in
+                let group = try XCTUnwrap(findGroup(named: "Compat Nested Child Group", in: loaded.rootGroup))
+                return .setGroupAutoType(
+                    groupID: group.id,
+                    settings: GroupAutoTypePayload(defaultSequence: "{USERNAME}{ENTER}", enabled: .disabled)
+                )
+            },
+            assertChange: { before, after, _ in
+                let targetID = try XCTUnwrap(before.groupID(named: "Compat Nested Child Group"))
+                try assertUnchangedEntries(before: before, after: after)
+                try assertSurvivingGroupsPreserveScalars(before: before, after: after, excluding: [targetID])
+                assertMetaUnchanged(before: before, after: after)
+
+                let beforeGroup = try XCTUnwrap(before.groups[targetID])
+                let afterGroup = try XCTUnwrap(after.groups[targetID])
+                XCTAssertEqual(afterGroup.defaultAutoTypeSequence, "{USERNAME}{ENTER}")
+                XCTAssertEqual(afterGroup.autoTypeEnabled, .disabled)
+                XCTAssertEqual(afterGroup.searchingEnabled, beforeGroup.searchingEnabled)
+                XCTAssertEqual(afterGroup.name, beforeGroup.name)
+                XCTAssertEqual(afterGroup.entryIDs, beforeGroup.entryIDs)
+                XCTAssertEqual(afterGroup.groupIDs, beforeGroup.groupIDs)
+                XCTAssertEqual(afterGroup.unknownXML, beforeGroup.unknownXML)
             }
         )
     }

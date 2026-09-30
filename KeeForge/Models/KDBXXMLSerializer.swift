@@ -144,6 +144,18 @@ struct KDBXXMLSerializer {
         // opaque-XML insertion indices are relative to the same sequence. A
         // group whose source had no element writes none and leaves
         // `knownChildCount` put, mirroring the parser.
+        if let defaultAutoTypeSequence = group.defaultAutoTypeSequence {
+            xml += try opaqueXML(from: group.unknownXML, path: [], insertionIndex: knownChildCount)
+            xml += element("DefaultAutoTypeSequence", value: escape(defaultAutoTypeSequence))
+            knownChildCount += 1
+        }
+
+        if let autoTypeEnabled = group.autoTypeEnabled {
+            xml += try opaqueXML(from: group.unknownXML, path: [], insertionIndex: knownChildCount)
+            xml += element("EnableAutoType", value: autoTypeEnabled.xmlValue)
+            knownChildCount += 1
+        }
+
         if let searchingEnabled = group.searchingEnabled {
             xml += try opaqueXML(from: group.unknownXML, path: [], insertionIndex: knownChildCount)
             xml += element("EnableSearching", value: searchingEnabled.xmlValue)
@@ -365,6 +377,14 @@ struct KDBXXMLSerializer {
             attachmentAnchor += 1
         }
 
+        if let autoType = entry.autoType {
+            xml += try opaqueXML(from: entry.unknownXML, path: [], insertionIndex: knownChildCount)
+            xml += try attachmentsXML()
+            xml += serializeAutoType(autoType)
+            knownChildCount += 1
+            attachmentAnchor += 1
+        }
+
         if !entry.history.isEmpty || hasOpaqueHistory(entry.unknownXML) {
             xml += try opaqueXML(from: entry.unknownXML, path: [], insertionIndex: knownChildCount)
             xml += try attachmentsXML()
@@ -435,6 +455,25 @@ struct KDBXXMLSerializer {
 
         xml += try trailingOpaqueXML(from: unknownXML, path: ["Times"], knownChildCount: knownChildCount)
         xml += "</Times>"
+        return xml
+    }
+
+    private func serializeAutoType(_ autoType: KPAutoType) -> String {
+        var xml = "<AutoType>"
+        xml += element("Enabled", value: autoType.enabled ? "True" : "False")
+        xml += element("DataTransferObfuscation", value: String(autoType.dataTransferObfuscation))
+        if let defaultSequence = autoType.defaultSequence {
+            xml += element("DefaultSequence", value: escape(defaultSequence))
+        }
+        for association in autoType.associations {
+            xml += "<Association>"
+            xml += element("Window", value: escape(association.window))
+            if let keystrokeSequence = association.keystrokeSequence {
+                xml += element("KeystrokeSequence", value: escape(keystrokeSequence))
+            }
+            xml += "</Association>"
+        }
+        xml += "</AutoType>"
         return xml
     }
 

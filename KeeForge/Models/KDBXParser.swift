@@ -810,6 +810,8 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         var entries: [KPEntry] = []
         var groups: [KPGroup] = []
         var isExpanded = true
+        var defaultAutoTypeSequence: String?
+        var autoTypeEnabled: KPInheritableBool?
         var searchingEnabled: KPInheritableBool?
         var creationTime: Date?
         var lastModificationTime: Date?
@@ -831,12 +833,122 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 entries: entries,
                 groups: groups,
                 isExpanded: isExpanded,
+                defaultAutoTypeSequence: defaultAutoTypeSequence,
+                autoTypeEnabled: autoTypeEnabled,
                 searchingEnabled: searchingEnabled,
                 creationTime: creationTime,
                 lastModificationTime: lastModificationTime,
                 locationChanged: locationChanged,
                 recycleBinUUID: recycleBinUUID,
                 unknownXML: unknownXML
+            )
+        }
+    }
+
+    /// Collects an entry's `<AutoType>`. Anything `KPAutoType` cannot write
+    /// back identically (an unknown child or attribute, a value in a spelling
+    /// the serializer would change, children out of KeePass order) marks it
+    /// unmodelable, and the whole element then stays opaque.
+    private struct AutoTypeBuilder {
+        private enum Stage: Int, Comparable {
+            case start, enabled, obfuscation, defaultSequence, associations
+
+            static func < (lhs: Stage, rhs: Stage) -> Bool { lhs.rawValue < rhs.rawValue }
+        }
+
+        var isModelable: Bool
+        private var stage = Stage.start
+        private var enabled: Bool?
+        private var dataTransferObfuscation: Int?
+        private var defaultSequence: String?
+        private var associations: [KPAutoType.Association] = []
+        private var openAssociation: (window: String?, keystrokeSequence: String?)?
+
+        init(isModelable: Bool) {
+            self.isModelable = isModelable
+        }
+
+        mutating func openAssociationElement() {
+            guard openAssociation == nil, stage >= .obfuscation else {
+                isModelable = false
+                return
+            }
+            openAssociation = (nil, nil)
+        }
+
+        mutating func close(
+            elementName: String,
+            parentName: String?,
+            grandparentName: String?,
+            text: String,
+            captured: XMLCaptureElement
+        ) {
+            guard isModelable else { return }
+            guard captured.attributes.isEmpty,
+                  elementName == "Association" || !captured.hasChildElements
+            else {
+                isModelable = false
+                return
+            }
+
+            switch (parentName, elementName) {
+            case ("AutoType", "Enabled") where stage == .start:
+                switch text {
+                case "True": enabled = true
+                case "False": enabled = false
+                default: isModelable = false
+                }
+                stage = .enabled
+            case ("AutoType", "DataTransferObfuscation") where stage == .enabled:
+                if let value = Int(text), String(value) == text {
+                    dataTransferObfuscation = value
+                } else {
+                    isModelable = false
+                }
+                stage = .obfuscation
+            case ("AutoType", "DefaultSequence") where stage == .obfuscation:
+                defaultSequence = text
+                stage = .defaultSequence
+            case ("AutoType", "Association"):
+                if let open = openAssociation, let window = open.window {
+                    associations.append(KPAutoType.Association(window: window, keystrokeSequence: open.keystrokeSequence))
+                } else {
+                    isModelable = false
+                }
+                openAssociation = nil
+                stage = .associations
+            case ("Association", "Window") where grandparentName == "AutoType":
+                if let open = openAssociation, open.window == nil {
+                    openAssociation = (text, nil)
+                } else {
+                    isModelable = false
+                }
+            case ("Association", "KeystrokeSequence") where grandparentName == "AutoType":
+                if let open = openAssociation, let window = open.window, open.keystrokeSequence == nil {
+                    openAssociation = (window, text)
+                } else {
+                    isModelable = false
+                }
+            default:
+                isModelable = false
+            }
+        }
+
+        mutating func markTextContent(_ text: String) {
+            if !text.allSatisfy(\.isWhitespace) {
+                isModelable = false
+            }
+        }
+
+        func build() -> KPAutoType? {
+            guard isModelable, openAssociation == nil,
+                  let enabled, let dataTransferObfuscation
+            else { return nil }
+            return KPAutoType(
+                enabled: enabled,
+                dataTransferObfuscation: dataTransferObfuscation,
+                defaultSequence: defaultSequence,
+                associations: associations
             )
         }
     }
@@ -868,6 +980,7 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         let name: String
         let attributes: [String: String]
         var content = ""
+        var hasChildElements = false
 
         mutating func append(text: String) {
             content += Self.escape(text)
@@ -875,6 +988,7 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
 
         mutating func append(rawXML: String) {
             content += rawXML
+            hasChildElements = true
         }
 
         func render() -> String {
@@ -1077,6 +1191,12 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
     /// Same contract as `currentEnableSearchingWasParsable`, for the
     /// `<Times>/<LocationChanged>` timestamp.
     private var currentLocationChangedWasParsable = false
+    /// Same contract, for group `<EnableAutoType>` and
+    /// `<DefaultAutoTypeSequence>` and entry `<AutoType>`.
+    private var currentEnableAutoTypeWasParsable = false
+    private var currentDefaultAutoTypeSequenceWasParsable = false
+    private var currentAutoTypeWasParsable = false
+    private var autoTypeBuilder: AutoTypeBuilder?
     private var historyDepth = 0
     private var inMeta = false
     private var inCustomIcons = false
@@ -1164,6 +1284,20 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         case "Entry":
             entryStack.append(EntryBuilder())
 
+        case "AutoType" where autoTypeBuilder == nil:
+            let parent = captureStack.count >= 2 ? captureStack[captureStack.count - 2].name : nil
+            if parent == "Entry", currentEntry != nil, !inMeta {
+                autoTypeBuilder = AutoTypeBuilder(isModelable: attributes.isEmpty)
+            }
+
+        case "Association" where autoTypeBuilder != nil:
+            let parent = captureStack.count >= 2 ? captureStack[captureStack.count - 2].name : nil
+            if parent == "AutoType" {
+                autoTypeBuilder?.openAssociationElement()
+            } else {
+                autoTypeBuilder?.isModelable = false
+            }
+
         case "DeletedObjects":
             inDeletedObjects = true
 
@@ -1214,6 +1348,10 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         currentText += string
         if let index = captureStack.indices.last {
             captureStack[index].append(text: string)
+            let container = captureStack[index].name
+            if container == "AutoType" || container == "Association" {
+                autoTypeBuilder?.markTextContent(string)
+            }
         }
     }
 
@@ -1223,6 +1361,17 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         var capturedXML = captured.render()
         let parentName = captureStack.last?.name
         let grandparentName = captureStack.count >= 2 ? captureStack[captureStack.count - 2].name : nil
+
+        let closesAutoType = elementName == "AutoType" && parentName == "Entry"
+        if !closesAutoType, autoTypeBuilder != nil {
+            autoTypeBuilder?.close(
+                elementName: elementName,
+                parentName: parentName,
+                grandparentName: grandparentName,
+                text: currentText,
+                captured: captured
+            )
+        }
 
         switch elementName {
         case "Meta":
@@ -1494,6 +1643,31 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 currentEnableSearchingWasParsable = true
             }
 
+        case "EnableAutoType" where parentName == "Group":
+            currentEnableAutoTypeWasParsable = false
+            if currentEntry == nil, !inMeta, let index = groupStack.indices.last,
+               let value = KPInheritableBool.parse(currentText) {
+                groupStack[index].autoTypeEnabled = value
+                currentEnableAutoTypeWasParsable = true
+            }
+
+        case "DefaultAutoTypeSequence" where parentName == "Group":
+            // Stored untrimmed: a sequence may legitimately end in a space.
+            currentDefaultAutoTypeSequenceWasParsable = false
+            if currentEntry == nil, !inMeta, let index = groupStack.indices.last,
+               captured.attributes.isEmpty, !captured.hasChildElements {
+                groupStack[index].defaultAutoTypeSequence = currentText
+                currentDefaultAutoTypeSequenceWasParsable = true
+            }
+
+        case "AutoType" where closesAutoType:
+            currentAutoTypeWasParsable = false
+            if let entry = currentEntry, entry.autoType == nil, let value = autoTypeBuilder?.build() {
+                entry.autoType = value
+                currentAutoTypeWasParsable = true
+            }
+            autoTypeBuilder = nil
+
         default:
             break
         }
@@ -1584,7 +1758,9 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 // opaque, keeping this counter and the serializer's emission
                 // in lockstep.
                 groupStack[index].knownChildCount += 1
-            case "EnableSearching" where currentEnableSearchingWasParsable:
+            case "EnableSearching" where currentEnableSearchingWasParsable,
+                 "EnableAutoType" where currentEnableAutoTypeWasParsable,
+                 "DefaultAutoTypeSequence" where currentDefaultAutoTypeSequenceWasParsable:
                 groupStack[index].knownChildCount += 1
             default:
                 groupStack[index].unknownXML.append(
@@ -1596,7 +1772,8 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         case "Entry":
             guard let entry = currentEntry else { return }
             switch elementName {
-            case "UUID", "IconID", "Tags", "Times", "String", "History":
+            case "UUID", "IconID", "Tags", "Times", "String", "History",
+                 "AutoType" where currentAutoTypeWasParsable:
                 entry.knownChildCount += 1
                 entry.attachmentAnchorChildCount += 1
             case "Binary" where currentBinaryRefWasParsable:
@@ -1732,6 +1909,7 @@ private class EntryBuilder {
     var expires = false
     var expiryTime: Date?
     var locationChanged: Date?
+    var autoType: KPAutoType?
     var history: [KPEntry] = []
     var unknownXML = OpaqueXMLNodes.empty
     var knownChildCount = 0
@@ -1784,6 +1962,7 @@ private class EntryBuilder {
             expires: expires,
             expiryTime: expiryTime,
             locationChanged: locationChanged,
+            autoType: autoType,
             history: history,
             unknownXML: unknownXML,
             protectedStringKeys: protectedStringKeys,

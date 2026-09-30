@@ -45,6 +45,9 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
     var protectedCustomFieldKeys: Set<String>
     var tags: [String]
     var totpConfig: TOTPConfiguration?
+    /// `nil` leaves the entry's `<AutoType>` as it is — including a copy the
+    /// parser kept opaque; a value replaces it.
+    var autoType: EntryAutoTypePayload?
     var lastModificationTime: Date?
 
     init(
@@ -57,6 +60,7 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         protectedCustomFieldKeys: Set<String> = [],
         tags: [String] = [],
         totpConfig: TOTPConfiguration? = nil,
+        autoType: EntryAutoTypePayload? = nil,
         lastModificationTime: Date? = nil
     ) {
         self.title = title
@@ -68,6 +72,7 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         self.protectedCustomFieldKeys = protectedCustomFieldKeys
         self.tags = tags
         self.totpConfig = totpConfig
+        self.autoType = autoType
         self.lastModificationTime = lastModificationTime
     }
 }
@@ -85,6 +90,73 @@ enum InheritableBoolPayload: String, Codable, Sendable, Equatable {
         case .enabled: return .enabled
         case .disabled: return .disabled
         }
+    }
+}
+
+/// Codable mirror of `KPAutoType` for the pending-edit log.
+struct EntryAutoTypePayload: Codable, Sendable, Equatable {
+    /// Always authors `<KeystrokeSequence>`, empty meaning "use the entry's
+    /// sequence": KeePassXC refuses to open a file with an association
+    /// missing it.
+    struct Association: Codable, Sendable, Equatable {
+        var window: String
+        var keystrokeSequence: String
+
+        init(window: String, keystrokeSequence: String = "") {
+            self.window = window
+            self.keystrokeSequence = keystrokeSequence
+        }
+    }
+
+    var enabled: Bool
+    var dataTransferObfuscation: Int
+    var defaultSequence: String?
+    var associations: [Association]
+
+    init(
+        enabled: Bool = true,
+        dataTransferObfuscation: Int = 0,
+        defaultSequence: String? = nil,
+        associations: [Association] = []
+    ) {
+        self.enabled = enabled
+        self.dataTransferObfuscation = dataTransferObfuscation
+        self.defaultSequence = defaultSequence
+        self.associations = associations
+    }
+
+    init(_ autoType: KPAutoType) {
+        self.init(
+            enabled: autoType.enabled,
+            dataTransferObfuscation: autoType.dataTransferObfuscation,
+            defaultSequence: autoType.defaultSequence,
+            associations: autoType.associations.map {
+                Association(window: $0.window, keystrokeSequence: $0.keystrokeSequence ?? "")
+            }
+        )
+    }
+
+    var modelValue: KPAutoType {
+        KPAutoType(
+            enabled: enabled,
+            dataTransferObfuscation: dataTransferObfuscation,
+            defaultSequence: defaultSequence,
+            associations: associations.map {
+                KPAutoType.Association(window: $0.window, keystrokeSequence: $0.keystrokeSequence)
+            }
+        )
+    }
+}
+
+/// A group's `<DefaultAutoTypeSequence>` and `<EnableAutoType>`. `nil` removes
+/// the element.
+struct GroupAutoTypePayload: Codable, Sendable, Equatable {
+    var defaultSequence: String?
+    var enabled: InheritableBoolPayload?
+
+    init(defaultSequence: String? = nil, enabled: InheritableBoolPayload? = nil) {
+        self.defaultSequence = defaultSequence
+        self.enabled = enabled
     }
 }
 
@@ -153,4 +225,5 @@ enum EntryEdit: Codable, Sendable, Equatable {
     /// leaves `<LastModificationTime>` alone, the same shape as recycling.
     case moveEntry(entryID: UUID, destinationGroupID: UUID)
     case moveGroup(groupID: UUID, destinationGroupID: UUID)
+    case setGroupAutoType(groupID: UUID, settings: GroupAutoTypePayload)
 }

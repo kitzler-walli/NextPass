@@ -323,3 +323,120 @@ final class ModelLogicTests: XCTestCase {
         entries.map(\.title)
     }
 }
+
+// MARK: - Auto-Type resolution
+
+extension ModelLogicTests {
+    private func autoTypeTree(
+        root: KPInheritableBool? = nil,
+        parent: KPInheritableBool? = nil,
+        child: KPInheritableBool? = nil,
+        entry: KPAutoType? = nil,
+        sequences: (root: String?, parent: String?, child: String?) = (nil, nil, nil)
+    ) -> (root: KPGroup, entryID: UUID) {
+        let target = KPEntry(title: "target", autoType: entry)
+        let childGroup = KPGroup(
+            name: "Child",
+            entries: [target],
+            defaultAutoTypeSequence: sequences.child,
+            autoTypeEnabled: child
+        )
+        let parentGroup = KPGroup(
+            name: "Parent",
+            groups: [childGroup],
+            defaultAutoTypeSequence: sequences.parent,
+            autoTypeEnabled: parent
+        )
+        let rootGroup = KPGroup(
+            name: "Root",
+            entries: [KPEntry(title: "other")],
+            groups: [parentGroup],
+            defaultAutoTypeSequence: sequences.root,
+            autoTypeEnabled: root
+        )
+        return (rootGroup, target.id)
+    }
+
+    func testAutoTypeEnabledIsFalseWhenAnAncestorIsDisabledAndNothingNearerOverrides() {
+        let tree = autoTypeTree(parent: .disabled, child: .inherit)
+        XCTAssertFalse(tree.root.isAutoTypeEnabled(forEntryID: tree.entryID))
+
+        let rootDisabled = autoTypeTree(root: .disabled)
+        XCTAssertFalse(rootDisabled.root.isAutoTypeEnabled(forEntryID: rootDisabled.entryID))
+    }
+
+    func testAutoTypeEnabledFollowsTheNearestExplicitAncestor() {
+        let tree = autoTypeTree(root: .disabled, child: .enabled)
+        XCTAssertTrue(tree.root.isAutoTypeEnabled(forEntryID: tree.entryID))
+
+        let reversed = autoTypeTree(root: .enabled, parent: .disabled)
+        XCTAssertFalse(reversed.root.isAutoTypeEnabled(forEntryID: reversed.entryID))
+    }
+
+    func testAutoTypeEnabledWhenEveryGroupInheritsAndTheEntryIsEnabled() {
+        let tree = autoTypeTree(root: .inherit, parent: nil, child: .inherit)
+        XCTAssertTrue(tree.root.isAutoTypeEnabled(forEntryID: tree.entryID))
+
+        let withElement = autoTypeTree(entry: KPAutoType(enabled: true))
+        XCTAssertTrue(withElement.root.isAutoTypeEnabled(forEntryID: withElement.entryID))
+    }
+
+    func testAutoTypeDisabledOnTheEntryWinsOverEnabledGroups() {
+        let tree = autoTypeTree(root: .enabled, child: .enabled, entry: KPAutoType(enabled: false))
+        XCTAssertFalse(tree.root.isAutoTypeEnabled(forEntryID: tree.entryID))
+    }
+
+    func testAutoTypeEnabledIsFalseForAnUnknownEntry() {
+        XCTAssertFalse(autoTypeTree().root.isAutoTypeEnabled(forEntryID: UUID()))
+    }
+
+    func testAutoTypeEntriesHonoursGroupsEntriesAndExclusion() {
+        let disabledEntry = KPEntry(title: "off", autoType: KPAutoType(enabled: false))
+        let recycleBinID = UUID()
+        let root = KPGroup(
+            name: "Root",
+            entries: [KPEntry(title: "top"), disabledEntry],
+            groups: [
+                KPGroup(
+                    name: "Off",
+                    entries: [KPEntry(title: "hidden")],
+                    groups: [KPGroup(name: "Exception", entries: [KPEntry(title: "back")], autoTypeEnabled: .enabled)],
+                    autoTypeEnabled: .disabled
+                ),
+                KPGroup(id: recycleBinID, name: "Recycle Bin", entries: [KPEntry(title: "trashed")]),
+            ]
+        )
+
+        XCTAssertEqual(titles(root.autoTypeEntries(excludingGroupID: recycleBinID)), ["top", "back"])
+    }
+
+    func testEffectiveAutoTypeSequencePrefersTheEntry() {
+        let tree = autoTypeTree(
+            entry: KPAutoType(defaultSequence: "{PASSWORD}"),
+            sequences: ("{ROOT}", "{PARENT}", "{CHILD}")
+        )
+        XCTAssertEqual(tree.root.effectiveAutoTypeSequence(forEntryID: tree.entryID), "{PASSWORD}")
+    }
+
+    func testEffectiveAutoTypeSequenceTakesTheNearestNonEmptyGroup() {
+        let tree = autoTypeTree(
+            entry: KPAutoType(defaultSequence: ""),
+            sequences: ("{ROOT}", "{PARENT}", "")
+        )
+        XCTAssertEqual(tree.root.effectiveAutoTypeSequence(forEntryID: tree.entryID), "{PARENT}")
+
+        let rootOnly = autoTypeTree(sequences: ("{ROOT}", nil, nil))
+        XCTAssertEqual(rootOnly.root.effectiveAutoTypeSequence(forEntryID: rootOnly.entryID), "{ROOT}")
+    }
+
+    func testEffectiveAutoTypeSequenceIsNilWhenNothingIsSet() {
+        let tree = autoTypeTree(entry: KPAutoType())
+        XCTAssertNil(tree.root.effectiveAutoTypeSequence(forEntryID: tree.entryID))
+    }
+
+    func testGroupChainRunsFromTheRootToTheEntrysGroup() {
+        let tree = autoTypeTree()
+        XCTAssertEqual(tree.root.groupChain(toEntryID: tree.entryID)?.map(\.name), ["Root", "Parent", "Child"])
+        XCTAssertNil(tree.root.groupChain(toEntryID: UUID()))
+    }
+}

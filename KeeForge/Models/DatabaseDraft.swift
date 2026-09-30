@@ -132,6 +132,8 @@ struct DatabaseDraft: Sendable {
             updatedState = try applyMoveEntry(entryID: entryID, destinationGroupID: destinationGroupID)
         case .moveGroup(let groupID, let destinationGroupID):
             updatedState = try applyMoveGroup(groupID: groupID, destinationGroupID: destinationGroupID)
+        case .setGroupAutoType(let groupID, let settings):
+            updatedState = try applySetGroupAutoType(groupID: groupID, settings: settings)
         }
 
         updatedState.rootGroup.recycleBinUUID = updatedState.meta.recycleBinUUID
@@ -236,7 +238,56 @@ struct DatabaseDraft: Sendable {
                 entries: group.entries,
                 groups: group.groups,
                 isExpanded: group.isExpanded,
+                defaultAutoTypeSequence: group.defaultAutoTypeSequence,
+                autoTypeEnabled: group.autoTypeEnabled,
                 searchingEnabled: value,
+                creationTime: group.creationTime,
+                lastModificationTime: timestamp,
+                locationChanged: group.locationChanged,
+                recycleBinUUID: group.recycleBinUUID,
+                unknownXML: unknownXML
+            )
+        }
+
+        return (updatedRootGroup, currentMetaStorage)
+    }
+
+    /// Sets a group's `<DefaultAutoTypeSequence>` and `<EnableAutoType>`. A
+    /// preserved unparsable copy is dropped only when a structured value
+    /// replaces it, as `updateGroup` does for `<EnableSearching>`.
+    private func applySetGroupAutoType(
+        groupID: UUID,
+        settings: GroupAutoTypePayload
+    ) throws -> (rootGroup: KPGroup, meta: KPMeta) {
+        guard let groupPath = pathToGroup(withID: groupID, in: currentRootGroupStorage) else {
+            throw DraftError.groupNotFound(groupID)
+        }
+
+        let timestamp = Date.now
+        let updatedRootGroup = try rebuildGroup(in: currentRootGroupStorage, targetPath: groupPath[...]) { group in
+            var unknownXML = group.unknownXML
+            if settings.defaultSequence != nil {
+                unknownXML.removeDirectChildren(named: "DefaultAutoTypeSequence")
+            }
+            if settings.enabled != nil {
+                unknownXML.removeDirectChildren(named: "EnableAutoType")
+            }
+
+            return KPGroup(
+                id: group.id,
+                name: group.name,
+                notes: group.notes,
+                hasNotesElement: group.hasNotesElement,
+                iconID: group.iconID,
+                customIconUUID: group.customIconUUID,
+                tags: group.tags,
+                hasTagsElement: group.hasTagsElement,
+                entries: group.entries,
+                groups: group.groups,
+                isExpanded: group.isExpanded,
+                defaultAutoTypeSequence: settings.defaultSequence,
+                autoTypeEnabled: settings.enabled?.modelValue,
+                searchingEnabled: group.searchingEnabled,
                 creationTime: group.creationTime,
                 lastModificationTime: timestamp,
                 locationChanged: group.locationChanged,
@@ -275,6 +326,8 @@ struct DatabaseDraft: Sendable {
                 entries: group.entries,
                 groups: group.groups,
                 isExpanded: group.isExpanded,
+                defaultAutoTypeSequence: group.defaultAutoTypeSequence,
+                autoTypeEnabled: group.autoTypeEnabled,
                 searchingEnabled: group.searchingEnabled,
                 creationTime: group.creationTime,
                 lastModificationTime: timestamp,
@@ -482,6 +535,8 @@ struct DatabaseDraft: Sendable {
                 entries: group.entries,
                 groups: group.groups,
                 isExpanded: group.isExpanded,
+                defaultAutoTypeSequence: group.defaultAutoTypeSequence,
+                autoTypeEnabled: group.autoTypeEnabled,
                 searchingEnabled: draft.searchingEnabled?.modelValue,
                 creationTime: group.creationTime,
                 lastModificationTime: timestamp,
@@ -557,6 +612,13 @@ struct DatabaseDraft: Sendable {
         }
         let version = current.history[historyIndex]
 
+        // A snapshot without a modeled `<AutoType>` keeps the live one, which
+        // may be the preserved copy in `unknownXML`; a modeled one replaces it.
+        var restoredUnknownXML = current.unknownXML
+        if version.autoType != nil {
+            restoredUnknownXML.removeDirectChildren(named: "AutoType")
+        }
+
         let restored = KPEntry(
             id: current.id,
             title: version.title,
@@ -579,12 +641,13 @@ struct DatabaseDraft: Sendable {
             // Restoring a version does not move the entry, so where it lives
             // stays with the live entry, like `id` and `creationTime`.
             locationChanged: current.locationChanged,
+            autoType: version.autoType ?? current.autoType,
             history: trimmedHistory(
                 appending: current.cloneForHistory(),
                 existing: current.history,
                 meta: currentMetaStorage
             ),
-            unknownXML: current.unknownXML,
+            unknownXML: restoredUnknownXML,
             protectedStringKeys: version.protectedStringKeys,
             attachments: version.attachments
         )
@@ -841,6 +904,7 @@ struct DatabaseDraft: Sendable {
             creationTime: timestamp,
             lastModificationTime: timestamp,
             locationChanged: timestamp,
+            autoType: draft.autoType?.modelValue,
             protectedStringKeys: draftProtectedStringKeys(
                 from: draft,
                 customFields: customFields,
@@ -865,6 +929,12 @@ struct DatabaseDraft: Sendable {
             from: draft,
             fallback: originalEntry.passkeyPrivateKey
         )
+        // A modeled `<AutoType>` replaces a preserved one, so the writer
+        // never emits two.
+        var unknownXML = originalEntry.unknownXML
+        if draft.autoType != nil {
+            unknownXML.removeDirectChildren(named: "AutoType")
+        }
         return KPEntry(
             id: originalEntry.id,
             title: draft.title,
@@ -884,8 +954,9 @@ struct DatabaseDraft: Sendable {
             expires: originalEntry.expires,
             expiryTime: originalEntry.expiryTime,
             locationChanged: originalEntry.locationChanged,
+            autoType: draft.autoType?.modelValue ?? originalEntry.autoType,
             history: history,
-            unknownXML: originalEntry.unknownXML,
+            unknownXML: unknownXML,
             protectedStringKeys: preservedProtectedStringKeys(
                 from: originalEntry,
                 customFields: draft.customFields
@@ -1248,6 +1319,8 @@ struct DatabaseDraft: Sendable {
             entries: entries ?? group.entries,
             groups: groups ?? group.groups,
             isExpanded: group.isExpanded,
+            defaultAutoTypeSequence: group.defaultAutoTypeSequence,
+            autoTypeEnabled: group.autoTypeEnabled,
             searchingEnabled: group.searchingEnabled,
             creationTime: group.creationTime,
             lastModificationTime: group.lastModificationTime,

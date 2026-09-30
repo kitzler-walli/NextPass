@@ -115,10 +115,10 @@ struct MacEntriesList: View {
 }
 
 extension View {
-    /// Edit ▸ Copy (⌘C) on a focused entry list copies the selected entry's
-    /// password, the way KeePassXC does. Scoped to list focus by the responder
-    /// chain, so ⌘C in the search field, an editor, or selected detail text
-    /// still copies that text.
+    /// Edit ▸ Copy (⌘C) on a focused entry list or entry detail copies the
+    /// selected entry's password, the way KeePassXC does. Scoped by the
+    /// responder chain, so ⌘C in the search field, an editor, or selected
+    /// detail text still copies that text.
     func macCopiesSelectedPassword(viewModel: DatabaseViewModel) -> some View {
         onCopyCommand {
             guard let entryID = viewModel.selectedEntryID,

@@ -407,6 +407,39 @@ final class MacEntryCopyShortcutUITests: MacUITestCase {
         XCTAssertNotEqual(password, username, "⌘C copied the username instead of the password")
     }
 
+    /// Clicking the empty space below a short entry's detail hands focus to
+    /// the detail column; ⌘C there still copies the password.
+    func testCommandCCopiesPasswordWithFocusInTheEntryDetail() {
+        unlockSuccessfully()
+        openGroup(named: "Social")
+        openEntry(named: "Twitter")
+
+        let username = copiedString { app.typeKey("b", modifierFlags: .command) }
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.97)).click()
+
+        let password = copiedString { app.typeKey("c", modifierFlags: .command) }
+        XCTAssertEqual(password?.isEmpty, false, "⌘C in the entry detail did not copy the password")
+        XCTAssertNotEqual(password, username, "⌘C in the entry detail copied the username instead of the password")
+    }
+
+    /// Selected detail text keeps ⌘C as a plain text copy.
+    func testCommandCCopiesSelectedDetailText() {
+        unlockSuccessfully()
+        openGroup(named: "Social")
+        openEntry(named: "Twitter")
+
+        let username = copiedString { app.typeKey("b", modifierFlags: .command) } ?? ""
+        // The entry row shows the username too; the detail's copy is the rightmost.
+        let usernameText = app.staticTexts.allElementsBoundByIndex
+            .filter { $0.isHittable && displayText(of: $0) == username }
+            .max { $0.frame.minX < $1.frame.minX }
+        XCTAssertNotNil(usernameText, "Username text not found in the entry detail")
+        usernameText?.doubleClick()
+
+        let copied = copiedString { app.typeKey("c", modifierFlags: .command) }
+        XCTAssertEqual(copied, username, "⌘C on selected detail text did not copy that text")
+    }
+
     private func copiedString(after action: () -> Void) -> String? {
         let changeCountBefore = NSPasteboard.general.changeCount
         action()

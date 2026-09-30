@@ -287,4 +287,66 @@ final class GroupEditViewModelTests: XCTestCase {
         XCTAssertNotEqual(first, second)
         XCTAssertEqual(first, first)
     }
+
+    // MARK: - Auto-Type (Mac)
+
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    func testAutoTypeUntouchedGroupProducesNoAutoTypePayload() {
+        let group = KPGroup(name: "Work", defaultAutoTypeSequence: "{PASSWORD}", autoTypeEnabled: .disabled)
+        let viewModel = GroupEditViewModel(editing: group, isHiddenFromAutoFill: false)
+
+        XCTAssertEqual(viewModel.autoType?.mode, .off)
+        XCTAssertEqual(viewModel.autoType?.defaultSequence, "{PASSWORD}")
+        viewModel.name = "Renamed"
+        XCTAssertNil(viewModel.autoTypePayload)
+    }
+
+    func testAutoTypePickerMapsInheritOnOffToNullTrueFalse() throws {
+        let group = KPGroup(name: "Work")
+        let viewModel = GroupEditViewModel(editing: group, isHiddenFromAutoFill: false)
+        let form = try XCTUnwrap(viewModel.autoType)
+        XCTAssertEqual(form.mode, .inherit)
+
+        form.mode = .on
+        XCTAssertEqual(viewModel.autoTypePayload, GroupAutoTypePayload(defaultSequence: nil, enabled: .enabled))
+        XCTAssertTrue(viewModel.canSave)
+
+        form.mode = .off
+        XCTAssertEqual(viewModel.autoTypePayload?.enabled, .disabled)
+
+        form.mode = .inherit
+        XCTAssertNil(viewModel.autoTypePayload, "Back to the stored state: no element, no edit")
+
+        let explicit = GroupEditViewModel(
+            editing: KPGroup(name: "Work", autoTypeEnabled: .disabled),
+            isHiddenFromAutoFill: false
+        )
+        explicit.autoType?.mode = .inherit
+        XCTAssertEqual(explicit.autoTypePayload?.enabled, .inherit)
+    }
+
+    func testAutoTypeClearingTheSequenceRemovesItAndKeepsTheStoredFlag() throws {
+        let group = KPGroup(name: "Work", defaultAutoTypeSequence: "{PASSWORD}", autoTypeEnabled: .inherit)
+        let viewModel = GroupEditViewModel(editing: group, isHiddenFromAutoFill: false)
+        let form = try XCTUnwrap(viewModel.autoType)
+
+        form.defaultSequence = ""
+
+        XCTAssertEqual(viewModel.autoTypePayload, GroupAutoTypePayload(defaultSequence: nil, enabled: .inherit))
+    }
+
+    func testAutoTypeInvalidSequenceBlocksSave() throws {
+        let viewModel = GroupEditViewModel(editing: KPGroup(name: "Work"), isHiddenFromAutoFill: false)
+        let form = try XCTUnwrap(viewModel.autoType)
+
+        form.defaultSequence = "{USERNAME"
+
+        XCTAssertNotNil(form.sequenceError)
+        XCTAssertFalse(viewModel.canSave)
+
+        form.defaultSequence = "{USERNAME}"
+        XCTAssertTrue(viewModel.canSave)
+        XCTAssertEqual(viewModel.autoTypePayload?.defaultSequence, "{USERNAME}")
+    }
+    #endif
 }

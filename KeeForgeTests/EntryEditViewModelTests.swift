@@ -833,4 +833,199 @@ final class EntryEditViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.createDestinationGroupID)
         XCTAssertEqual(viewModel.mode, .edit(entryID: entry.id))
     }
+
+    // MARK: - Auto-Type (Mac)
+
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    private func makeAutoTypeEntry(
+        autoType: KPAutoType? = nil,
+        unknownXML: OpaqueXMLNodes = OpaqueXMLNodes()
+    ) throws -> KPEntry {
+        KPEntry(
+            title: "Remote",
+            username: "alice",
+            password: try EncryptedValue.encrypt("secret", using: sessionKey),
+            autoType: autoType,
+            unknownXML: unknownXML
+        )
+    }
+
+    func testAutoTypeUntouchedEntryLeavesAutoTypeOutOfThePayload() throws {
+        let entry = try makeAutoTypeEntry(
+            autoType: KPAutoType(associations: [.init(window: "App")])
+        )
+        let viewModel = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+        viewModel.title = "Renamed"
+
+        XCTAssertNil(viewModel.entryDraftPayload.autoType)
+    }
+
+    func testAutoTypeToggleMakesTheFormDirtyAndRidesInTheEntryPayload() throws {
+        let entry = try makeAutoTypeEntry()
+        let viewModel = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+
+        XCTAssertFalse(viewModel.isDirty)
+        viewModel.autoType.isEnabled = false
+
+        XCTAssertTrue(viewModel.isDirty)
+        XCTAssertTrue(viewModel.canSave)
+        XCTAssertEqual(viewModel.entryDraftPayload.autoType, EntryAutoTypePayload(enabled: false))
+        XCTAssertEqual(viewModel.entryDraftPayload.title, "Remote")
+
+        viewModel.autoType.isEnabled = true
+        XCTAssertFalse(viewModel.isDirty)
+        XCTAssertNil(viewModel.entryDraftPayload.autoType)
+    }
+
+    func testAutoTypeSwitchingToCustomPrefillsTheInheritedSequence() throws {
+        let viewModel = EntryEditViewModel(editing: try makeAutoTypeEntry(), sessionKey: sessionKey)
+        let form = viewModel.autoType
+        form.inheritedSequence = "{USERNAME}{ENTER}"
+
+        XCTAssertEqual(form.sequenceMode, .inherited)
+        form.sequenceMode = .custom
+
+        XCTAssertEqual(form.customSequence, "{USERNAME}{ENTER}")
+        XCTAssertEqual(
+            viewModel.entryDraftPayload.autoType?.defaultSequence,
+            "{USERNAME}{ENTER}",
+            "Choosing a custom sequence pins it on the entry, even unedited"
+        )
+
+        form.customSequence = "{PASSWORD}{ENTER}"
+        XCTAssertEqual(viewModel.entryDraftPayload.autoType?.defaultSequence, "{PASSWORD}{ENTER}")
+    }
+
+    func testAutoTypeBuiltInSequenceFollowsTheFields() {
+        XCTAssertEqual(EntryAutoTypeForm.builtInSequence(username: "a", hasPassword: true), "{USERNAME}{TAB}{PASSWORD}{ENTER}")
+        XCTAssertEqual(EntryAutoTypeForm.builtInSequence(username: "", hasPassword: true), "{PASSWORD}{ENTER}")
+        XCTAssertEqual(EntryAutoTypeForm.builtInSequence(username: "a", hasPassword: false), "{USERNAME}{ENTER}")
+        XCTAssertEqual(EntryAutoTypeForm.builtInSequence(username: "", hasPassword: false), "{USERNAME}{TAB}{PASSWORD}{ENTER}")
+    }
+
+    func testAutoTypeInvalidSequenceBlocksSaveAndExposesTheError() throws {
+        let viewModel = EntryEditViewModel(editing: try makeAutoTypeEntry(), sessionKey: sessionKey)
+        let form = viewModel.autoType
+
+        form.sequenceMode = .custom
+        form.customSequence = "{USERNAME}{BOGUS}"
+
+        XCTAssertTrue(viewModel.isDirty)
+        XCTAssertFalse(viewModel.canSave)
+        XCTAssertNotNil(form.sequenceError)
+
+        form.customSequence = "{USERNAME}{TAB}"
+        XCTAssertNil(form.sequenceError)
+        XCTAssertTrue(viewModel.canSave)
+    }
+
+    func testAutoTypeInvalidAssociationSequenceBlocksSave() throws {
+        let viewModel = EntryEditViewModel(editing: try makeAutoTypeEntry(), sessionKey: sessionKey)
+        let form = viewModel.autoType
+
+        form.addAssociation()
+        form.associations[0].pattern = "Terminal"
+        form.associations[0].sequence = "{"
+
+        XCTAssertNotNil(form.associationError(for: form.associations[0]))
+        XCTAssertFalse(viewModel.canSave)
+    }
+
+    func testAutoTypeAssociationsAddReorderAndDeletePersistInOrderWithOneHistoryVersion() throws {
+        let entry = try makeAutoTypeEntry(
+            autoType: KPAutoType(associations: [.init(window: "*Remote Desktop*", keystrokeSequence: nil)])
+        )
+        let root = KPGroup(name: "Root", entries: [entry])
+        let viewModel = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+        let form = viewModel.autoType
+
+        viewModel.notes = "also edited"
+        form.addAssociation()
+        form.associations[1].pattern = "Safari"
+        form.associations[1].sequence = "{PASSWORD}{ENTER}"
+        form.addAssociation()
+        form.associations[2].pattern = "Terminal"
+        form.addAssociation()
+        form.moveAssociations(fromOffsets: IndexSet(integer: 2), toOffset: 0)
+        form.removeAssociation(id: form.associations[2].id)
+
+        let draft = try DatabaseDraft(rootGroup: root, meta: KPMeta(), sessionKey: sessionKey)
+            .apply(.updateEntry(entryID: entry.id, draft: viewModel.entryDraftPayload))
+
+        let saved = try XCTUnwrap(draft.rootGroup.entries.first)
+        XCTAssertEqual(
+            saved.autoType?.associations,
+            [
+                .init(window: "Terminal", keystrokeSequence: ""),
+                .init(window: "*Remote Desktop*", keystrokeSequence: ""),
+            ],
+            "Rows without a pattern are dropped; the deleted Safari row is gone"
+        )
+        XCTAssertEqual(saved.notes, "also edited")
+        XCTAssertEqual(saved.history.count, 1)
+    }
+
+    func testAutoTypeEmptyAssociationRowAloneIsNotAChange() throws {
+        let viewModel = EntryEditViewModel(editing: try makeAutoTypeEntry(), sessionKey: sessionKey)
+
+        viewModel.autoType.addAssociation()
+
+        XCTAssertFalse(viewModel.isDirty)
+        XCTAssertNil(viewModel.entryDraftPayload.autoType)
+    }
+
+    func testAutoTypeKeepsObfuscationAndAnExplicitlyEmptyDefaultSequence() throws {
+        let entry = try makeAutoTypeEntry(
+            autoType: KPAutoType(dataTransferObfuscation: 1, defaultSequence: "")
+        )
+        let viewModel = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+
+        viewModel.autoType.isEnabled = false
+
+        let payload = try XCTUnwrap(viewModel.entryDraftPayload.autoType)
+        XCTAssertEqual(payload.dataTransferObfuscation, 1)
+        XCTAssertEqual(payload.defaultSequence, "")
+    }
+
+    func testAutoTypePreservedOpaqueElementIsLeftAloneUntilTheUserChangesSomething() throws {
+        var unknownXML = OpaqueXMLNodes()
+        unknownXML.append(xml: "<AutoType><Future/></AutoType>", insertionIndex: 7)
+        let entry = try makeAutoTypeEntry(unknownXML: unknownXML)
+        let viewModel = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+
+        XCTAssertTrue(viewModel.autoType.hasPreservedUnmodeledSettings)
+        viewModel.notes = "edited"
+        XCTAssertNil(viewModel.entryDraftPayload.autoType)
+
+        viewModel.autoType.isEnabled = false
+        XCTAssertEqual(viewModel.entryDraftPayload.autoType, EntryAutoTypePayload(enabled: false))
+    }
+
+    func testAutoTypeNewEntryCarriesSettingsOnlyWhenChanged() throws {
+        let viewModel = EntryEditViewModel(createIn: UUID())
+        viewModel.title = "New"
+        XCTAssertNil(viewModel.entryDraftPayload.autoType)
+
+        viewModel.autoType.addAssociation()
+        viewModel.autoType.associations[0].pattern = "Terminal"
+
+        XCTAssertEqual(
+            viewModel.entryDraftPayload.autoType,
+            EntryAutoTypePayload(associations: [.init(window: "Terminal")])
+        )
+    }
+
+    func testAutoTypeDuplicateCarriesTheSourceSettings() throws {
+        let source = try makeAutoTypeEntry(
+            autoType: KPAutoType(enabled: false, defaultSequence: "{PASSWORD}", associations: [.init(window: "App")])
+        )
+
+        let viewModel = EntryEditViewModel(duplicating: source, sessionKey: sessionKey, into: UUID())
+
+        XCTAssertEqual(
+            viewModel.entryDraftPayload.autoType,
+            EntryAutoTypePayload(enabled: false, defaultSequence: "{PASSWORD}", associations: [.init(window: "App")])
+        )
+    }
+    #endif
 }

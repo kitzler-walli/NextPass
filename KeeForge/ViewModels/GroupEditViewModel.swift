@@ -45,6 +45,10 @@ final class GroupEditViewModel {
     /// display order. A snapshot on purpose, like the entry editor's.
     private let knownTags: [String]
 
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    private(set) var autoType: GroupAutoTypeForm?
+    #endif
+
     init(
         groupID: UUID,
         name: String = "",
@@ -91,16 +95,35 @@ final class GroupEditViewModel {
             isExclusionInherited: isExclusionInherited,
             knownTags: knownTags
         )
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        autoType = GroupAutoTypeForm(group: group)
+        #endif
     }
 
     var isDirty: Bool {
-        currentSnapshot != originalSnapshot
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        if autoType?.isDirty == true { return true }
+        #endif
+        return currentSnapshot != originalSnapshot
     }
 
     /// A group must keep a name — the draft layer rejects an empty one, so the
     /// form refuses to submit it rather than surfacing that as an error.
     var canSave: Bool {
-        trimmedName.isEmpty == false && isDirty
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        guard autoType?.sequenceError == nil else { return false }
+        #endif
+        return trimmedName.isEmpty == false && isDirty
+    }
+
+    /// The Auto-Type settings to write alongside the draft; `nil` when they
+    /// are untouched, and always on iOS, which does not edit them.
+    var autoTypePayload: GroupAutoTypePayload? {
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        return autoType?.payload
+        #else
+        return nil
+        #endif
     }
 
     var trimmedName: String {

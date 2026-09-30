@@ -138,6 +138,10 @@ struct EntryEditView: View {
                     .accessibilityIdentifier("entry-edit.notes-field")
             }
 
+            #if os(macOS) && KEEFORGE_AUTO_TYPE
+            EntryAutoTypeSection(form: formViewModel.autoType, inheritedSequence: inheritedAutoTypeSequence)
+            #endif
+
             if formViewModel.passkeyCredential != nil || formViewModel.unknownXMLNodeCount > 0 {
                 Section("Preserved Read-Only Data") {
                     if let passkey = formViewModel.passkeyCredential {
@@ -351,6 +355,21 @@ struct EntryEditView: View {
             Text(editingErrorMessage ?? "")
         }
     }
+
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    /// The nearest group sequence where the entry is (or will be) saved, else
+    /// the built-in default for the fields as they stand.
+    private var inheritedAutoTypeSequence: String {
+        let groupSequence: String? = switch formViewModel.mode {
+        case .create(let parentGroupID): databaseViewModel.inheritedAutoTypeSequence(forGroupID: parentGroupID)
+        case .edit(let entryID): databaseViewModel.inheritedAutoTypeSequence(forEntryID: entryID)
+        }
+        return groupSequence ?? EntryAutoTypeForm.builtInSequence(
+            username: formViewModel.username,
+            hasPassword: formViewModel.password.isEmpty == false
+        )
+    }
+    #endif
 
     private func togglePasswordVisibility() {
         toggleProtectedFieldVisibility($isPasswordVisible, reason: String(localized: "View password"))

@@ -76,6 +76,12 @@ struct GroupEditView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+
+            #if os(macOS) && KEEFORGE_AUTO_TYPE
+            if let autoType = formViewModel.autoType {
+                GroupAutoTypeSection(form: autoType)
+            }
+            #endif
         }
         .scrollDismissesKeyboard(.immediately)
         .macGroupedForm()
@@ -328,7 +334,8 @@ struct GroupEditView: View {
         do {
             try databaseViewModel.updateGroup(
                 groupID: formViewModel.groupID,
-                draft: formViewModel.makeDraftPayload()
+                draft: formViewModel.makeDraftPayload(),
+                autoType: formViewModel.autoTypePayload
             )
         } catch {
             editingErrorMessage = error.localizedDescription

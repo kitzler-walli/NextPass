@@ -1127,6 +1127,27 @@ final class DatabaseViewModel {
         return inheritedTags(forGroupID: parentGroupID)
     }
 
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    /// The nearest non-empty `<DefaultAutoTypeSequence>` from `groupID` up to
+    /// the root; `nil` when none sets one or the group is unknown.
+    func inheritedAutoTypeSequence(forGroupID groupID: UUID) -> String? {
+        _ = contentRevision
+        var currentID: UUID? = groupID
+        while let id = currentID, let group = groupIndex[id] {
+            if let sequence = group.defaultAutoTypeSequence, sequence.isEmpty == false {
+                return sequence
+            }
+            currentID = currentRootGroup.flatMap { Self.parentGroupID(of: id, in: $0) }
+        }
+        return nil
+    }
+
+    func inheritedAutoTypeSequence(forEntryID entryID: UUID) -> String? {
+        guard let parentGroupID = entryParentGroupIDs[entryID] else { return nil }
+        return inheritedAutoTypeSequence(forGroupID: parentGroupID)
+    }
+    #endif
+
     /// The two chip groups the entry detail screen draws: the tags `entryID`
     /// stores itself, then the ones it carries only because of where it sits.
     /// Concatenated they are exactly that entry's effective tags in index
@@ -1239,7 +1260,13 @@ final class DatabaseViewModel {
     }
 
     func applyEntryEdit(_ edit: EntryEdit) throws {
-        draft = try makeWorkingDraft().apply(edit)
+        try applyEntryEdits([edit])
+    }
+
+    /// Applies `edits` in order as one draft change: all of them or none.
+    func applyEntryEdits(_ edits: [EntryEdit]) throws {
+        guard edits.isEmpty == false else { return }
+        draft = try edits.reduce(makeWorkingDraft()) { try $0.apply($1) }
         saveConflict = nil
         republishCurrentTreeIfNeeded()
         resetInactivityTimer()
@@ -1343,12 +1370,10 @@ final class DatabaseViewModel {
         guard isReadOnly == false else { throw SaveError.databaseIsReadOnly }
         guard sourceID != targetID else { return }
         let result = try mergePreview(merging: sourceID, into: targetID)
-        draft = try makeWorkingDraft()
-            .apply(.updateEntry(entryID: targetID, draft: result.draft))
-            .apply(.deleteEntry(entryID: sourceID, sendToRecycleBin: isEntryInRecycleBin(entryID: sourceID) == false))
-        saveConflict = nil
-        republishCurrentTreeIfNeeded()
-        resetInactivityTimer()
+        try applyEntryEdits([
+            .updateEntry(entryID: targetID, draft: result.draft),
+            .deleteEntry(entryID: sourceID, sendToRecycleBin: isEntryInRecycleBin(entryID: sourceID) == false),
+        ])
         if selectedEntryID == sourceID {
             selectedEntryID = targetID
         }
@@ -1559,20 +1584,25 @@ final class DatabaseViewModel {
     }
 
     /// Applies the group editor's payload: name, tags, notes, standard icon and
-    /// AutoFill visibility in one edit.
+    /// AutoFill visibility in one edit, plus the Mac Auto-Type settings when
+    /// they changed.
     ///
     /// Rejects an empty name here, the way `createGroup` does, so the draft
     /// layer's guard stays a backstop rather than a user-visible error. An
     /// `iconID` outside the standard set is ignored for the same reason
     /// `setGroupIcon` ignores it — KDBX would store the bare integer happily and
     /// every client would render its own fallback.
-    func updateGroup(groupID: UUID, draft: GroupDraftPayload) throws {
+    func updateGroup(groupID: UUID, draft: GroupDraftPayload, autoType: GroupAutoTypePayload? = nil) throws {
         guard groupIndex[groupID] != nil else { return }
         var draft = draft
         draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard draft.name.isEmpty == false else { return }
         guard KPEntry.standardIconNames[draft.iconID] != nil else { return }
-        try applyEntryEdit(.updateGroup(groupID: groupID, draft: draft))
+        var edits: [EntryEdit] = [.updateGroup(groupID: groupID, draft: draft)]
+        if let autoType {
+            edits.append(.setGroupAutoType(groupID: groupID, settings: autoType))
+        }
+        try applyEntryEdits(edits)
     }
 
     /// One stored version with its position in `KPEntry.history`. Restoring addresses the

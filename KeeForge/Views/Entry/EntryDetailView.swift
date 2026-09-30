@@ -107,6 +107,20 @@ struct EntryDetailView: View {
             .accessibilityHidden(true)
     }
 
+    /// "Disabled" or "Custom sequence" when Auto-Type differs from the
+    /// default; `nil` otherwise, and always on iOS.
+    private func autoTypeSummary(for entry: KPEntry) -> String? {
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        if viewModel.isAutoTypeEnabled(forEntryID: entry.id) == false {
+            return String(localized: "Disabled")
+        }
+        if entry.autoType?.defaultSequence?.isEmpty == false {
+            return String(localized: "Custom sequence")
+        }
+        #endif
+        return nil
+    }
+
     private func changeEntryIcon(_ icon: EntryIconSelection) {
         do {
             try viewModel.setEntryIcon(icon, entryID: entryID)
@@ -248,8 +262,13 @@ struct EntryDetailView: View {
 
                     if entry.creationTime != nil ||
                         entry.lastModificationTime != nil ||
-                        entry.enabledExpiryTime != nil {
+                        entry.enabledExpiryTime != nil ||
+                        autoTypeSummary(for: entry) != nil {
                         Section("Details") {
+                            if let summary = autoTypeSummary(for: entry) {
+                                LabeledContent("Auto-Type", value: summary)
+                                    .accessibilityIdentifier("entry-detail.auto-type-summary")
+                            }
                             if let created = entry.creationTime {
                                 LabeledContent("Created", value: created.formatted(date: .abbreviated, time: .shortened))
                             }

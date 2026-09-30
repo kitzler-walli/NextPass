@@ -92,6 +92,10 @@ final class EntryEditViewModel {
     /// cannot move, so there it stays as it opened.
     private var inheritedTags: Set<String>
 
+    #if os(macOS) && KEEFORGE_AUTO_TYPE
+    private(set) var autoType: EntryAutoTypeForm
+    #endif
+
     init(
         mode: Mode,
         title: String = "",
@@ -136,6 +140,9 @@ final class EntryEditViewModel {
         self.passkeyCredential = passkeyCredential
         self.unknownXMLNodeCount = unknownXMLNodeCount
         self.isSeededFromExistingEntry = isSeededFromExistingEntry
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        autoType = EntryAutoTypeForm()
+        #endif
         // A create-mode form has nothing saved behind it, so its baseline is
         // the empty entry even when it opens prefilled from another one. That
         // is what lets a duplicate be saved without an edit, and what makes
@@ -228,6 +235,9 @@ final class EntryEditViewModel {
             passkeyCredential: entry.passkeyCredential,
             unknownXMLNodeCount: entry.unknownXML.nodes.count
         )
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        autoType = EntryAutoTypeForm(editing: entry)
+        #endif
     }
 
     /// A New Entry form prefilled from `entry`, for the Duplicate action.
@@ -271,6 +281,9 @@ final class EntryEditViewModel {
             totpAlgorithm: entry.totpConfig?.algorithm ?? .sha1,
             isSeededFromExistingEntry: true
         )
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        autoType = EntryAutoTypeForm(seed: entry.autoType)
+        #endif
     }
 
     /// Marks the copy apart from its source in the list it lands in. An
@@ -297,17 +310,18 @@ final class EntryEditViewModel {
     }
 
     var isDirty: Bool {
-        currentSnapshot != originalSnapshot
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        if autoType.isDirty { return true }
+        #endif
+        return currentSnapshot != originalSnapshot
     }
 
     var canSave: Bool {
         guard unsupportedTOTPDigitsMessage == nil else { return false }
-        switch mode {
-        case .create:
-            return isDirty
-        case .edit:
-            return isDirty
-        }
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        guard autoType.hasErrors == false else { return false }
+        #endif
+        return isDirty
     }
 
     /// The digit counts this entry can actually store: a KeeOTP-sourced entry
@@ -338,7 +352,7 @@ final class EntryEditViewModel {
     }
 
     var entryDraftPayload: EntryDraftPayload {
-        EntryDraftPayload(
+        var payload = EntryDraftPayload(
             title: title,
             username: username,
             password: password,
@@ -349,6 +363,10 @@ final class EntryEditViewModel {
             tags: normalizedTags(),
             totpConfig: normalizedTOTPConfiguration()
         )
+        #if os(macOS) && KEEFORGE_AUTO_TYPE
+        payload.autoType = autoType.payload
+        #endif
+        return payload
     }
 
     /// The known tags worth offering for this entry: `knownTags` minus the tags

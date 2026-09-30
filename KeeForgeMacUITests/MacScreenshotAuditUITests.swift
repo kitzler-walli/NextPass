@@ -445,6 +445,13 @@ final class MacScreenshotAuditUITests: MacUITestCase {
             noteSkip("08b-entry-history", reason: "the history row was not hittable")
         }
 
+        // 8c. Entry editor scrolled to its Auto-Type sections, with one
+        //     association row added so the row layout shows.
+        await captureEntryAutoTypeEditor()
+
+        // 8d. Group editor scrolled to its Auto-Type section.
+        await captureGroupAutoTypeEditor()
+
         // 9. Back to the main window in a clean state.
         await snap("09-final-state")
 
@@ -455,6 +462,72 @@ final class MacScreenshotAuditUITests: MacUITestCase {
         await snap("10-minimum-width")
 
         attachCaptureReport()
+    }
+
+    private func scrollSheetToBottom() {
+        let scrollView = app.sheets.firstMatch.scrollViews.firstMatch
+        if scrollView.waitForExistence(timeout: 3) {
+            scrollView.scroll(byDeltaX: 0, deltaY: -4000)
+        }
+        settle(0.6)
+    }
+
+    private func captureEntryAutoTypeEditor() async {
+        let name = "08c-entry-editor-auto-type"
+        openGroup(named: "Social")
+        openEntry(named: "Twitter")
+        guard typeAppShortcut("e"), app.textFields["entry-edit.title-field"].waitForExistence(timeout: 8) else {
+            noteSkip(name, reason: "the editor never opened")
+            return
+        }
+        scrollSheetToBottom()
+        let addButton = app.buttons["entry-edit.auto-type.association-add"].firstMatch
+        if addButton.waitForExistence(timeout: 3), addButton.isHittable {
+            addButton.click()
+            scrollSheetToBottom()
+        } else {
+            noteSkip(name, reason: "the Add Association button was not hittable")
+        }
+        await snapSurface(hosting: "entry-edit.cancel", name)
+        let cancelButton = app.buttons["entry-edit.cancel"].firstMatch
+        if cancelButton.waitForExistence(timeout: 3), cancelButton.isHittable {
+            cancelButton.click()
+            let discard = app.windows.buttons["Discard Changes"].firstMatch
+            if discard.waitForExistence(timeout: 3) {
+                discard.click()
+            }
+        }
+        settle()
+    }
+
+    private func captureGroupAutoTypeEditor() async {
+        let name = "08d-group-editor-auto-type"
+        waitForStableForeground()
+        let groupRow = rowQuery(identifier: "group.navlink")
+            .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Social", "Social"))
+            .firstMatch
+        guard groupRow.waitForExistence(timeout: 5), groupRow.isHittable else {
+            noteSkip(name, reason: "the Social group row was not hittable")
+            return
+        }
+        groupRow.rightClick()
+        let editItem = app.menuItems["Edit Group"].firstMatch
+        guard editItem.waitForExistence(timeout: 5) else {
+            noteSkip(name, reason: "the Edit Group menu item never appeared")
+            return
+        }
+        editItem.click()
+        guard app.textFields["group-edit.name-field"].waitForExistence(timeout: 8) else {
+            noteSkip(name, reason: "the group editor never opened")
+            return
+        }
+        scrollSheetToBottom()
+        await snapSurface(hosting: "group-edit.cancel", name)
+        let cancelButton = app.buttons["group-edit.cancel"].firstMatch
+        if cancelButton.waitForExistence(timeout: 3), cancelButton.isHittable {
+            cancelButton.click()
+        }
+        settle()
     }
 
     /// Drags the main window's bottom-right corner far up and left; AppKit

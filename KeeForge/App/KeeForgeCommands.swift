@@ -150,7 +150,8 @@ struct KeeForgeCommands: Commands {
             .disabled(selectedEntry?.url.isEmpty != false)
 
             Button("Copy Verification Code") {
-                copySelectedEntryTOTP()
+                guard let viewModel, let entry = selectedEntry else { return }
+                EntryRowCopyActions.copyVerificationCode(of: entry, viewModel: viewModel)
             }
             .keyboardShortcut("t", modifiers: [.command, .shift])
             .disabled(selectedEntry?.totpConfig == nil || viewModel?.sessionKey == nil)
@@ -282,17 +283,6 @@ struct KeeForgeCommands: Commands {
         alert.informativeText = error.localizedDescription
         alert.addButton(withTitle: String(localized: "OK"))
         alert.runModal()
-    }
-
-    /// Not behind the device-owner gate, matching the entry detail view's
-    /// verification-code copy button: the code expires on its own.
-    private func copySelectedEntryTOTP() {
-        guard let viewModel,
-              let entry = selectedEntry,
-              let config = entry.totpConfig,
-              let sessionKey = viewModel.sessionKey else { return }
-        ClipboardService.copy(TOTPGenerator.generateCode(config: config, sessionKey: sessionKey))
-        viewModel.recordEntryCopy(.verificationCode, entryID: entry.id)
     }
 
     private func showAboutPanel() {

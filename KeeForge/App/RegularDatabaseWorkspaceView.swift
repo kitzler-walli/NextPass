@@ -379,6 +379,9 @@ struct RegularDatabaseWorkspaceView: View {
             }
         })
         .toolbar { macToolbar }
+        .background {
+            MacCopyVerificationCodeShortcut(viewModel: viewModel)
+        }
         .onAppear {
             if hasFocusedSearchOnUnlock == false {
                 hasFocusedSearchOnUnlock = true
@@ -887,6 +890,25 @@ private struct MacEntriesColumn: View {
                 description: Text("Choose a group to view its entries.")
             )
         }
+    }
+}
+
+/// ⌘T, a second shortcut for Copy Verification Code. A menu item carries one
+/// key equivalent and the menu keeps ⇧⌘T, so this one is an invisible button.
+private struct MacCopyVerificationCodeShortcut: View {
+    let viewModel: DatabaseViewModel
+
+    var body: some View {
+        let entry = viewModel.selectedEntryID.flatMap { viewModel.entry(withID: $0) }
+        Button("Copy Verification Code") {
+            guard let entry else { return }
+            EntryRowCopyActions.copyVerificationCode(of: entry, viewModel: viewModel)
+        }
+        .keyboardShortcut("t", modifiers: .command)
+        .disabled(entry?.totpConfig == nil || viewModel.sessionKey == nil)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 }
 

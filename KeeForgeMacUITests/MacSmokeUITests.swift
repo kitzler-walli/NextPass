@@ -439,16 +439,35 @@ final class MacEntryCopyShortcutUITests: MacUITestCase {
         let copied = copiedString { app.typeKey("c", modifierFlags: .command) }
         XCTAssertEqual(copied, username, "⌘C on selected detail text did not copy that text")
     }
+}
 
-    private func copiedString(after action: () -> Void) -> String? {
-        let changeCountBefore = NSPasteboard.general.changeCount
-        action()
-        let deadline = Date().addingTimeInterval(10)
-        while NSPasteboard.general.changeCount == changeCountBefore, Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        guard NSPasteboard.general.changeCount != changeCountBefore else { return nil }
-        return NSPasteboard.general.string(forType: .string)
+/// ⌘T and the menu's ⇧⌘T both copy the selected entry's verification code,
+/// with focus in the entry list or the entry detail.
+@MainActor
+final class MacVerificationCodeShortcutUITests: MacUITestCase {
+    override var databaseFixtures: [DatabaseFixture] {
+        [DatabaseFixture(resourceName: "kitchen-sink", injectedFilename: "kitchen-sink.kdbx")]
+    }
+
+    func testCommandTAndShiftCommandTCopyTheVerificationCode() {
+        unlockSuccessfully()
+        openGroup(named: "Secrets")
+        openEntry(named: "TOTP Login")
+
+        let fromList = copiedString { app.typeKey("t", modifierFlags: .command) }
+        XCTAssertTrue(isVerificationCode(fromList), "⌘T in the entry list did not copy the code: \(fromList ?? "nil")")
+
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.97)).click()
+        let fromDetail = copiedString { app.typeKey("t", modifierFlags: .command) }
+        XCTAssertTrue(isVerificationCode(fromDetail), "⌘T in the entry detail did not copy the code: \(fromDetail ?? "nil")")
+
+        let fromMenu = copiedString { app.typeKey("t", modifierFlags: [.command, .shift]) }
+        XCTAssertTrue(isVerificationCode(fromMenu), "⇧⌘T did not copy the code: \(fromMenu ?? "nil")")
+    }
+
+    private func isVerificationCode(_ string: String?) -> Bool {
+        guard let string else { return false }
+        return string.count == 6 && string.allSatisfy(\.isNumber)
     }
 }
 

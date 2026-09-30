@@ -1156,7 +1156,7 @@ struct TOTPSection: View {
     let config: TOTPConfig
     /// Identifier namespace, matching `FieldRow` / `PasswordFieldRow`.
     var accessibilityPrefix: String = "entry"
-    /// Changes when the code was copied from outside the row (⇧⌘T).
+    /// Changes when the code was copied from outside the row (⌘T / ⇧⌘T).
     var externalCopyID: UUID?
     @State private var totpVM: TOTPViewModel
     @State private var rowTaps = 0

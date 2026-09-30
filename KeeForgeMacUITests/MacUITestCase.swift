@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 /// Base class for the macOS smoke suite. Mirrors `KeeForgeUITestCase`'s
@@ -261,6 +262,19 @@ class MacUITestCase: XCTestCase {
         } while Date() < deadline
 
         XCTFail("\(rowKind) '\(name)' was not clickable within 15 seconds", file: file, line: line)
+    }
+
+    /// Runs `action` and returns what it put on the general pasteboard, or nil
+    /// when nothing landed within 10 seconds.
+    func copiedString(after action: () -> Void) -> String? {
+        let changeCountBefore = NSPasteboard.general.changeCount
+        action()
+        let deadline = Date().addingTimeInterval(10)
+        while NSPasteboard.general.changeCount == changeCountBefore, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        guard NSPasteboard.general.changeCount != changeCountBefore else { return nil }
+        return NSPasteboard.general.string(forType: .string)
     }
 
     /// Any element carrying a vault row identifier, regardless of element type

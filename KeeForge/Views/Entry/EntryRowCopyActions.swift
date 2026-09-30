@@ -59,6 +59,15 @@ struct EntryRowCopyActions: View {
         }
     }
 
+    /// The macOS Copy Verification Code command (⇧⌘T) and its ⌘T alias. Not
+    /// behind the device-owner gate, matching the detail view's code row: the
+    /// code expires on its own.
+    static func copyVerificationCode(of entry: KPEntry, viewModel: DatabaseViewModel) {
+        guard let config = entry.totpConfig, let sessionKey = viewModel.sessionKey else { return }
+        ClipboardService.copy(TOTPGenerator.generateCode(config: config, sessionKey: sessionKey))
+        viewModel.recordEntryCopy(.verificationCode, entryID: entry.id)
+    }
+
     private static func performPasswordCopy(of entry: KPEntry, viewModel: DatabaseViewModel) {
         ClipboardService.copy(viewModel.resolvedPassword(for: entry))
         viewModel.recordEntryCopy(.password, entryID: entry.id)

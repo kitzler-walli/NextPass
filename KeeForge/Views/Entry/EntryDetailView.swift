@@ -1159,6 +1159,7 @@ struct TOTPSection: View {
     /// Changes when the code was copied from outside the row (⇧⌘T).
     var externalCopyID: UUID?
     @State private var totpVM: TOTPViewModel
+    @State private var rowTaps = 0
     @State private var copyCount = 0
 
     init(
@@ -1189,9 +1190,12 @@ struct TOTPSection: View {
                 CopyButton(
                     text: totpVM.code,
                     accessibilityID: "\(accessibilityPrefix).copy.totp",
+                    rowTaps: rowTaps,
                     onCopied: { copyCount += 1 }
                 )
             }
+            .contentShape(Rectangle())
+            .onTapGesture { rowTaps += 1 }
             .copyConfirmation(trigger: copyCount)
         }
         .onChange(of: externalCopyID) { _, id in

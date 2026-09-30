@@ -20,6 +20,7 @@
 - Dropbox and OneDrive are no longer offered when adding or creating a database. NextPass syncs through Nextcloud, WebDAV, and FTP.
 - Mac: the frosted-glass cover NextPass puts over its windows while another app is in front can now be turned off with "Blur Windows When Inactive" in Settings → Security. It stays on by default.
 - Copying a password no longer has to ask for Touch ID or Face ID: turn off "Require Authentication to Copy Passwords" in Settings → Security. It stays on by default, and showing a password still asks.
+- Click or tap the one-time password in an entry to copy it, just like the username and password.
 - Press Return on the unlock screen with an empty password field to unlock with Touch ID or Face ID.
 - Mac: the unlock screen now waits for Touch ID while NextPass is in front — just place your finger on the sensor, no dialog. Cancelling a Touch ID prompt on the Mac returns to the unlock screen instead of showing an error.
 - Mac: unlocking a database puts the cursor in the search field, so you can start typing right away. Press the down or up arrow to move from the search field into the results, then keep using the arrows to go through them. Press Escape to clear the search: the cursor stays in the search field, or returns to it from the results.

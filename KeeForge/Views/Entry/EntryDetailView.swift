@@ -300,6 +300,10 @@ struct EntryDetailView: View {
                         }
                     }
                 }
+                // The split-view detail keeps this view across selections, so
+                // without it field-row state (a copy banner, a revealed
+                // password) carried over to the next selected entry.
+                .id(entry.id)
                 .modifier(EntryDetailTitle(title: entry.title))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {

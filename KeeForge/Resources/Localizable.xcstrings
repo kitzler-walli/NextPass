@@ -26944,6 +26944,46 @@
         }
       }
     },
+    "Reopen Last Entry After Unlock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzten Eintrag nach dem Entsperren öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir la última entrada al desbloquear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrir la dernière entrée après le déverrouillage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除後に最後のエントリを再表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁后重新打开上次的条目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖後重新開啟上次的項目"
+          }
+        }
+      }
+    },
     "Replace" : {
       "localizations" : {
         "de" : {
@@ -39802,6 +39842,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當螢幕鎖定或進入睡眠時"
+          }
+        }
+      }
+    },
+    "When you unlock a database that locked while you were viewing an entry, NextPass shows that entry again. Opening a database always starts at the top." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Sie eine Datenbank entsperren, die gesperrt wurde, während Sie einen Eintrag angesehen haben, zeigt NextPass diesen Eintrag wieder an. Beim Öffnen einer Datenbank beginnen Sie immer ganz oben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desbloquear una base de datos que se bloqueó mientras veías una entrada, NextPass vuelve a mostrar esa entrada. Al abrir una base de datos, siempre se empieza desde el principio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous déverrouillez une base de données verrouillée pendant que vous consultiez une entrée, NextPass affiche de nouveau cette entrée. L’ouverture d’une base de données commence toujours au début."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エントリを表示中にロックされたデータベースをロック解除すると、NextPass はそのエントリを再び表示します。データベースを開いたときは常に最上位から始まります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果数据库在你查看某个条目时被锁定，解锁后 NextPass 会再次显示该条目。打开数据库时始终从顶层开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果資料庫在你檢視某個項目時被鎖定，解鎖後 NextPass 會再次顯示該項目。開啟資料庫時一律從最上層開始。"
           }
         }
       }

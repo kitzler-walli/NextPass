@@ -1008,7 +1008,15 @@ struct DatabaseNavigationView: View {
                 GroupListView(groupID: groupID, viewModel: viewModel)
             }
             .navigationDestination(for: KPEntry.self) { entry in
+                // Pushing doesn't select, so mirror the visible entry into
+                // `selectedEntryID` for the lock to remember.
                 EntryDetailView(entryID: entry.id, viewModel: viewModel)
+                    .onAppear { viewModel.selectEntry(entry.id) }
+                    .onDisappear {
+                        if viewModel.selectedEntryID == entry.id {
+                            viewModel.selectEntry(nil)
+                        }
+                    }
             }
             .navigationDestination(for: TagDestination.self) { destination in
                 switch destination {

@@ -357,6 +357,10 @@ final class DatabaseViewModel {
     private(set) var rootGroup: KPGroup? {
         didSet { rebuildDerivedState() }
     }
+    /// The entry on screen when the database locked, reopened by the next
+    /// unlock of this session when `SettingsService.reopenLastEntryAfterUnlock`
+    /// is on. Opening a database creates a new view model, so it never carries over.
+    private var selectionToRestore: RestorableSelection?
     private(set) var openedFormatVersion: KDBXParser.FileVersion?
     private(set) var inactivityTimer: Timer?
     private(set) var inactivityTimerInterval: TimeInterval?
@@ -1782,6 +1786,11 @@ final class DatabaseViewModel {
     }
 
     func lock(manuallyTriggered: Bool = false, preservingClipboard: Bool = false) {
+        if case .unlocked = state {
+            selectionToRestore = SettingsService.reopenLastEntryAfterUnlock
+                ? selectedEntryID.map { RestorableSelection(entryID: $0, tag: selectedTag) }
+                : nil
+        }
         cancelInactivityTimer()
         backgroundEnteredAt = nil
         if manuallyTriggered {
@@ -3057,6 +3066,32 @@ final class DatabaseViewModel {
         // editor's presentation host while the editor is still pushed.
     }
 
+    private func restoreSelectionAfterUnlock() {
+        guard let selection = selectionToRestore else { return }
+        selectionToRestore = nil
+        guard SettingsService.reopenLastEntryAfterUnlock,
+              let chain = visibleRootGroup?.groupChain(toEntryID: selection.entryID),
+              let parent = chain.last,
+              let entry = parent.entries.first(where: { $0.id == selection.entryID }) else {
+            return
+        }
+
+        if let tag = selection.tag, tagEntryIDs[tag]?.contains(entry.id) == true {
+            selectedTag = tag
+        } else {
+            selectedGroupID = parent.id
+        }
+        selectedEntryID = entry.id
+
+        // The compact shell shows the entry by pushing it under its groups.
+        var path = NavigationPath()
+        for group in chain.dropFirst() {
+            path.append(group.id)
+        }
+        path.append(entry)
+        navigationPath = path
+    }
+
     private static func nestedGroupCount(in group: KPGroup) -> Int {
         group.groups.reduce(0) { count, childGroup in
             count + 1 + nestedGroupCount(in: childGroup)
@@ -3118,6 +3153,7 @@ final class DatabaseViewModel {
         self.lockoutUntil = nil
         self.state = .unlocked
         synchronizeSelections()
+        restoreSelectionAfterUnlock()
         startInactivityTimer()
 
         persistCompositeKeyForBiometricUnlock(compositeKey)
@@ -3243,6 +3279,11 @@ final class DatabaseViewModel {
             ([entry.title, entry.username, entry.url, entry.notes] + tags)
                 .joined(separator: "\n")
         )
+    }
+
+    private struct RestorableSelection {
+        let entryID: UUID
+        let tag: String?
     }
 
     private func makeWorkingDraft() throws -> DatabaseDraft {

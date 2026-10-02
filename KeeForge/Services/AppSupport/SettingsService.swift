@@ -21,6 +21,7 @@ enum SettingsService {
         static let requireAuthenticationToCopyPasswords = "KeeForge.requireAuthenticationToCopyPasswords"
         static let passwordGeneratorOptions = "KeeForge.passwordGeneratorOptions"
         static let autoTypeAlwaysAsk = "KeeForge.autoTypeAlwaysAsk"
+        static let reopenLastEntryAfterUnlock = "KeeForge.reopenLastEntryAfterUnlock"
     }
 
     static let appearanceModeDefaultsKey = Key.appearanceMode
@@ -205,6 +206,15 @@ enum SettingsService {
         }
         set {
             UserDefaults.standard.set(newValue, forKey: Key.lockOnBackground)
+        }
+    }
+
+    static var reopenLastEntryAfterUnlock: Bool {
+        get {
+            UserDefaults.standard.bool(forKey: Key.reopenLastEntryAfterUnlock)
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: Key.reopenLastEntryAfterUnlock)
         }
     }
 

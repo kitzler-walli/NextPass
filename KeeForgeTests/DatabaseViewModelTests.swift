@@ -1622,6 +1622,52 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.searchResults.map(\.id), [workMail.id])
     }
 
+    func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
+        SettingsService.reopenLastEntryAfterUnlock = true
+        defer { SettingsService.reopenLastEntryAfterUnlock = false }
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+        let root = try XCTUnwrap(vm.visibleRootGroup)
+        let entry = try XCTUnwrap(root.allEntries.first)
+        let parentID = try XCTUnwrap(root.groupChain(toEntryID: entry.id)?.last?.id)
+        vm.selectEntry(entry.id)
+
+        vm.lock()
+        await vm.unlock(password: fixturePassword)
+
+        XCTAssertEqual(vm.selectedEntryID, entry.id)
+        XCTAssertEqual(vm.selectedGroupID, parentID)
+        XCTAssertFalse(vm.navigationPath.isEmpty)
+    }
+
+    func testReunlockStartsAtTheTopWhenReopeningIsOff() async throws {
+        SettingsService.reopenLastEntryAfterUnlock = false
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+        vm.selectEntry(try XCTUnwrap(vm.visibleRootGroup?.allEntries.first?.id))
+
+        vm.lock()
+        await vm.unlock(password: fixturePassword)
+
+        XCTAssertNil(vm.selectedEntryID)
+        XCTAssertTrue(vm.navigationPath.isEmpty)
+    }
+
+    func testOpeningADatabaseNeverReopensAnEarlierSessionsEntry() async throws {
+        SettingsService.reopenLastEntryAfterUnlock = true
+        defer { SettingsService.reopenLastEntryAfterUnlock = false }
+        let earlier = try makeViewModel()
+        await earlier.unlock(password: fixturePassword)
+        earlier.selectEntry(try XCTUnwrap(earlier.visibleRootGroup?.allEntries.first?.id))
+        earlier.lock()
+
+        let reopened = try makeViewModel()
+        await reopened.unlock(password: fixturePassword)
+
+        XCTAssertNil(reopened.selectedEntryID)
+        XCTAssertTrue(reopened.navigationPath.isEmpty)
+    }
+
     func testEntriesInGroupHiddenFromSearchAreExcludedFromSearchResults() async throws {
         let visible = KPEntry(title: "Searchable Alpha")
         let hidden = KPEntry(title: "Searchable Beta")

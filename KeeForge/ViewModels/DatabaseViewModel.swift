@@ -3016,17 +3016,14 @@ final class DatabaseViewModel {
     }
 
     private func updateSearchResults() {
-        let trimmedQuery = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmedQuery.isEmpty == false else {
+        let query = SearchQuery(searchText)
+        guard query.isEmpty == false else {
             searchResults = []
             return
         }
 
-        let query = trimmedQuery
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-            .lowercased()
         searchResults = searchableEntries.filter { entry in
-            searchableEntryText[entry.id]?.contains(query) == true
+            searchableEntryText[entry.id].map { query.matches(normalizedText: $0) } == true
         }
     }
 
@@ -3242,15 +3239,10 @@ final class DatabaseViewModel {
     }
 
     private static func searchText(for entry: KPEntry, tags: [String]) -> String {
-        ([
-            entry.title,
-            entry.username,
-            entry.url,
-            entry.notes,
-        ] + tags)
-        .joined(separator: "\n")
-        .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-        .lowercased()
+        SearchQuery.normalize(
+            ([entry.title, entry.username, entry.url, entry.notes] + tags)
+                .joined(separator: "\n")
+        )
     }
 
     private func makeWorkingDraft() throws -> DatabaseDraft {

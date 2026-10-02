@@ -54,13 +54,7 @@ struct AutoFillSearchView: View {
         guard !searchText.isEmpty else {
             return didEditSearch || showsAllEntries ? searchEntries : entries
         }
-        let query = searchText.lowercased()
-        return searchEntries.filter { entry in
-            entry.title.lowercased().contains(query) ||
-            entry.username.lowercased().contains(query) ||
-            entry.url.lowercased().contains(query) ||
-            entry.notes.lowercased().contains(query)
-        }
+        return searchEntries.filter(matchesSearch)
     }
 
     /// Whether the picker is narrowed to matches — or to a domain search the
@@ -224,10 +218,13 @@ struct AutoFillSearchView: View {
 
     private var filteredPossibleEntries: [KPEntry] {
         guard !searchText.isEmpty else { return possibleEntries }
-        let query = searchText.lowercased()
-        return possibleEntries.filter { entry in
-            entry.title.lowercased().contains(query) || entry.username.lowercased().contains(query) || entry.url.lowercased().contains(query) || entry.notes.lowercased().contains(query)
-        }
+        return possibleEntries.filter(matchesSearch)
+    }
+
+    private func matchesSearch(_ entry: KPEntry) -> Bool {
+        SearchQuery(searchText).matches(normalizedText: SearchQuery.normalize(
+            [entry.title, entry.username, entry.url, entry.notes].joined(separator: "\n")
+        ))
     }
 
     @ViewBuilder

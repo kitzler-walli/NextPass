@@ -16,6 +16,7 @@
 
 ### Changes
 
+- Search matches each word separately: "mail stephan" finds entries that contain both words, in any field. Put a word or phrase in quotes, like "mail", to match only that exact word.
 - Mac: NextPass now uses the same cloud-and-keyhole app icon as on iPhone and iPad.
 - Dropbox and OneDrive are no longer offered when adding or creating a database. NextPass syncs through Nextcloud, WebDAV, and FTP.
 - Mac: the frosted-glass cover NextPass puts over its windows while another app is in front can now be turned off with "Blur Windows When Inactive" in Settings → Security. It stays on by default.

@@ -1608,6 +1608,20 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertFalse(vm.isGroupExcludedFromAutoFill(groupID: child.id))
     }
 
+    func testSearchRequiresEveryWordAndHonorsQuotedWholeWords() async throws {
+        let gmail = KPEntry(title: "Gmail", username: "stephan")
+        let workMail = KPEntry(title: "Work Mail", username: "stephan")
+        let other = KPEntry(title: "Gmail", username: "anna")
+        let root = KPGroup(name: "Root", entries: [gmail, workMail, other])
+        let vm = try await makeInjectedViewModel(rootGroup: root)
+
+        vm.searchText = "mail stephan"
+        XCTAssertEqual(Set(vm.searchResults.map(\.id)), [gmail.id, workMail.id])
+
+        vm.searchText = "\"mail\" stephan"
+        XCTAssertEqual(vm.searchResults.map(\.id), [workMail.id])
+    }
+
     func testEntriesInGroupHiddenFromSearchAreExcludedFromSearchResults() async throws {
         let visible = KPEntry(title: "Searchable Alpha")
         let hidden = KPEntry(title: "Searchable Beta")

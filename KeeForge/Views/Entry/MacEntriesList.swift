@@ -33,6 +33,7 @@ struct MacEntriesList: View {
     var onRequestDeletion: ((PendingDeletion) -> Void)? = nil
 
     @FocusState private var isListFocused: Bool
+    @State private var listSelection: UUID?
     @State private var pendingDeletion: PendingDeletion?
     @State private var pendingMove: PendingMove?
     @State private var pendingMerge: PendingMerge?
@@ -42,7 +43,7 @@ struct MacEntriesList: View {
     @State private var duplicateEditor: EntryEditViewModel?
 
     var body: some View {
-        List(entries, selection: $viewModel.selectedEntryID) { entry in
+        List(entries, selection: $listSelection) { entry in
             MacEntryRow(
                 entry: entry,
                 viewModel: viewModel,
@@ -58,6 +59,7 @@ struct MacEntriesList: View {
         }
         .listStyle(.inset)
         .focused($isListFocused)
+        .macEntrySelection($listSelection, viewModel: viewModel)
         .macCopiesSelectedPassword(viewModel: viewModel)
         .onChange(of: focusRequestID) { _, _ in
             isListFocused = true
@@ -115,6 +117,23 @@ struct MacEntriesList: View {
 }
 
 extension View {
+    /// Mirrors `DatabaseViewModel.selectedEntryID` into a list's local
+    /// selection. A click in the list's empty area deselects in AppKit and
+    /// writes nil: the view model keeps its entry, and the local value is
+    /// restored, since only a real change makes the table highlight it again.
+    func macEntrySelection(_ listSelection: Binding<UUID?>, viewModel: DatabaseViewModel) -> some View {
+        onChange(of: viewModel.selectedEntryID, initial: true) { _, entryID in
+            listSelection.wrappedValue = entryID
+        }
+        .onChange(of: listSelection.wrappedValue) { _, entryID in
+            if let entryID {
+                viewModel.selectedEntryID = entryID
+            } else {
+                listSelection.wrappedValue = viewModel.selectedEntryID
+            }
+        }
+    }
+
     /// Edit ▸ Copy (⌘C) on a focused entry list or entry detail copies the
     /// selected entry's password, the way KeePassXC does. Scoped by the
     /// responder chain, so ⌘C in the search field, an editor, or selected

@@ -92,6 +92,31 @@ final class MacSmokeUITests: MacUITestCase {
         )
     }
 
+    func testClickingEmptyListSpaceKeepsTheEntrySelection() {
+        unlockSuccessfully()
+        openGroup(named: "Work")
+        openEntry(named: "Email")
+        XCTAssertTrue(
+            waitForDisplayText("Email", identifier: "entry-detail.title"),
+            "Entry detail did not open on 'Email'"
+        )
+
+        let lastRow = rowQuery(identifier: "entry.navlink").allElementsBoundByIndex
+            .filter { $0.isHittable && $0.frame.height > 1 }
+            .max { $0.frame.maxY < $1.frame.maxY }
+        guard let lastRow else { return XCTFail("No entry rows") }
+        lastRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .withOffset(CGVector(dx: 0, dy: 120))
+            .click()
+
+        // A list that dropped its selection starts over at the first row.
+        app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: [])
+        XCTAssertTrue(
+            waitForDisplayText("GitHub", identifier: "entry-detail.title"),
+            "A click in empty list space dropped the entry selection"
+        )
+    }
+
     func testDownArrowMovesTheSidebarGroupSelection() {
         unlockSuccessfully()
         // 'Empty' has no entries and sorts before 'Social' and 'Work', so any

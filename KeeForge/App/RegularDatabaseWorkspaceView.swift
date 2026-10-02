@@ -833,6 +833,7 @@ private struct MacEntriesColumn: View {
     /// responder on its own and the arrow keys would go nowhere; the handler
     /// hands focus over explicitly.
     @FocusState private var isListFocused: Bool
+    @State private var listSelection: UUID?
     /// Double-click and Return; the workspace hosts the editor sheet.
     let onOpenEntry: (UUID) -> Void
     /// Raised to the workspace, which hosts the picker and the confirmation;
@@ -860,7 +861,7 @@ private struct MacEntriesColumn: View {
                         description: Text("This group has no entries.")
                     )
                 } else {
-                    List(entries, selection: $viewModel.selectedEntryID) { entry in
+                    List(entries, selection: $listSelection) { entry in
                         MacEntryRow(
                             entry: entry,
                             viewModel: viewModel,
@@ -874,6 +875,7 @@ private struct MacEntriesColumn: View {
                     }
                     .listStyle(.inset)
                     .focused($isListFocused)
+                    .macEntrySelection($listSelection, viewModel: viewModel)
                     .macCopiesSelectedPassword(viewModel: viewModel)
                     .onKeyPress(.return) {
                         guard let entryID = viewModel.selectedEntryID else { return .ignored }

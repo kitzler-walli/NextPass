@@ -364,6 +364,11 @@ private struct AppRootView: View {
                 rootContent
             }
         }
+        #if os(macOS)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            MacStatusBar()
+        }
+        #endif
         .task {
             // The list view model owns the AutoFill toggle but only this root
             // knows the active session, so it installs the bridge. The binding

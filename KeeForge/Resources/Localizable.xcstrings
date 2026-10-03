@@ -36120,6 +36120,46 @@
         }
       }
     },
+    "Time until the copied value is cleared from the clipboard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit, bis der kopierte Wert aus der Zwischenablage gelöscht wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo hasta que el valor copiado se borre del portapapeles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps restant avant que la valeur copiée soit effacée du presse-papiers"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーした値がクリップボードから消去されるまでの時間"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离拷贝的内容从剪贴板中清除的剩余时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距離拷貝的內容從剪貼板中清除的剩餘時間"
+          }
+        }
+      }
+    },
     "Tip again" : {
       "localizations" : {
         "de" : {

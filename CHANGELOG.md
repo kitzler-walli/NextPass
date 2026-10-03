@@ -4,6 +4,7 @@
 
 ### New Features
 
+- Mac: a status bar along the bottom of the window counts down until the last copied value is cleared from the clipboard.
 - Optionally reopen the entry you were viewing after you unlock again: turn on Settings → Security → Reopen Last Entry After Unlock. Opening a database still starts at the top.
 - Mac: Auto-Type an entry's username and password into the previous app with ⇧⌘V, for apps where paste and AutoFill don't work. Auto-Type follows custom Auto-Type sequences and disabled groups from your database, including delays, special keys, and one-time codes.
 - Mac: Edit Auto-Type sequences and app associations for entries and groups.

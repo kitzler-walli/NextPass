@@ -47,6 +47,7 @@ enum ClipboardService {
 }
 #else
 import AppKit
+import Observation
 
 /// macOS pasteboard behavior.
 ///
@@ -67,6 +68,10 @@ import AppKit
 /// exclusion) — Settings documents this honest regression.
 @MainActor
 enum ClipboardService {
+    /// The window between the last copy and its scheduled clear while that copy
+    /// still owns the pasteboard; drives the status bar countdown.
+    static let pendingClearCountdown = ClipboardCountdown()
+
     /// De-facto standard type that tells clipboard managers not to store this
     /// pasteboard entry. See http://nspasteboard.org.
     static let concealedType = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
@@ -80,7 +85,9 @@ enum ClipboardService {
         pasteboard.setString(string, forType: .string)
         pasteboard.setString("", forType: concealedType)
         ownedChangeCount = pasteboard.changeCount
-        scheduleClear(after: SettingsService.clipboardTimeout.seconds)
+        let seconds = SettingsService.clipboardTimeout.seconds
+        pendingClearCountdown.interval = DateInterval(start: .now, duration: seconds)
+        scheduleClear(after: seconds)
     }
 
     /// Clears the pasteboard only if the most recent write is still ours
@@ -90,7 +97,7 @@ enum ClipboardService {
         pendingClear?.cancel()
         pendingClear = nil
 
-        defer { ownedChangeCount = nil }
+        defer { releaseOwnership() }
         guard let ownedChangeCount else { return }
 
         let pasteboard = NSPasteboard.general
@@ -99,13 +106,34 @@ enum ClipboardService {
         }
     }
 
+    /// Wakes every second so a copy made in another app ends the countdown
+    /// promptly instead of leaving it running over content we no longer own.
     private static func scheduleClear(after seconds: TimeInterval) {
         pendingClear?.cancel()
+        let deadline = ContinuousClock.now + .seconds(seconds)
         pendingClear = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard Task.isCancelled == false else { return }
+            while ContinuousClock.now < deadline {
+                try? await Task.sleep(until: min(deadline, .now + .seconds(1)))
+                guard Task.isCancelled == false else { return }
+                if NSPasteboard.general.changeCount != ownedChangeCount {
+                    pendingClear = nil
+                    releaseOwnership()
+                    return
+                }
+            }
             clearOwnedContents()
         }
     }
+
+    private static func releaseOwnership() {
+        ownedChangeCount = nil
+        pendingClearCountdown.interval = nil
+    }
+}
+
+@Observable
+@MainActor
+final class ClipboardCountdown {
+    fileprivate(set) var interval: DateInterval?
 }
 #endif

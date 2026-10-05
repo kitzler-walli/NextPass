@@ -357,18 +357,20 @@ private struct AppRootView: View {
     @State private var totpEnrollmentAlert: TOTPEnrollmentAlert?
 
     var body: some View {
-        Group {
-            if !didResolveInitialRoute {
-                LaunchRoutingView()
-            } else {
-                rootContent
+        // Not a bottom safeAreaInset: the Mac split view's sidebar ignores it
+        // and scrolls its last rows under the status bar.
+        VStack(spacing: 0) {
+            Group {
+                if !didResolveInitialRoute {
+                    LaunchRoutingView()
+                } else {
+                    rootContent
+                }
             }
-        }
-        #if os(macOS)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            #if os(macOS)
             MacStatusBar()
+            #endif
         }
-        #endif
         .task {
             // The list view model owns the AutoFill toggle but only this root
             // knows the active session, so it installs the bridge. The binding

@@ -187,8 +187,20 @@ struct KeeForgeApp: App {
     /// `-autofill-store-inspector` launch argument replaces the normal database
     /// list with the AutoFill store inspector (developer tooling); Release
     /// builds always show the normal root.
-    @ViewBuilder
     private var rootView: some View {
+        rootContent
+        #if os(iOS)
+        .background {
+            let activeViewModel = $activeDatabaseViewModel
+            IOSUserActivityObserver {
+                activeViewModel.wrappedValue?.resetInactivityTimer()
+            }
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var rootContent: some View {
         #if DEBUG
         if AutoFillStoreInspectorView.isPresentationRequested {
             AutoFillStoreInspectorView()

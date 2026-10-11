@@ -2576,6 +2576,46 @@ final class DatabaseViewModel {
         startInactivityTimer()
     }
 
+    /// Adopts a save another process made to this database — the AutoFill
+    /// extension's, which the pending-upload drain applies — so the open
+    /// session shows it without a relaunch. Skipped while anything here is
+    /// unsaved; the next save's conflict check then offers the merge.
+    func refreshAfterExternalSave() async {
+        guard case .unlocked = state, isSaving == false, isDirty == false,
+              let compositeKey, let sessionKey else { return }
+        refreshDatabaseReference()
+        let reference = databaseReference
+        let expectedLockCycleID = lockCycleID
+        let knownSHA512 = openTimeSHA512
+
+        let refreshed = try? await Task.detached(priority: .utility) { () -> (parsed: (rootGroup: KPGroup, meta: KPMeta, header: KDBXParser.Header), sha512: Data)? in
+            let data = try Self.readStoredDatabaseData(for: reference)
+            let sha512 = KDBXCrypto.sha512(data)
+            guard sha512 != knownSHA512 else { return nil }
+            let parsed = try KDBXParser.parseWithMetaAndHeader(
+                data: data,
+                compositeKey: compositeKey,
+                sessionKey: sessionKey,
+                kdfPolicy: .mainApp
+            )
+            return (parsed, sha512)
+        }.value
+
+        guard let refreshed,
+              expectedLockCycleID == lockCycleID,
+              openTimeSHA512 == knownSHA512,
+              case .unlocked = state, isSaving == false, isDirty == false else { return }
+
+        draft = nil
+        rootGroup = refreshed.parsed.rootGroup
+        unlockedMeta = refreshed.parsed.meta
+        openedFormatVersion = refreshed.parsed.header.formatVersion
+        openTimeSHA512 = refreshed.sha512
+        binaryPool = BinaryPool(rawFields: refreshed.parsed.header.innerHeaderBinaryFields)
+        synchronizeSelections()
+        publishUnlockedTree(root: refreshed.parsed.rootGroup)
+    }
+
     func selectGroup(_ groupID: UUID?) {
         selectedGroupID = groupID
     }
@@ -3653,13 +3693,7 @@ final class DatabaseViewModel {
             data = resolution.data
             updatedReference = resolution.reference
         } else {
-            guard let location = DatabaseListStore.locateDatabaseFile(for: reference) else {
-                throw SaveError.databaseLocationUnavailable
-            }
-            guard case .available(let url) = location else {
-                throw DatabaseListStore.LocalDatabaseFileError.databaseInTrash
-            }
-            data = try readSecurityScopedData(from: url)
+            data = try readStoredDatabaseData(for: reference)
             updatedReference = reference
         }
 
@@ -3682,6 +3716,21 @@ final class DatabaseViewModel {
             openTimeSHA512: KDBXCrypto.sha512(data),
             binaryPool: BinaryPool(rawFields: parsed.header.innerHeaderBinaryFields)
         )
+    }
+
+    /// What the database holds on this device, with no network round trip:
+    /// the local file, or a cloud database's cached copy.
+    nonisolated private static func readStoredDatabaseData(for reference: DatabaseReference) throws -> Data {
+        if reference.isCloudBacked {
+            return try CoordinatedFileReader.readData(from: DatabaseListStore.cacheLocation(for: reference))
+        }
+        guard let location = DatabaseListStore.locateDatabaseFile(for: reference) else {
+            throw SaveError.databaseLocationUnavailable
+        }
+        guard case .available(let url) = location else {
+            throw DatabaseListStore.LocalDatabaseFileError.databaseInTrash
+        }
+        return try readSecurityScopedData(from: url)
     }
 
     nonisolated private static func readSecurityScopedData(from url: URL) throws -> Data {

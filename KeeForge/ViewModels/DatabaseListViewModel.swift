@@ -61,6 +61,9 @@ final class DatabaseListViewModel {
     private(set) var newDatabaseRequestID = 0
     private var didConsumeInitialLaunchSelection = false
     private let pendingUploadDrainer: PendingUploadDrainer
+    /// Told which databases a drain just wrote, so an open session can show
+    /// the AutoFill save it carried.
+    var onDatabasesDrained: (@MainActor (Set<UUID>) -> Void)?
 
     init(pendingUploadDrainer: PendingUploadDrainer = PendingUploadDrainer()) {
         self.pendingUploadDrainer = pendingUploadDrainer
@@ -361,6 +364,9 @@ final class DatabaseListViewModel {
         preferredDatabaseId: UUID?
     ) {
         reload()
+        if outcome.drainedDatabaseIDs.isEmpty == false {
+            onDatabasesDrained?(outcome.drainedDatabaseIDs)
+        }
 
         guard surfaceAlerts else { return }
 

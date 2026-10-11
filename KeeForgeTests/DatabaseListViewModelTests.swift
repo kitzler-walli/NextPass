@@ -528,6 +528,23 @@ final class DatabaseListViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.pendingUploadAlert)
     }
 
+    func testAppActiveDrainReportsTheDatabasesItWrote() async {
+        let reference = makeCloudReference()
+        let viewModel = DatabaseListViewModel(
+            pendingUploadDrainer: makeDrainer(
+                markers: [makeStoredMarker(databaseId: reference.id)],
+                reference: reference,
+                pushPendingUpload: { reference, _, _ in .saved(updatedReference: reference) }
+            )
+        )
+        var reportedIDs: Set<UUID>?
+        viewModel.onDatabasesDrained = { reportedIDs = $0 }
+
+        await viewModel.drainPendingUploadsOnAppActive()
+
+        XCTAssertEqual(reportedIDs, [reference.id])
+    }
+
     func testPushPendingChangesPrefersUserIssueOverConflict() async {
         let reference = makeCloudReference()
         let conflictMarker = makeStoredMarker(databaseId: reference.id, expectedRev: "rev-1")

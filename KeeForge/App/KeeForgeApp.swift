@@ -126,6 +126,14 @@ struct KeeForgeApp: App {
                 #if !KEEFORGE_DIRECT_DOWNLOAD
                     StoreKitManager.shared.start()
                 #endif
+                let activeViewModel = $activeDatabaseViewModel
+                listViewModel.onDatabasesDrained = { databaseIDs in
+                    guard let session = activeViewModel.wrappedValue,
+                          databaseIDs.contains(session.databaseReference.id) else { return }
+                    Task {
+                        await session.refreshAfterExternalSave()
+                    }
+                }
                 pendingUploadDrainer.startObserving {
                     Task {
                         await listViewModel.drainPendingUploadsOnAppActive()

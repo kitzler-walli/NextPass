@@ -921,6 +921,51 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.folderPath(forEntryID: socialEntry.id), "Social")
     }
 
+    func testRefreshAfterExternalSaveShowsTheOtherWritersEntryAndSavesWithoutConflict() async throws {
+        let reference = try TestDatabaseSupport.makeReference(for: makeRelinkTarget(copying: fixtureURL()))
+        DatabaseListStore.update(reference)
+        let vm = try makeViewModel(reference: reference)
+        await vm.unlock(password: fixturePassword)
+        let rootGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+
+        let otherWriter = try makeViewModel(reference: reference)
+        await otherWriter.unlock(password: fixturePassword)
+        try otherWriter.applyEntryEdit(
+            .createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "Saved Elsewhere"))
+        )
+        try await otherWriter.save()
+
+        await vm.refreshAfterExternalSave()
+
+        XCTAssertTrue(vm.visibleRootGroup?.entries.contains { $0.title == "Saved Elsewhere" } == true)
+        try vm.createGroup(named: "After Refresh", in: rootGroupID)
+        try await vm.save()
+        XCTAssertNil(vm.saveConflict)
+        XCTAssertFalse(vm.isDirty)
+    }
+
+    func testRefreshAfterExternalSaveLeavesUnsavedChangesAlone() async throws {
+        let reference = try TestDatabaseSupport.makeReference(for: makeRelinkTarget(copying: fixtureURL()))
+        DatabaseListStore.update(reference)
+        let vm = try makeViewModel(reference: reference)
+        await vm.unlock(password: fixturePassword)
+        let rootGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+
+        let otherWriter = try makeViewModel(reference: reference)
+        await otherWriter.unlock(password: fixturePassword)
+        try otherWriter.applyEntryEdit(
+            .createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "Saved Elsewhere"))
+        )
+        try await otherWriter.save()
+
+        try vm.createGroup(named: "Unsaved Here", in: rootGroupID)
+        await vm.refreshAfterExternalSave()
+
+        XCTAssertTrue(vm.isDirty)
+        XCTAssertTrue(vm.visibleRootGroup?.groups.contains { $0.name == "Unsaved Here" } == true)
+        XCTAssertFalse(vm.visibleRootGroup?.entries.contains { $0.title == "Saved Elsewhere" } == true)
+    }
+
     func testMoveGroupReparentsAndDerivedStateFollows() async throws {
         let vm = try makeViewModel()
         await vm.unlock(password: fixturePassword)

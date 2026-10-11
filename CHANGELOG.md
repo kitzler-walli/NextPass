@@ -34,6 +34,7 @@
 
 ### Fixes
 
+- A passkey or password saved through AutoFill now shows up in the open database right away, instead of only after relaunching NextPass.
 - Mac: the NextPass window now reopens where you left it, at the same size, instead of in the middle of the screen.
 - Mac: clicking the empty space below the entry list no longer clears the selected entry and its details.
 - Mac: saving a new passkey through AutoFill into a database stored as a file on your Mac failed with "you don't have permission". The passkey is now saved, and NextPass writes it into the file right away while it's running, or the next time you open it. If another app changed the file in the meantime, NextPass keeps the passkey and marks the database instead of overwriting that change.

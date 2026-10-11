@@ -118,6 +118,7 @@
 		2134BB330E59C281CF96FDAF /* SharedVaultStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255524A0026746268CB46642 /* SharedVaultStoreTests.swift */; };
 		21359C38F7E322115681F175 /* DatabaseReferenceMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92FD27E759F00EDA86B1F88 /* DatabaseReferenceMigrationTests.swift */; };
 		213739D8E5D63DBCB0B577B4 /* demo.kdbx in Resources */ = {isa = PBXBuildFile; fileRef = F3D5CCD3DC2893DC1A65D6DC /* demo.kdbx */; };
+		21C0BEEE95699D945CB6863A /* EntryDragAndDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F01E2FE6CE21206D996081D /* EntryDragAndDrop.swift */; };
 		22488EC2485EEFF27D90E527 /* TOTPCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F5E0563D3065DDB3932337 /* TOTPCode.swift */; };
 		22AC9A604A312D2D93D43620 /* AutoTypeEditViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E376DED96E32958CCCA8B543 /* AutoTypeEditViews.swift */; };
 		23150ED988148D32880612ED /* DatabaseReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1036AABC590833FFFA1B8A2 /* DatabaseReference.swift */; };
@@ -431,6 +432,7 @@
 		866E2940326D223418ACB677 /* TOTPEnrollmentViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EABC573B9DDDD74E1987F94 /* TOTPEnrollmentViewModelTests.swift */; };
 		86C6A3B9E01FE0CEB7214DD4 /* KDBX3Parser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F136563BB0F4D53B63F68EE5 /* KDBX3Parser.swift */; };
 		86EF80FCA5BDAAA1C9B13300 /* AutoTypeMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF347BE2E40C99B6361FE434 /* AutoTypeMatcherTests.swift */; };
+		8747BF407080AD032FA17FB6 /* EntryDragAndDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F01E2FE6CE21206D996081D /* EntryDragAndDrop.swift */; };
 		8760E46C60E30BA00E6928B3 /* WebDAVModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A588089AE7F905EFA86465F5 /* WebDAVModels.swift */; };
 		87ED2910779A455EAF662945 /* KDBXFileSummaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7891343E62D744890CF243 /* KDBXFileSummaryTests.swift */; };
 		88511AE7115CDEAFB5D7613E /* EntryHistoryTrimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B23EE0FFF365E0E5F1E571E /* EntryHistoryTrimmer.swift */; };
@@ -1108,6 +1110,7 @@
 		6DDDFADF72CA0BECBCFBDEB9 /* BrowserBridgeRequestHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserBridgeRequestHandler.swift; sourceTree = "<group>"; };
 		6E95A6F7B54B54062963E2E3 /* AutoTypeMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTypeMatcher.swift; sourceTree = "<group>"; };
 		6EC4E044FDBDD9171C7DC509 /* TagNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagNormalizer.swift; sourceTree = "<group>"; };
+		6F01E2FE6CE21206D996081D /* EntryDragAndDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryDragAndDrop.swift; sourceTree = "<group>"; };
 		6F135327240ED1387C8003A4 /* SecureRandom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureRandom.swift; sourceTree = "<group>"; };
 		70041C9E76CC7196DFCB5AE1 /* CloudProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudProviderTests.swift; sourceTree = "<group>"; };
 		707D0691762DF0F7082224A2 /* WebDAVSyncUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVSyncUITests.swift; sourceTree = "<group>"; };
@@ -1556,6 +1559,7 @@
 				E376DED96E32958CCCA8B543 /* AutoTypeEditViews.swift */,
 				A2497B3B0E01F3966A4480B7 /* AutoTypeViews.swift */,
 				08894081A7C651DBFB58FDD9 /* EntryDetailView.swift */,
+				6F01E2FE6CE21206D996081D /* EntryDragAndDrop.swift */,
 				CAB9CB7D5F3120A16D3D7D7E /* EntryEditView.swift */,
 				4EF6EDA485C64C556F3AFC50 /* EntryHistoryView.swift */,
 				E5188612D8251D8EEAA729F2 /* EntryIconPickerView.swift */,
@@ -2851,6 +2855,7 @@
 				E520602AAEEE273A42625DF6 /* EncryptedValue.swift in Sources */,
 				AA14F338CB19654F4C13192F /* Entry.swift in Sources */,
 				3A93555A074F00A45784F741 /* EntryDetailView.swift in Sources */,
+				8747BF407080AD032FA17FB6 /* EntryDragAndDrop.swift in Sources */,
 				9E25781B8EB1F28A7C505E75 /* EntryEdit.swift in Sources */,
 				92531C2C544493BE51FAD745 /* EntryEditCompletionGate.swift in Sources */,
 				AEC558647DD653AAFA36D69D /* EntryEditView.swift in Sources */,
@@ -3047,6 +3052,7 @@
 				9B3870766B755B0EC44241BC /* EncryptedValue.swift in Sources */,
 				4559540601B649A98E79C197 /* Entry.swift in Sources */,
 				B1742B3DFEFE6815E8210C2B /* EntryDetailView.swift in Sources */,
+				21C0BEEE95699D945CB6863A /* EntryDragAndDrop.swift in Sources */,
 				8EAB80EF201B8AE0EA7F865F /* EntryEdit.swift in Sources */,
 				234C354389EA19BED45BEA53 /* EntryEditCompletionGate.swift in Sources */,
 				25BFA955FFF79E54F6F98E89 /* EntryEditView.swift in Sources */,

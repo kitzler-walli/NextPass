@@ -414,6 +414,7 @@ struct GroupListView: View {
             }
         }
         .macHoverHighlight()
+        .entryDropTarget(groupID: groupID, viewModel: viewModel)
         .contextMenu {
             if canEditGroup(groupID) {
                 Button("Edit Group") {
@@ -492,6 +493,7 @@ struct GroupListView: View {
             }
         }
         .macHoverHighlight()
+        .entryDragSource(entryID: entry.id, viewModel: viewModel)
         .contextMenu {
             EntryRowCopyActions(entry: entry, viewModel: viewModel)
 

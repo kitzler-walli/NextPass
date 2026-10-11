@@ -232,6 +232,7 @@ struct MacEntryRow: View {
                 )
             }
         }
+        .entryDragSource(entryID: entry.id, viewModel: viewModel)
     }
 
     private var sendToRecycleBin: Bool {

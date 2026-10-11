@@ -1319,6 +1319,32 @@ final class DatabaseViewModel {
         try applyEntryEdit(.moveEntry(entryID: entryID, destinationGroupID: toGroupID))
     }
 
+    /// Whether a group row accepts dragged entries: the destinations the Move
+    /// to Group picker offers, in a database that accepts edits.
+    func canDropEntries(intoGroupID groupID: UUID) -> Bool {
+        isReadOnly == false
+            && groupIndex[groupID] != nil
+            && currentRootGroup?.recycleBinUUID != groupID
+            && isGroupInRecycleBin(groupID: groupID) == false
+    }
+
+    /// Moves entries dropped on a group row in one draft change, skipping any
+    /// the context-menu move would not offer: vanished, recycled, or already
+    /// in the destination. Returns whether anything moved.
+    @discardableResult
+    func moveDroppedEntries(_ entryIDs: [UUID], toGroupID groupID: UUID) throws -> Bool {
+        guard canDropEntries(intoGroupID: groupID) else { return false }
+        let edits = Set(entryIDs)
+            .filter { entryID in
+                entryIndex[entryID] != nil
+                    && isEntryInRecycleBin(entryID: entryID) == false
+                    && entryParentGroupIDs[entryID] != groupID
+            }
+            .map { EntryEdit.moveEntry(entryID: $0, destinationGroupID: groupID) }
+        try applyEntryEdits(edits)
+        return edits.isEmpty == false
+    }
+
     /// Reparents a group under another group. No-ops mirror `moveEntry`'s
     /// (vanished IDs, the current parent, the group itself); draft-level
     /// refusals — a cycle, a protected group, a sibling name collision in the

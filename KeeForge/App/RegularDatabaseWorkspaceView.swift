@@ -1087,6 +1087,7 @@ private struct MacGroupTreeRow: View {
         .macSelectableRowHover()
         .help(node.name)
         .accessibilityIdentifier("group.navlink")
+        .entryDropTarget(groupID: node.id, viewModel: viewModel)
         .contextMenu {
             if canEdit {
                 Button("New Subgroup") {

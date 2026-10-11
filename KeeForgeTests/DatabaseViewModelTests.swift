@@ -884,6 +884,43 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertFalse(vm.isDirty)
     }
 
+    func testMoveDroppedEntriesMovesThemInOneChangeAndSkipsTheCurrentParent() async throws {
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+        let workEntry = try XCTUnwrap(workGroup.entries.first)
+
+        XCTAssertTrue(try vm.moveDroppedEntries([socialEntry.id, workEntry.id, UUID()], toGroupID: workGroup.id))
+
+        XCTAssertEqual(vm.folderPath(forEntryID: socialEntry.id), "Work")
+        XCTAssertEqual(vm.folderPath(forEntryID: workEntry.id), "Work")
+        XCTAssertTrue(vm.isDirty)
+        XCTAssertFalse(try vm.moveDroppedEntries([socialEntry.id], toGroupID: workGroup.id))
+    }
+
+    func testDroppingEntriesRefusesTheRecycleBinAndRecycledEntries() async throws {
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let recycledEntry = try XCTUnwrap(workGroup.entries.first)
+        try vm.deleteEntry(recycledEntry.id, sendToRecycleBin: true)
+        let recycleBinID = try XCTUnwrap(vm.currentRootGroup?.recycleBinUUID)
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+
+        XCTAssertTrue(vm.canDropEntries(intoGroupID: workGroup.id))
+        XCTAssertFalse(vm.canDropEntries(intoGroupID: recycleBinID))
+        XCTAssertFalse(vm.canDropEntries(intoGroupID: UUID()))
+        XCTAssertFalse(try vm.moveDroppedEntries([socialEntry.id], toGroupID: recycleBinID))
+        XCTAssertFalse(try vm.moveDroppedEntries([recycledEntry.id], toGroupID: socialGroup.id))
+        XCTAssertTrue(vm.isEntryInRecycleBin(entryID: recycledEntry.id))
+        XCTAssertEqual(vm.folderPath(forEntryID: socialEntry.id), "Social")
+    }
+
     func testMoveGroupReparentsAndDerivedStateFollows() async throws {
         let vm = try makeViewModel()
         await vm.unlock(password: fixturePassword)
@@ -1768,6 +1805,7 @@ final class DatabaseViewModelTests: XCTestCase {
 
         XCTAssertTrue(vm.isReadOnly)
         XCTAssertFalse(EntryRowMoveAction.isAvailable(entryID: target.id, viewModel: vm))
+        XCTAssertFalse(vm.canDropEntries(intoGroupID: root.groups[0].id))
     }
 
     func testSearchExclusionIsInheritedBySubgroups() async throws {

@@ -600,6 +600,7 @@
 		BA604F83D5FCE06F038E5875 /* CloudProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70041C9E76CC7196DFCB5AE1 /* CloudProviderTests.swift */; };
 		BADA3D710BB97AB9A046AA55 /* AutoTypeKeyboardLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78DAF1006C416A99CE59FD4 /* AutoTypeKeyboardLayoutTests.swift */; };
 		BAFA1FC716503B16F6C8BBA7 /* ReviewPromptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87F440A311BC64D32980E78A /* ReviewPromptService.swift */; };
+		BB0F253A2B0013EF56DF1B7F /* NextPass.icon in Resources */ = {isa = PBXBuildFile; fileRef = 072BB251CB52A7BD07D1BE80 /* NextPass.icon */; };
 		BBD02F6D3B2E3611B621C635 /* DatabaseListStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E56924FBDB62B185403ECA2 /* DatabaseListStore.swift */; };
 		BC3BB1882DE6F21881AFE403 /* KeyFileProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F67A19B307012E6FFA9545C /* KeyFileProcessor.swift */; };
 		BC46512B54EB2A8F88840D05 /* KDBXXMLSerializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE6ADCA5903D418C1004C39 /* KDBXXMLSerializer.swift */; };
@@ -960,6 +961,7 @@
 		06A93C456F1EEB941556DDCA /* AutoFillDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillDiagnostics.swift; sourceTree = "<group>"; };
 		070BD45C43AB658FAE6C8225 /* DatabaseExportPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseExportPresenter.swift; sourceTree = "<group>"; };
 		071784990B1A3ADA285BF6B0 /* UnlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockView.swift; sourceTree = "<group>"; };
+		072BB251CB52A7BD07D1BE80 /* NextPass.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = NextPass.icon; sourceTree = "<group>"; };
 		07DCAC6B2242F7FC28617138 /* DatabaseCreationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseCreationViewModel.swift; sourceTree = "<group>"; };
 		08702F9E96C5B224C101B058 /* CloudSyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncModels.swift; sourceTree = "<group>"; };
 		08894081A7C651DBFB58FDD9 /* EntryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryDetailView.swift; sourceTree = "<group>"; };
@@ -1505,6 +1507,14 @@
 			path = SearchAndTags;
 			sourceTree = "<group>";
 		};
+		2D3EAC9C8D82D69478CDCBC8 /* KeeForgeMac */ = {
+			isa = PBXGroup;
+			children = (
+				072BB251CB52A7BD07D1BE80 /* NextPass.icon */,
+			);
+			path = KeeForgeMac;
+			sourceTree = "<group>";
+		};
 		2DACE43FAB9153B60611CC9E /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -1890,6 +1900,7 @@
 				1BDD193BABF3BD18A4AB9E58 /* compatibility */,
 				ED6E6F25C2151FBAAF6CB9E7 /* Configs */,
 				9F80FAF53100B49B0262BFFA /* Extensions */,
+				2D3EAC9C8D82D69478CDCBC8 /* KeeForgeMac */,
 				94D564740093EF0F011B5A3C /* KeeForgeMacUITests */,
 				F1BE673352A52C0167F2C5CE /* KeeForgeTests */,
 				0DF923CE254AEEBCB0B054B1 /* KeeForgeUITests */,
@@ -2449,6 +2460,7 @@
 				BE8A0B0A4A034961DB88DD3A /* Assets.xcassets in Resources */,
 				0E8053247FA51EB6D8516ED5 /* InfoPlist.xcstrings in Resources */,
 				09362745917126AC3B21F167 /* Localizable.xcstrings in Resources */,
+				BB0F253A2B0013EF56DF1B7F /* NextPass.icon in Resources */,
 				80DBB3D115D961D5C851DA65 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -3500,7 +3512,7 @@
 		0E93D64A6464CAA6D0CCDA04 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = NextPass;
 				CLOUD_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain";
 				CODE_SIGN_ENTITLEMENTS = KeeForgeMac/KeeForgeMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -3733,7 +3745,7 @@
 		8C90ED6379752ADB18CFE908 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = NextPass;
 				CLOUD_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain";
 				CODE_SIGN_ENTITLEMENTS = KeeForgeMac/KeeForgeMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;

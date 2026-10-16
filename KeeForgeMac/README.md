@@ -1,6 +1,6 @@
 # KeeForgeMac Target
 
-Configuration folder for the native macOS app target — only `Info.plist`, `KeeForgeMac.entitlements` (Mac App Store) and `KeeForgeMacDirect.entitlements` (direct download); no Mac-only sources.
+Configuration folder for the native macOS app target — `Info.plist`, `KeeForgeMac.entitlements` (Mac App Store), `KeeForgeMacDirect.entitlements` (direct download), and `NextPass.icon`, the Icon Composer app icon that gives macOS 26+ proper Dark, Tinted and Clear renditions (a flat `.appiconset` gets auto-darkened); no Mac-only sources.
 
 ## Status
 

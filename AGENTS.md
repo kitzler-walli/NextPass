@@ -38,6 +38,7 @@ never replace the symlink with a second copy. The docs below are read on demand:
 - `Vendor/KeeForgeTwofish/README.md` — vendored Twofish cipher package
 - `ci_scripts/README.md` — Xcode Cloud bootstrap and `run_kdbx_compatibility_gate.sh`, the required local release gate
 - `scripts/README.md` — local dev tooling
+- `distribution/build-ota.sh` — Ad Hoc (Release Testing) iOS build plus over-the-air install page for `cdn.kw.at/nextpass`, outside the TestFlight/App Store flow
 - `.github/AGENTS.md` — CI workflow gating map (named `AGENTS.md` because GitHub renders a `.github/README.md` as the repo front-page README)
 - `docs/README.md` — historical archive of past design specs, audits, and notes (may not match current code), except `docs/macos-security-notes.md`, a living doc kept truthful with the code
 

@@ -190,7 +190,7 @@ gate, or change the direct Mac artifact procedure.
   touching the link settings.
 - Public-link testers join without approval and Apple does not expose their email addresses. The
   only channels back to them are the per-build **What to Test** notes and
-  `feedback.keeforge.com`.
+  `feedback@app4that.at`.
 
 ## What Xcode Cloud does not cover
 

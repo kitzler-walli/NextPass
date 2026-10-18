@@ -5,6 +5,9 @@ import UIKit
 #else
 import AppKit
 #endif
+#if os(macOS) && !KEEFORGE_DIRECT_DOWNLOAD
+import StoreKit
+#endif
 
 @main
 struct KeeForgeApp: App {
@@ -119,13 +122,6 @@ struct KeeForgeApp: App {
                 // Plaintext preview files orphaned by a process that died
                 // without locking; must run before this session writes any.
                 AttachmentPreviewFileStore.purgeOrphanedFiles()
-                // At launch, not on Tip Jar open, so out-of-app completions
-                // (Ask to Buy, deferred SCA) are still delivered and finished.
-                // The direct target compiles this path out because it has no
-                // App Store receipt and must not link StoreKit.
-                #if !KEEFORGE_DIRECT_DOWNLOAD
-                    StoreKitManager.shared.start()
-                #endif
                 let activeViewModel = $activeDatabaseViewModel
                 listViewModel.onDatabasesDrained = { databaseIDs in
                     guard let session = activeViewModel.wrappedValue,

@@ -250,20 +250,6 @@ struct DatabaseOpenFailure: Equatable, Sendable {
         String(localized: "Database contents, passwords, key files, and raw vault files are never included. Visible diagnostics may include app/device metadata and short file hash prefixes.")
     }
 
-    var reportDetails: String {
-        var components = [
-            "Title: \(title)",
-            "Summary: \(summary)",
-            "Technical Details: \(technicalDetails)",
-        ]
-
-        if let diagnostics {
-            components.append(diagnostics.details)
-        }
-
-        return components.joined(separator: "\n")
-    }
-
     var copyableDetails: String {
         var components = [
             """

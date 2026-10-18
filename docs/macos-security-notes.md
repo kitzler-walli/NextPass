@@ -234,7 +234,7 @@ key. What the **App Store app** asks for, and why:
 | `app-sandbox` | Required for the Mac App Store, kept for the direct channel too. |
 | `files.user-selected.read-write` | The user picks a `.kdbx` themselves; there is no other way to reach it. Grants access to what they chose, nothing else. |
 | `files.bookmarks.app-scope` | Re-opening that same file after relaunch without asking again. The alternative is a file picker on every launch. |
-| `network.client` | Cloud sync (currently WebDAV on macOS), opt-in favicon fetching, and the user-initiated feedback form. |
+| `network.client` | Cloud sync (currently WebDAV on macOS), and opt-in favicon fetching. |
 | `network.server` | The browser extension bridge, which listens on 127.0.0.1:19735 only (see "Browser extension bridge"). |
 | `application-groups` → `group.com.keevault.shared` | The only channel through which the AutoFill extension sees a database. See the container caveat above. |
 | `keychain-access-groups` → `com.keevault.sharedkeychain` | Composite keys shared with the extension. Must stay **first**: an item stored without an explicit `kSecAttrAccessGroup` lands in the first listed group. |
@@ -442,9 +442,8 @@ The channel boundary is also checked after export by
 Sparkle framework, updater XPC, feed, public key, or updater strings, and the
 direct artifact to have Sparkle plus an HTTPS feed and public key. It rejects
 StoreKit linkage in a direct artifact even when the UI is hidden by a runtime
-condition. The direct compilation condition now excludes `StoreKitManager` and
-`TipJarView`, removes StoreKit from the shared macOS review-service build, and
-compiles out the app's StoreKit startup reference; the runtime
+condition. The direct compilation condition removes StoreKit from the shared macOS
+review-service build; the runtime
 `DistributionChannel` check remains a second line of defense.
 
 What authenticates an update in the direct channel:

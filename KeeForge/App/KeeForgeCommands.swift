@@ -201,15 +201,7 @@ struct KeeForgeCommands: Commands {
             .disabled(isUnlocked == false)
         }
 
-        CommandGroup(replacing: .help) {
-            Button("NextPass Help") {
-                open(Self.helpURLString)
-            }
-
-            Button("Report a Bug") {
-                open(Self.issuesURLString)
-            }
-        }
+        CommandGroup(replacing: .help) {}
     }
 
     /// Mirrors the row context menus: a permanent delete has to say so, in the
@@ -307,13 +299,5 @@ struct KeeForgeCommands: Commands {
         }
 
         NSApplication.shared.orderFrontStandardAboutPanel(options: options)
-    }
-
-    private static let helpURLString = "https://github.com/KeeForge/KeeForge#readme"
-    private static let issuesURLString = "https://github.com/KeeForge/KeeForge/issues"
-
-    private func open(_ urlString: String) {
-        guard let url = URL(string: urlString) else { return }
-        NSWorkspace.shared.open(url)
     }
 }

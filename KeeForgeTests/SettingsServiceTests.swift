@@ -13,7 +13,6 @@ final class SettingsServiceTests: XCTestCase {
     private let quickAutoFillEnabledKey = "KeeForge.quickAutoFillEnabled"
     private let autoFillCopyTOTPKey = "KeeForge.autoFillCopyTOTP"
     private let appearanceModeKey = "KeeForge.appearanceMode"
-    private let hasTippedKey = "KeeForge.hasTipped"
     private let macLockPolicyKey = "KeeForge.macLockPolicy"
     private let blockScreenCaptureKey = "KeeForge.blockScreenCapture"
     private let blurWhenInactiveKey = "KeeForge.blurWhenInactive"
@@ -41,7 +40,6 @@ final class SettingsServiceTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: autoUnlockWithFaceIDKey)
         UserDefaults.standard.removeObject(forKey: showDatabaseUsageStatsKey)
         UserDefaults.standard.removeObject(forKey: appearanceModeKey)
-        UserDefaults.standard.removeObject(forKey: hasTippedKey)
         UserDefaults.standard.removeObject(forKey: macLockPolicyKey)
         UserDefaults.standard.removeObject(forKey: blockScreenCaptureKey)
         UserDefaults.standard.removeObject(forKey: blurWhenInactiveKey)
@@ -83,11 +81,6 @@ final class SettingsServiceTests: XCTestCase {
     func testAppearanceModeDefaultsToSystem() {
         UserDefaults.standard.removeObject(forKey: appearanceModeKey)
         XCTAssertEqual(SettingsService.appearanceMode, .system)
-    }
-
-    func testHasTippedDefaultsToFalse() {
-        UserDefaults.standard.removeObject(forKey: hasTippedKey)
-        XCTAssertFalse(SettingsService.hasTipped)
     }
 
     // MARK: - Round-trip persistence
@@ -135,14 +128,6 @@ final class SettingsServiceTests: XCTestCase {
             SettingsService.appearanceMode = value
             XCTAssertEqual(SettingsService.appearanceMode, value, "Failed for \(value.rawValue)")
         }
-    }
-
-    func testHasTippedPersists() {
-        SettingsService.hasTipped = true
-        XCTAssertTrue(SettingsService.hasTipped)
-
-        SettingsService.hasTipped = false
-        XCTAssertFalse(SettingsService.hasTipped)
     }
 
     // MARK: - Seconds values

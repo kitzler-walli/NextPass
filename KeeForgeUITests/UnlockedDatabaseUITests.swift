@@ -556,17 +556,17 @@ final class AppSettingsUITests: AppSettingsUITestCase {
     func testSettingsPageShowsSupportAndAboutSections() {
         openAppSettings()
 
-        let supportButton = app.buttons["settings.send-feedback"]
+        let supportButton = app.descendants(matching: .any).matching(identifier: "settings.send-feedback").firstMatch
         revealInSettings(supportButton, maxSwipes: 4)
 
         let aboutLink = app.descendants(matching: .any).matching(identifier: "settings.about.link").firstMatch
         revealInSettings(aboutLink, maxSwipes: 4)
         tapElement(aboutLink)
 
-        let sourceCodeLink = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label == 'Source Code'")
+        let contactSupportLink = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == 'Contact Support'")
         ).firstMatch
-        revealInSettings(sourceCodeLink, maxSwipes: 4)
+        revealInSettings(contactSupportLink, maxSwipes: 4)
 
         let backToSettingsButton = app.navigationBars.buttons["Settings"].firstMatch
         if backToSettingsButton.waitForExistence(timeout: 2) {
@@ -592,33 +592,6 @@ final class AppSettingsUITests: AppSettingsUITestCase {
         let manualSettings = app.buttons["settings.autofill.open-ios-settings"]
         XCTAssertTrue(turnOn.exists && turnOn.isHittable, "Localized Turn On AutoFill action was not usable")
         XCTAssertTrue(manualSettings.exists && manualSettings.isHittable, "Localized manual Settings action was not usable")
-    }
-
-    func testTipJarSectionShowsProductsOrFallback() {
-        openAppSettings()
-
-        let tipButton = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] '$' OR label CONTAINS[c] 'Small' OR label CONTAINS[c] 'tip'")
-        ).firstMatch
-        let unavailableText = app.staticTexts["Tip Jar is not available right now."]
-        let deadline = Date().addingTimeInterval(10)
-        var foundTipJarContent = false
-
-        repeat {
-            foundTipJarContent =
-                revealElement(tipButton, in: scrollableContainer(), direction: .up, maxSwipes: 2)
-                || revealElement(unavailableText, in: scrollableContainer(), direction: .up, maxSwipes: 2)
-
-            if foundTipJarContent {
-                break
-            }
-
-            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        } while Date() < deadline
-
-        XCTAssertTrue(foundTipJarContent, "Tip Jar should show products or the unavailable fallback")
-
-        closeSettings()
     }
 }
 

@@ -11,7 +11,7 @@ struct UnlockView: View {
     @State private var selectionAlert: DocumentPickerService.SelectionAlert?
     @State private var keyFileData: Data?
     @State private var keyFileName: String?
-    @State private var feedbackContext: FeedbackComposerContext?
+    @Environment(\.openURL) private var openURL
     @State private var showRemoveMissingConfirmation = false
     @State private var copiedErrorDetails = false
     @State private var isPasswordVisible = false
@@ -79,10 +79,6 @@ struct UnlockView: View {
                 ?? DocumentPickerService.keyFilePickerContentTypes,
             onCompletion: handleFilePickerSelection
         )
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-                .macSheetFrame()
-        }
         .alert(item: $selectionAlert) { alert in
             Alert(
                 title: Text(alert.title),
@@ -395,7 +391,9 @@ struct UnlockView: View {
                     .accessibilityIdentifier("unlock.copy-error")
 
                     Button("Send Feedback") {
-                        feedbackContext = .databaseOpenFailure(failure)
+                        if let url = FeedbackMail.url(for: failure) {
+                            openURL(url)
+                        }
                     }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("unlock.send-feedback")

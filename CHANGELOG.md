@@ -19,6 +19,8 @@
 
 ### Changes
 
+- Send Feedback now opens an email to feedback@app4that.at in your mail app, with error details filled in when reporting a database that won't open. Contact Support uses the same address.
+- The Tip Jar and Buy Me a Coffee link are gone from Settings, and the Report a Bug and Source Code links are gone from About and the Mac Help menu.
 - Search matches each word separately: "mail stephan" finds entries that contain both words, in any field. Put a word or phrase in quotes, like "mail", to match only that exact word.
 - Mac: NextPass now uses the same cloud-and-keyhole app icon as on iPhone and iPad.
 - Mac: the app icon keeps its look in Dark icon style instead of being replaced by a dark keyhole tile.

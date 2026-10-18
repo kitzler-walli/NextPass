@@ -2088,46 +2088,6 @@
         }
       }
     },
-    "Add a short message before sending feedback." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fügen Sie vor dem Senden des Feedbacks eine kurze Nachricht hinzu."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añada un breve mensaje antes de enviar los comentarios."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez un court message avant d'envoyer vos commentaires."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバックを送信する前に、短いメッセージを入力してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发送反馈前请添加简短说明。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "傳送意見回饋前，請先加入簡短訊息。"
-          }
-        }
-      }
-    },
     "Add a tag" : {
       "localizations" : {
         "de" : {
@@ -3088,46 +3048,6 @@
         }
       }
     },
-    "Allow Follow-Up" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückfragen erlauben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir seguimiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser les questions de suivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返信を受け取る"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许后续联系"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允許後續聯絡"
-          }
-        }
-      }
-    },
     "Allow NextPass to Type" : {
       "localizations" : {
         "de" : {
@@ -4008,46 +3928,6 @@
         }
       }
     },
-    "Attach Photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto anhängen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjuntar foto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Joindre une photo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真を添付"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "附加照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "附加照片"
-          }
-        }
-      }
-    },
     "Attached Error Details" : {
       "localizations" : {
         "de" : {
@@ -4084,46 +3964,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已附加的錯誤詳細資訊"
-          }
-        }
-      }
-    },
-    "Attached Photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angehängtes Foto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto adjunta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo jointe"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添付された写真"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已附加的照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已附加的照片"
           }
         }
       }
@@ -5805,46 +5645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與社群共同打造"
-          }
-        }
-      }
-    },
-    "Buy Me a Coffee" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaffee spendieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invitarme a un café"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offrez-moi un café"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コーヒーを 1 杯おごる"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请我喝杯咖啡"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請我喝杯咖啡"
           }
         }
       }
@@ -9650,46 +9450,6 @@
         }
       }
     },
-    "Couldn't Attach Photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto konnte nicht angehängt werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo adjuntar la foto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de joindre la photo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真を添付できませんでした"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法附加照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法附加照片"
-          }
-        }
-      }
-    },
     "Couldn’t Create Group" : {
       "localizations" : {
         "de" : {
@@ -10332,46 +10092,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存資料庫"
-          }
-        }
-      }
-    },
-    "Couldn't Send Feedback" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feedback konnte nicht gesendet werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron enviar los comentarios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d'envoyer les commentaires"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバックを送信できませんでした"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法发送反馈"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法傳送意見回饋"
           }
         }
       }
@@ -14096,86 +13816,6 @@
         }
       }
     },
-    "Enter a valid email address for follow-up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geben Sie eine gültige E-Mail-Adresse für Rückfragen ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Introduzca una dirección de correo electrónico válida para el seguimiento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez une adresse e-mail valide pour le suivi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返信を受け取るには、有効なメールアドレスを入力してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请输入有效的电子邮件地址以便后续联系。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請輸入有效的電子郵件地址以便後續聯絡。"
-          }
-        }
-      }
-    },
-    "Enter an email address for follow-up, or turn follow-up off." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geben Sie eine E-Mail-Adresse für Rückfragen ein oder deaktivieren Sie Rückfragen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Introduzca una dirección de correo electrónico para el seguimiento, o desactive el seguimiento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez une adresse e-mail pour le suivi, ou désactivez le suivi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返信用のメールアドレスを入力するか、返信の受け取りをオフにしてください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请输入用于后续联系的电子邮件地址，或关闭后续联系。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請輸入用於後續聯絡的電子郵件地址，或關閉後續聯絡。"
-          }
-        }
-      }
-    },
     "Enter password" : {
       "localizations" : {
         "de" : {
@@ -15336,46 +14976,6 @@
         }
       }
     },
-    "Feedback Sent" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feedback gesendet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comentarios enviados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commentaires envoyés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバックを送信しました"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "反馈已发送"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "意見回饋已傳送"
-          }
-        }
-      }
-    },
     "Fetches icons from DuckDuckGo. Only the website domain is sent." : {
       "localizations" : {
         "de" : {
@@ -15812,46 +15412,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前往 Mac App Store 取得 NextPass。原生 Mac App 支援 macOS 15 或更新版本，提供自動填寫，並可使用您的本機和 WebDAV 資料庫。"
-          }
-        }
-      }
-    },
-    "Follow-Up" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückfragen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguimiento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "返信"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "后续联系"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "後續聯絡"
           }
         }
       }
@@ -20817,46 +20377,6 @@
         }
       }
     },
-    "NextPass couldn't read that photo. Choose a different one." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass konnte dieses Foto nicht lesen. Wählen Sie ein anderes aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass no pudo leer esa foto. Elija otra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass n'a pas pu lire cette photo. Choisissez-en une autre."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "その写真を読み込めませんでした。別の写真を選んでください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 无法读取该照片。请选择其他照片。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 無法讀取該照片。請選擇其他照片。"
-          }
-        }
-      }
-    },
     "NextPass couldn't recognize this file as a valid KDBX database." : {
       "localizations" : {
         "de" : {
@@ -20893,46 +20413,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NextPass 無法將此檔案辨識為有效的 KDBX 資料庫。"
-          }
-        }
-      }
-    },
-    "NextPass couldn't submit the feedback right now. Please try again later." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass konnte das Feedback derzeit nicht senden. Versuchen Sie es später erneut."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass no pudo enviar los comentarios en este momento. Inténtelo de nuevo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass n'a pas pu envoyer les commentaires pour le moment. Veuillez réessayer plus tard."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在フィードバックを送信できません。しばらくしてからもう一度お試しください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 目前无法提交反馈。请稍后重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 目前無法送出意見回饋。請稍後再試。"
           }
         }
       }
@@ -21063,6 +20543,46 @@
         }
       }
     },
+    "NextPass Feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass-Feedback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentarios sobre NextPass"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour sur NextPass"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass へのフィードバック"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 反馈"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 意見回饋"
+          }
+        }
+      }
+    },
     "NextPass has no local copy of this database yet. Open it once while online, then try exporting again." : {
       "localizations" : {
         "de" : {
@@ -21099,46 +20619,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NextPass 尚無此資料庫的本機副本。請在有網路連線時開啟一次，然後重新嘗試匯出。"
-          }
-        }
-      }
-    },
-    "NextPass Help" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass-Hilfe"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayuda de NextPass"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aide NextPass"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass ヘルプ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 帮助"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 輔助說明"
           }
         }
       }
@@ -21299,46 +20779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NextPass 已啟用為自動填寫提供者。"
-          }
-        }
-      }
-    },
-    "NextPass is free and open source. Tips help support development. ❤️" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass ist kostenlos und quelloffen. Trinkgelder unterstützen die Entwicklung. ❤️"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass es gratuita y de código abierto. Las propinas ayudan a respaldar el desarrollo. ❤️"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass est gratuit et open source. Les pourboires aident à soutenir le développement. ❤️"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass は無料でオープンソースです。チップは開発の支えになります。❤️"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 免费且开源。打赏有助于支持开发。❤️"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass 免費且開源。贊助有助於支持開發。❤️"
           }
         }
       }
@@ -22019,6 +21459,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當 macOS 提示填寫密碼時，NextPass 會根據下方所選的資料庫提供憑證建議。選擇建議時需要進行驗證。"
+          }
+        }
+      }
+    },
+    "NextPass Support" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass-Support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soporte de NextPass"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistance NextPass"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass サポート"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 支持"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 支援"
           }
         }
       }
@@ -22779,46 +22259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有資料夾"
-          }
-        }
-      }
-    },
-    "No GitHub or email required. NextPass only sends the message you type, plus visible attached error details, the follow-up email if you enable follow-up, and the photo if you attach one. Database-open reports may include visible app/device metadata, cloud sync status, and short file hash prefixes, but never database contents, passwords, key files, or raw vault files." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein GitHub-Konto und keine E-Mail-Adresse erforderlich. NextPass sendet nur die von Ihnen eingegebene Nachricht, die sichtbaren angehängten Fehlerdetails, Ihre E-Mail-Adresse, falls Sie Rückfragen erlauben, und das Foto, falls Sie eines anhängen. Berichte zum Öffnen von Datenbanken können sichtbare App- und Gerätemetadaten, den Status der Cloud-Synchronisierung und kurze Präfixe von Datei-Hashes enthalten, aber niemals Datenbankinhalte, Passwörter, Schlüsseldateien oder unverarbeitete Tresordateien."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se requiere una cuenta de GitHub ni una dirección de correo electrónico. NextPass solo envía el mensaje que escribe, los detalles visibles del error adjuntos, su dirección de correo electrónico si permite el seguimiento, y la foto si adjunta una. Los informes de apertura de bases de datos pueden incluir metadatos visibles de la aplicación y el dispositivo, el estado de la sincronización con la nube y prefijos cortos de hash de archivo, pero nunca el contenido de la base de datos, las contraseñas, los archivos de clave ni los archivos de bóveda sin procesar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun compte GitHub ni adresse e-mail requis. NextPass envoie uniquement le message que vous saisissez, les détails d'erreur visibles joints, votre adresse e-mail si vous autorisez le suivi, et la photo si vous en joignez une. Les rapports d'ouverture de base de données peuvent inclure des métadonnées visibles sur l'app et l'appareil, l'état de la synchronisation cloud et de courts préfixes de hachage de fichier, mais jamais le contenu de la base de données, les mots de passe, les fichiers de clé ou les fichiers de coffre bruts."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GitHub やメールアカウントは必要ありません。NextPass が送信するのは、入力されたメッセージ、表示されている添付のエラー詳細、返信を有効にした場合の連絡先メールアドレス、添付した写真のみです。データベースを開けなかった場合のレポートには、表示されている App やデバイスのメタデータ、クラウド同期の状況、ファイルハッシュの短い先頭部分が含まれることがありますが、データベースの内容、パスワード、キーファイル、保管庫ファイルそのものが含まれることはありません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需 GitHub 或电子邮件。NextPass 仅发送您输入的消息、可见的随附错误详情、启用后续跟进时的联系邮箱，以及您附上的照片（如有）。数据库打开报告可能包含可见的 App/设备元数据、云同步状态和简短的文件哈希前缀，但绝不会包含数据库内容、密码、密钥文件或原始保险库文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無需 GitHub 或電子郵件。NextPass 僅會傳送您輸入的訊息、可見的隨附錯誤詳細資訊、啟用後續回覆時的聯絡電子郵件，以及您附加的照片（如有）。資料庫開啟報告可能包含可見的 App/裝置元資料、雲端同步狀態和簡短的檔案雜湊前綴，但絕不會包含資料庫內容、密碼、金鑰檔案或原始保險庫檔案。"
           }
         }
       }
@@ -24424,46 +23864,6 @@
         }
       }
     },
-    "Optional. One photo, resized and sent as a JPEG. Photo metadata such as location is removed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Ein Foto, das verkleinert und als JPEG gesendet wird. Foto-Metadaten wie der Aufnahmeort werden entfernt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. Una foto, redimensionada y enviada como JPEG. Se eliminan los metadatos de la foto, como la ubicación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif. Une photo, redimensionnée et envoyée au format JPEG. Les métadonnées de la photo, comme la position, sont supprimées."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意です。写真 1 枚をリサイズし、JPEG として送信します。位置情報などの写真のメタデータは削除されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选。一张照片，调整大小后以 JPEG 格式发送。位置等照片元数据会被移除。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選填。一張照片，調整大小後以 JPEG 格式傳送。位置等照片中繼資料會被移除。"
-          }
-        }
-      }
-    },
     "Passkey" : {
       "localizations" : {
         "de" : {
@@ -25180,46 +24580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寬鬆授權條款（需註明出處）"
-          }
-        }
-      }
-    },
-    "Photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照片"
           }
         }
       }
@@ -26704,46 +26064,6 @@
         }
       }
     },
-    "Remove Photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto entfernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar foto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer la photo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "写真を削除"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除照片"
-          }
-        }
-      }
-    },
     "Remove tag %@" : {
       "localizations" : {
         "de" : {
@@ -27060,46 +26380,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要取代現有的驗證碼嗎？"
-          }
-        }
-      }
-    },
-    "Report a Bug" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fehler melden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informar de un error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signaler un bug"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題を報告"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "报告问题"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回報問題"
           }
         }
       }
@@ -30426,46 +29706,6 @@
         }
       }
     },
-    "Source Code" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quellcode"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Código fuente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code source"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ソースコード"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "源代码"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原始碼"
-          }
-        }
-      }
-    },
     "Standard Icons" : {
       "localizations" : {
         "de" : {
@@ -31106,206 +30346,6 @@
         }
       }
     },
-    "Tell us what happened or what would make NextPass better." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen Sie uns mit, was passiert ist oder wie NextPass verbessert werden könnte."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntenos qué ocurrió o qué podría mejorar NextPass."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites-nous ce qui s'est passé ou ce qui pourrait améliorer NextPass."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どのような問題が起きたか、または NextPass をどう改善してほしいかをお聞かせください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "告诉我们发生了什么，或者怎样能让 NextPass 变得更好。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "告訴我們發生了什麼，或是怎樣能讓 NextPass 變得更好。"
-          }
-        }
-      }
-    },
-    "Tell us what you were doing when NextPass tried to open the database." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beschreiben Sie, was Sie getan haben, als NextPass versuchte, die Datenbank zu öffnen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntenos qué estaba haciendo cuando NextPass intentó abrir la base de datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites-nous ce que vous faisiez lorsque NextPass a tenté d'ouvrir la base de données."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "データベースを開こうとしたときに、どのような操作をしていたかをお聞かせください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "告诉我们 NextPass 尝试打开数据库时您正在进行的操作。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "告訴我們 NextPass 嘗試開啟資料庫時您正在進行的操作。"
-          }
-        }
-      }
-    },
-    "Thank you for tipping!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vielen Dank für Ihr Trinkgeld!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias por su propina!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci pour votre pourboire !"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チップをありがとうございます！"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感谢您的打赏！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝您的贊助！"
-          }
-        }
-      }
-    },
-    "Thank You! 🎉" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vielen Dank! 🎉"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias! 🎉"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci ! 🎉"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ありがとうございます！🎉"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "谢谢您！🎉"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "謝謝您！🎉"
-          }
-        }
-      }
-    },
-    "Thanks for helping improve NextPass." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vielen Dank, dass Sie zur Verbesserung von NextPass beitragen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gracias por ayudar a mejorar NextPass."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci de contribuer à l'amélioration de NextPass."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NextPass の改善にご協力いただきありがとうございます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感谢您帮助改进 NextPass。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝您協助改進 NextPass。"
-          }
-        }
-      }
-    },
     "Thanks to @miquno and @ftorga, whose open-source contributions helped shape this release." : {
       "localizations" : {
         "de" : {
@@ -31462,46 +30502,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你要輸入的 App 已結束。未輸入任何內容。"
-          }
-        }
-      }
-    },
-    "The attached photo is too large. Choose a smaller photo." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das angehängte Foto ist zu groß. Wählen Sie ein kleineres Foto."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La foto adjunta es demasiado grande. Elija una foto más pequeña."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La photo jointe est trop volumineuse. Choisissez une photo plus petite."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添付した写真のサイズが大きすぎます。もっと小さい写真を選んでください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "附加的照片过大。请选择较小的照片。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "附加的照片過大。請選擇較小的照片。"
           }
         }
       }
@@ -36160,126 +35160,6 @@
         }
       }
     },
-    "Tip again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erneut Trinkgeld geben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dar propina de nuevo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Donner un autre pourboire"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう一度チップを送る"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再次打赏"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再給小費"
-          }
-        }
-      }
-    },
-    "Tip Jar" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trinkgeldkasse"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Propina"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourboire"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チップ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打赏"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小費箱"
-          }
-        }
-      }
-    },
-    "Tip Jar is not available right now." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trinkgeldkasse ist derzeit nicht verfügbar."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La propina no está disponible en este momento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le pourboire n'est pas disponible pour le moment."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チップは現在ご利用いただけません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打赏功能目前不可用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小費箱目前無法使用。"
-          }
-        }
-      }
-    },
     "Title" : {
       "localizations" : {
         "de" : {
@@ -40126,46 +39006,6 @@
         }
       }
     },
-    "Your email is used only to reply about this feedback." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ihre E-Mail-Adresse wird nur verwendet, um auf dieses Feedback zu antworten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su correo electrónico solo se utiliza para responder sobre este comentario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre adresse e-mail est utilisée uniquement pour répondre à ce commentaire."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メールアドレスは、このフィードバックへの返信にのみ使用されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的电子邮件仅用于回复此反馈。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的電子郵件僅用於回覆此意見回饋。"
-          }
-        }
-      }
-    },
     "Your entry changes haven't been saved to this database draft yet." : {
       "localizations" : {
         "de" : {
@@ -40322,86 +39162,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的群組更動尚未儲存到此資料庫。"
-          }
-        }
-      }
-    },
-    "Your support helps keep NextPass free and open source." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ihre Unterstützung hilft, NextPass kostenlos und quelloffen zu halten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su apoyo ayuda a mantener NextPass gratuito y de código abierto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre soutien aide à maintenir NextPass gratuit et open source."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ご支援は、NextPass を無料でオープンソースのまま続けるための力になります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的支持有助于让 NextPass 保持免费和开源。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的支持有助於讓 NextPass 保持免費和開源。"
-          }
-        }
-      }
-    },
-    "Your support means the world. Thank you for helping keep NextPass alive!" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ihre Unterstützung bedeutet uns die Welt. Vielen Dank, dass Sie NextPass am Leben erhalten!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su apoyo lo significa todo. ¡Gracias por ayudar a mantener vivo NextPass!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre soutien signifie énormément. Merci de contribuer à faire vivre NextPass !"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ご支援は本当に大きな励みです。NextPass を支えてくださりありがとうございます！"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的支持对我们意义重大。感谢你帮助 NextPass 持续发展！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的支持對我們意義重大。感謝你讓 NextPass 得以持續發展！"
           }
         }
       }

@@ -21,7 +21,6 @@ struct SettingsView: View {
     @State private var sortAscending = DatabaseViewModel.savedSortAscending()
     @State private var cloudAccounts = CloudAccountStore.accounts
     @State private var pendingCloudAccountSignOut: CloudAccount?
-    @State private var feedbackContext: FeedbackComposerContext?
     @State private var macLockPolicy = SettingsService.macLockPolicy
     @State private var blockScreenCapture = SettingsService.blockScreenCapture
     @State private var blurWhenInactive = SettingsService.blurWhenInactive
@@ -38,9 +37,6 @@ struct SettingsView: View {
             #endif
         }
         .preferredColorScheme(preferredColorScheme)
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-        }
     }
 
     #if os(macOS)
@@ -110,7 +106,6 @@ struct SettingsView: View {
             NavigationStack {
                 Form {
                     feedbackSection
-                    SupportKeeForgeSection()
                     AboutSectionContent()
                 }
                 .formStyle(.grouped)
@@ -131,7 +126,6 @@ struct SettingsView: View {
                     settingsNavigationSection
                     cloudAccountsSection
                     feedbackSection
-                    SupportKeeForgeSection()
                     aboutNavigationSection
                 }
             )
@@ -339,12 +333,12 @@ struct SettingsView: View {
 
     private var feedbackSection: some View {
         Section {
-            Button {
-                feedbackContext = .general
-            } label: {
-                Label("Send Feedback", systemImage: "paperplane")
+            if let feedbackURL = FeedbackMail.generalURL {
+                Link(destination: feedbackURL) {
+                    Label("Send Feedback", systemImage: "paperplane")
+                }
+                .accessibilityIdentifier("settings.send-feedback")
             }
-            .accessibilityIdentifier("settings.send-feedback")
         } header: {
             Text("Support")
         }
@@ -726,16 +720,10 @@ private struct AboutSectionContent: View {
 
             LabeledContent("Version", value: appVersion)
 
-            Link(destination: URL(string: "mailto:support@keeforge.com")!) {
-                Label("Contact Support", systemImage: "envelope")
-            }
-
-            Link(destination: URL(string: "https://github.com/kitzler-walli/KeeForge/issues")!) {
-                Label("Report a Bug", systemImage: "ladybug")
-            }
-
-            Link(destination: URL(string: "https://github.com/kitzler-walli/KeeForge")!) {
-                Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+            if let supportURL = FeedbackMail.url(subject: String(localized: "NextPass Support"), body: "") {
+                Link(destination: supportURL) {
+                    Label("Contact Support", systemImage: "envelope")
+                }
             }
 
             NavigationLink {

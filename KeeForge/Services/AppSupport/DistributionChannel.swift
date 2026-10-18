@@ -24,8 +24,7 @@ enum DistributionChannel {
         #endif
     }
 
-    /// StoreKit — the tip jar and the review prompt — only works for an App
-    /// Store install; a direct build shows no tip jar.
+    /// The StoreKit review prompt only works for an App Store install.
     static var supportsStoreKit: Bool {
         current == .appStore
     }

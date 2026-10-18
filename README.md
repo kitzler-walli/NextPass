@@ -51,7 +51,7 @@ NextPass is not on the App Store yet; builds go to testers through TestFlight.
 
 ## Privacy
 
-NextPass has no analytics, no background telemetry, and no crash-reporting SDKs. Vault data stays on device and in the storage locations you choose. Network access is limited to the servers you connect, opt-in favicon fetching through DuckDuckGo, optional App Store purchases for the tip jar, and the in-app feedback form when you explicitly submit a message. The Mac app also listens on 127.0.0.1 for its browser extension, and only when you turn that on; nothing outside your Mac can reach it.
+NextPass has no analytics, no background telemetry, and no crash-reporting SDKs. Vault data stays on device and in the storage locations you choose. Network access is limited to the servers you connect, and opt-in favicon fetching through DuckDuckGo. Send Feedback opens an email in your own mail app; NextPass sends nothing itself. The Mac app also listens on 127.0.0.1 for its browser extension, and only when you turn that on; nothing outside your Mac can reach it.
 
 On iPhone and iPad, copied secrets are marked local-only so they do not travel through Universal Clipboard. macOS does not offer that exclusion, so copied secrets can follow your system's Universal Clipboard setting; NextPass marks them as concealed and clears its clipboard entry after a short while or when you lock the database. NextPass also protects app-switcher previews on iPhone and iPad. Screen-capture blocking on Mac is best-effort and may not stop every screenshot or recording.
 
@@ -79,7 +79,7 @@ KeeForge/             # The app's shared source
 ├── Resources/        # String catalogs and asset catalogs
 ├── Services/         # Persistence, cloud sync, Keychain, bookmarks, attachments, AutoFill helpers, browser bridge
 ├── ViewModels/       # Database list, unlock, save, search, sort, TOTP state
-├── Views/            # SwiftUI screens, editor, settings, tip jar, reusable controls
+├── Views/            # SwiftUI screens, editor, settings, reusable controls
 AutoFillExtension/    # AutoFill credential provider, passkey auth, credential creation
 BrowserExtension/     # The Brave and Chrome extension
 KeeForgeMac/          # Native macOS app configuration and entitlements

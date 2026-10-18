@@ -499,7 +499,7 @@ Targets for the **current** build (a minor release; patches use 24h — see D4):
 | Time since each App Store build reached external testers | platform distribution timestamps recorded in A9 | 48h |
 | Unique installs of each exact App Store build | App Store Connect → each platform's TestFlight | 5 |
 | New crash signatures for each App Store build | TestFlight → Crashes, and Xcode Organizer | 0 |
-| Open P0/P1 reports | TestFlight → Feedback, `feedback.keeforge.com` | none |
+| Open P0/P1 reports | TestFlight → Feedback, `feedback@app4that.at` | none |
 
 For the direct Mac artifact, record install success on clean Apple-silicon and Intel hardware/VMs,
 launch/quarantine behavior, and the full Sparkle update cycle separately; it has no TestFlight

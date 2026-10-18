@@ -54,7 +54,7 @@ macOS UI tests: see `../KeeForgeMacUITests/AGENTS.md`; the accessibility identif
 ### Secondary / Edge Coverage
 
 - `BackoffUITests` — failed-unlock backoff behavior
-- `AppSettingsUITests` — app settings / tip jar coverage from the database list
+- `AppSettingsUITests` — app settings coverage from the database list
 - `AutoFillTipUITests` — "Turn On AutoFill" banner on the database list (forced via `UI_TEST_SHOW_AUTOFILL_TIP=1`; the banner is suppressed in all other UI test classes and screenshots)
 - `WhatsNewUITests` — feature-sheet structure and dismissal (forced via `UI_TEST_SHOW_WHATS_NEW=1`; the release sheet is suppressed in all other UI test classes and screenshots)
 - `EntryEditEdgeUITests` — password generation, conflict handling, discard prompts, and read-only editing affordances

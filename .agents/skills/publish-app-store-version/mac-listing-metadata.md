@@ -105,11 +105,11 @@ Security
 Open Source
 - Fully open source under GPLv3
 - Source on GitHub: github.com/KeeForge/KeeForge
-- No network calls except your own WebDAV server, optional website icon lookup, and the optional in-app feedback form
+- No network calls except your own WebDAV server, optional website icon lookup
 
 This first Mac release opens local files and connects to WebDAV. Dropbox and OneDrive are not available on Mac yet — open your synced folder as a local file instead.
 
-Tip jar available if you'd like to support development. No subscription, no accounts, no upsell.
+No subscription, no accounts, no upsell.
 ```
 
 **Keywords** (90/100):

@@ -97,11 +97,6 @@
 				<key>NSIncludesSubdomains</key>
 				<true/>
 			</dict>
-			<key>keeforge.com</key>
-			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-			</dict>
 			<key>dropbox.com</key>
 			<dict>
 				<key>NSIncludesSubdomains</key>

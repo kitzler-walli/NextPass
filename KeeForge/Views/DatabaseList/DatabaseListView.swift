@@ -47,6 +47,7 @@ struct DatabaseListView: View {
     @State private var renameText = ""
     @State private var detailsReference: DatabaseReference?
     @State private var showSettings = false
+    @State private var showPasswordGenerator = false
     @State private var showDatabaseUsageStats = SettingsService.showDatabaseUsageStats
     @State private var activeCloudProvider: CloudProviderKind?
     @State private var isDatabaseCreationPresented = false
@@ -169,6 +170,10 @@ struct DatabaseListView: View {
             )
             .macSheetFrame()
         }
+        .sheet(isPresented: $showPasswordGenerator) {
+            PasswordGeneratorSheet()
+                .macSheetFrame(minHeight: 420)
+        }
         .sheet(isPresented: $isDatabaseCreationPresented) {
             DatabaseCreationView(
                 viewModel: DatabaseCreationViewModel(),
@@ -280,6 +285,15 @@ struct DatabaseListView: View {
                 .menuOrder(.fixed)
                 .accessibilityIdentifier("database.add.button")
                 .macHelp(String(localized: "Add Database"))
+
+                Button {
+                    showPasswordGenerator = true
+                } label: {
+                    Image(systemName: "dice")
+                }
+                .accessibilityLabel("Password Generator")
+                .accessibilityIdentifier("database.password-generator.button")
+                .macHelp(String(localized: "Password Generator"))
 
                 SettingsLink {
                     Image(systemName: "gearshape")

@@ -5,6 +5,7 @@
 ### New Features
 
 - Drag an entry onto a folder to move it there: onto a group in the Mac sidebar, or onto a subgroup in the list on iPhone and iPad (touch and hold, then drag).
+- Mac: a Password Generator button next to Settings creates and copies a strong password at any time, even while your databases are locked.
 - Mac: a status bar along the bottom of the window counts down until the last copied value is cleared from the clipboard.
 - Optionally reopen the entry you were viewing after you unlock again: turn on Settings → Security → Reopen Last Entry After Unlock. Opening a database still starts at the top.
 - Mac: Auto-Type an entry's username and password into the previous app with ⇧⌘V, for apps where paste and AutoFill don't work. Auto-Type follows custom Auto-Type sequences and disabled groups from your database, including delays, special keys, and one-time codes.

@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct PasswordGeneratorSheet: View {
-    let onUse: (String) -> Void
+    /// Nil for the standalone generator, which only copies.
+    var onUse: ((String) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var options = SettingsService.passwordGeneratorOptions
@@ -82,14 +83,16 @@ struct PasswordGeneratorSheet: View {
                 // Confirmation lives in the toolbar so it is visible without
                 // scrolling on 4.7" screens (iPhone SE), where the old bottom
                 // Form section sat below the fold.
-                ToolbarItem(placement: .confirmationAction) {
-                    // "Use", not "Use Password": the longer label squeezes the
-                    // inline title into "Password Genera…" on 375pt screens.
-                    Button("Use") {
-                        onUse(generatedPassword)
-                        dismiss()
+                if let onUse {
+                    ToolbarItem(placement: .confirmationAction) {
+                        // "Use", not "Use Password": the longer label squeezes the
+                        // inline title into "Password Genera…" on 375pt screens.
+                        Button("Use") {
+                            onUse(generatedPassword)
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("password-generator.use")
                     }
-                    .accessibilityIdentifier("password-generator.use")
                 }
             }
             .onAppear {

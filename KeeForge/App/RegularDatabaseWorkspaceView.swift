@@ -42,6 +42,7 @@ struct RegularDatabaseWorkspaceView: View {
     /// Subgroup" to target a specific row; otherwise the current selection.
     @State private var newGroupParentID: UUID?
     @State private var isShowingDatabaseDetails = false
+    @State private var isShowingPasswordGenerator = false
     @FocusState private var isSearchFieldFocused: Bool
     /// The workspace is rebuilt on every unlock, so this makes unlock — not a
     /// re-fired `onAppear` — the one moment search takes focus.
@@ -444,6 +445,10 @@ struct RegularDatabaseWorkspaceView: View {
             )
             .macSheetFrame()
         }
+        .sheet(isPresented: $isShowingPasswordGenerator) {
+            PasswordGeneratorSheet()
+                .macSheetFrame(minHeight: 420)
+        }
         // A `confirmationDialog`, not an `.alert(item:)`: two sibling
         // `.alert(item:)` on this view chain (this one plus `presentedSaveError`)
         // collide and SwiftUI silently drops one, so the delete confirmation
@@ -672,6 +677,15 @@ struct RegularDatabaseWorkspaceView: View {
             .help("Database Details")
             .accessibilityLabel("Database Details")
             .accessibilityIdentifier("database-details.button")
+
+            Button {
+                isShowingPasswordGenerator = true
+            } label: {
+                Image(systemName: "dice")
+            }
+            .help("Password Generator")
+            .accessibilityLabel("Password Generator")
+            .accessibilityIdentifier("password-generator.button")
 
             SettingsLink {
                 Image(systemName: "gearshape")

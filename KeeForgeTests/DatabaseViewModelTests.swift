@@ -3180,6 +3180,94 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.searchResults.map(\.id), [entryID])
     }
 
+    // MARK: - Selecting a created entry
+
+    func testCreateEntryReturnsTheNewEntryAndSelectingItMovesToItsGroup() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Select Created")
+        let rootGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+        try vm.createGroup(named: "Banking", in: rootGroupID)
+        let bankingID = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Banking" })?.id)
+        try vm.createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "Existing"))
+        vm.selectGroup(rootGroupID)
+
+        let entryID = try XCTUnwrap(
+            try vm.createEntry(parentGroupID: bankingID, draft: EntryDraftPayload(title: "Bank"))
+        )
+        XCTAssertEqual(vm.entry(withID: entryID)?.title, "Bank")
+
+        vm.selectCreatedEntry(entryID)
+
+        XCTAssertEqual(vm.selectedGroupID, bankingID)
+        XCTAssertEqual(vm.selectedEntryID, entryID)
+    }
+
+    func testSelectingACreatedEntryKeepsASelectedTagItCarries() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Select Created Tag")
+        let rootGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+        try vm.createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "First", tags: ["work"]))
+        vm.selectedTag = "work"
+
+        let tagged = try XCTUnwrap(
+            try vm.createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "Tagged", tags: ["work"]))
+        )
+        vm.selectCreatedEntry(tagged)
+        XCTAssertEqual(vm.selectedTag, "work")
+        XCTAssertEqual(vm.selectedEntryID, tagged)
+
+        let untagged = try XCTUnwrap(
+            try vm.createEntry(parentGroupID: rootGroupID, draft: EntryDraftPayload(title: "Untagged"))
+        )
+        vm.selectCreatedEntry(untagged)
+        XCTAssertNil(vm.selectedTag)
+        XCTAssertEqual(vm.selectedGroupID, rootGroupID)
+        XCTAssertEqual(vm.selectedEntryID, untagged)
+    }
+
+    // MARK: - Username suggestions
+
+    func testUsernameSuggestionsRankByUseAndNarrowWhileTyping() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Username Suggestions")
+        let parentGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+
+        for (index, username) in ["pal", "bob", "alice@example.com", "Alice", "alice@example.com", "", "{REF:U@I:00}"].enumerated() {
+            try vm.applyEntryEdit(
+                .createEntry(
+                    parentGroupID: parentGroupID,
+                    draft: EntryDraftPayload(title: "Entry \(index)", username: username)
+                )
+            )
+        }
+
+        XCTAssertEqual(
+            vm.usernameSuggestions(matching: ""),
+            ["alice@example.com", "Alice", "bob", "pal"],
+            "Most used first, ties alphabetical; empty and reference usernames are never offered"
+        )
+        XCTAssertEqual(
+            vm.usernameSuggestions(matching: "AL"),
+            ["alice@example.com", "Alice", "pal"],
+            "Prefix matches lead, then the ones containing the text"
+        )
+        XCTAssertEqual(vm.usernameSuggestions(matching: "example"), ["alice@example.com"])
+        XCTAssertEqual(vm.usernameSuggestions(matching: "bob"), [], "A username typed out exactly is not offered")
+        XCTAssertEqual(vm.usernameSuggestions(matching: "", limit: 1), ["alice@example.com"])
+    }
+
+    func testUsernameSuggestionsIgnoreRecycledEntries() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Username Suggestions Recycle")
+        let parentGroupID = try XCTUnwrap(vm.visibleRootGroupID)
+
+        try vm.applyEntryEdit(
+            .createEntry(parentGroupID: parentGroupID, draft: EntryDraftPayload(title: "Gone", username: "former"))
+        )
+        let entryID = try XCTUnwrap(vm.visibleRootGroup?.entries.first(where: { $0.title == "Gone" })?.id)
+        XCTAssertEqual(vm.usernameSuggestions(matching: ""), ["former"])
+
+        try vm.deleteEntry(entryID, sendToRecycleBin: true)
+
+        XCTAssertEqual(vm.usernameSuggestions(matching: ""), [])
+    }
+
     // MARK: - Tag browser
 
     func testTagsInDisplayOrderSortsFinderStyle() async throws {

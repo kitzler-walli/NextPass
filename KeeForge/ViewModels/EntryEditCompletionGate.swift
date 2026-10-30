@@ -5,6 +5,8 @@ import Foundation
 /// to its destination list on cancel and finishes only on save.
 enum EntryEditCompletion: Equatable, Sendable {
     case saved
+    /// A new entry (created or duplicated) was saved.
+    case created(entryID: UUID)
     case cancelled
     case deleted
 }

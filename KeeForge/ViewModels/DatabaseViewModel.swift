@@ -483,6 +483,8 @@ final class DatabaseViewModel {
     /// Live (non-recycled) entries carrying each distinct tag, in tree order.
     /// Tag identity is exact-string, so `Work` and `work` are separate keys.
     private var tagEntryIDs: [String: [UUID]] = [:]
+    /// Distinct usernames of live entries, most used first.
+    private var usernamesByUse: [String] = []
     /// The tags an entry stored directly in each group inherits: every ancestor
     /// group's tags, root-most first, then the group's own. Kept per group
     /// rather than per entry because inheritance resolves once per group; a
@@ -1073,6 +1075,44 @@ final class DatabaseViewModel {
         return Array(tagEntryIDs.keys)
     }
 
+    /// Usernames already used in the database for the entry editor to offer,
+    /// most used first. While `text` is empty every username is on offer;
+    /// otherwise those starting with it come first, then those containing it,
+    /// both case-insensitively. A username typed out exactly is not offered.
+    func usernameSuggestions(matching text: String, limit: Int = 8) -> [String] {
+        _ = contentRevision
+        let query = text.trimmingCharacters(in: .whitespaces)
+        guard query.isEmpty == false else { return Array(usernamesByUse.prefix(limit)) }
+        var prefixMatches: [String] = []
+        var containsMatches: [String] = []
+        for username in usernamesByUse where username != text {
+            if username.range(of: query, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil {
+                prefixMatches.append(username)
+            } else if username.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
+                containsMatches.append(username)
+            }
+        }
+        return Array((prefixMatches + containsMatches).prefix(limit))
+    }
+
+    /// A `{REF:…}` username would be offered as its raw placeholder, not the
+    /// value it points at, so references are left out.
+    private static func isSuggestibleUsername(_ username: String) -> Bool {
+        username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            && username.range(of: "{REF:", options: .caseInsensitive) == nil
+    }
+
+    private static func rankedUsernames(_ counts: [String: Int]) -> [String] {
+        counts.sorted { lhs, rhs in
+            if lhs.value != rhs.value { return lhs.value > rhs.value }
+            switch lhs.key.localizedStandardCompare(rhs.key) {
+            case .orderedAscending: return true
+            case .orderedDescending: return false
+            case .orderedSame: return lhs.key < rhs.key
+            }
+        }.map(\.key)
+    }
+
     /// `allTags` in the order the tag browser renders them: Finder-style
     /// case-insensitive, locale-aware, and numeric-aware, so `tag2` comes
     /// before `tag10` and case variants sit next to each other.
@@ -1274,6 +1314,27 @@ final class DatabaseViewModel {
         saveConflict = nil
         republishCurrentTreeIfNeeded()
         resetInactivityTimer()
+    }
+
+    /// Stages a new entry and returns its ID, which the draft assigns.
+    @discardableResult
+    func createEntry(parentGroupID: UUID, draft payload: EntryDraftPayload) throws -> UUID? {
+        let existingIDs = Set(entryIndex.keys)
+        try applyEntryEdit(.createEntry(parentGroupID: parentGroupID, draft: payload))
+        return groupIndex[parentGroupID]?.entries.first { existingIDs.contains($0.id) == false }?.id
+    }
+
+    /// Shows an entry the user just created in the selection-driven shells.
+    /// A selected tag or an active search the entry matches keeps its list;
+    /// otherwise the sidebar moves to the entry's group.
+    func selectCreatedEntry(_ entryID: UUID) {
+        guard let parentGroupID = entryParentGroupIDs[entryID] else { return }
+        let matchesSelectedTag = selectedTag.map { tagEntryIDs[$0]?.contains(entryID) == true } ?? false
+        let matchesSearch = isSearchQueryEmpty == false && searchResults.contains { $0.id == entryID }
+        if matchesSelectedTag == false, matchesSearch == false {
+            selectedGroupID = parentGroupID
+        }
+        selectedEntryID = entryID
     }
 
     func deleteEntry(_ entryID: UUID, sendToRecycleBin: Bool) throws {
@@ -2963,6 +3024,7 @@ final class DatabaseViewModel {
             searchableEntries = []
             searchableEntryText = [:]
             tagEntryIDs = [:]
+            usernamesByUse = []
             groupInheritedTags = [:]
             entryParentGroupIDs = [:]
             entryFolderPaths = [:]
@@ -2982,6 +3044,7 @@ final class DatabaseViewModel {
         var nextSearchableEntries: [KPEntry] = []
         var nextSearchableEntryText: [UUID: String] = [:]
         var nextTagEntryIDs: [String: [UUID]] = [:]
+        var nextUsernameCounts: [String: Int] = [:]
         var nextGroupInheritedTags: [UUID: [String]] = [:]
         var nextEntryParentGroupIDs: [UUID: UUID] = [:]
         var nextEntryFolderPaths: [UUID: String] = [:]
@@ -3048,6 +3111,9 @@ final class DatabaseViewModel {
                     for tag in tags {
                         nextTagEntryIDs[tag, default: []].append(entry.id)
                     }
+                    if Self.isSuggestibleUsername(entry.username) {
+                        nextUsernameCounts[entry.username, default: 0] += 1
+                    }
                 } else {
                     nextRecycleBinEntryIDs.insert(entry.id)
                 }
@@ -3079,6 +3145,7 @@ final class DatabaseViewModel {
         searchableEntries = nextSearchableEntries
         searchableEntryText = nextSearchableEntryText
         tagEntryIDs = nextTagEntryIDs
+        usernamesByUse = Self.rankedUsernames(nextUsernameCounts)
         groupInheritedTags = nextGroupInheritedTags
         entryParentGroupIDs = nextEntryParentGroupIDs
         entryFolderPaths = nextEntryFolderPaths

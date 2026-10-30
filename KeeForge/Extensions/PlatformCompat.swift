@@ -241,6 +241,24 @@ extension View {
     }
 }
 
+// MARK: - Text suggestions (macOS)
+
+extension View {
+    /// Native completion menu under a text field on macOS; picking a row
+    /// replaces the field's text. No-op on iOS, which has no equivalent API.
+    @ViewBuilder
+    func macTextInputSuggestions(_ suggestions: [String]) -> some View {
+        #if os(macOS)
+        textInputSuggestions(suggestions, id: \.self) { suggestion in
+            Text(suggestion)
+                .textInputCompletion(suggestion)
+        }
+        #else
+        self
+        #endif
+    }
+}
+
 // MARK: - Tooltips (macOS)
 
 extension View {

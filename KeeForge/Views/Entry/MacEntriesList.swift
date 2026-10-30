@@ -89,8 +89,11 @@ struct MacEntriesList: View {
                 EntryEditView(
                     formViewModel: formViewModel,
                     databaseViewModel: viewModel
-                ) { _ in
+                ) { completion in
                     duplicateEditor = nil
+                    if case .created(let entryID) = completion {
+                        viewModel.selectCreatedEntry(entryID)
+                    }
                 }
             }
             .macSheetFrame()

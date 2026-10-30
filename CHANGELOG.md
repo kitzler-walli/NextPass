@@ -4,6 +4,8 @@
 
 ### New Features
 
+- Mac and iPad: after you create or duplicate an entry, it is selected and shown, with its group selected in the sidebar.
+- Mac: the username field in the entry editor suggests usernames you already use in the database, most used first, and narrows the list as you type.
 - Drag an entry onto a folder to move it there: onto a group in the Mac sidebar, or onto a subgroup in the list on iPhone and iPad (touch and hold, then drag).
 - Mac: a Password Generator button next to Settings creates and copies a strong password at any time, even while your databases are locked.
 - Mac: a status bar along the bottom of the window counts down until the last copied value is cleared from the clipboard.

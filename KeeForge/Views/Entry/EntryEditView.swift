@@ -66,6 +66,9 @@ struct EntryEditView: View {
                     TextField("Username", text: $formViewModel.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .macTextInputSuggestions(
+                            databaseViewModel.usernameSuggestions(matching: formViewModel.username)
+                        )
                         .accessibilityIdentifier("entry-edit.username-field")
                 }
 
@@ -684,12 +687,17 @@ struct EntryEditView: View {
     }
 
     private func saveTapped(resuming lockRequest: DatabaseViewModel.PendingLockRequest? = nil) {
+        var savedCompletion = Completion.saved
         do {
             switch formViewModel.mode {
             case .create(let parentGroupID):
-                try databaseViewModel.applyEntryEdit(
-                    .createEntry(parentGroupID: parentGroupID, draft: formViewModel.entryDraftPayload)
+                let entryID = try databaseViewModel.createEntry(
+                    parentGroupID: parentGroupID,
+                    draft: formViewModel.entryDraftPayload
                 )
+                if let entryID {
+                    savedCompletion = .created(entryID: entryID)
+                }
             case .edit(let entryID):
                 try databaseViewModel.applyEntryEdit(
                     .updateEntry(entryID: entryID, draft: formViewModel.entryDraftPayload)
@@ -709,7 +717,7 @@ struct EntryEditView: View {
             isSubmitting = false
 
             if let lockRequest {
-                finish(.saved)
+                finish(savedCompletion)
                 databaseViewModel.resumeLockRequest(lockRequest)
                 return
             }
@@ -718,7 +726,7 @@ struct EntryEditView: View {
                 editingErrorMessage = saveError.localizedDescription
                 databaseViewModel.clearSaveError()
             } else {
-                finish(.saved)
+                finish(savedCompletion)
             }
         }
     }

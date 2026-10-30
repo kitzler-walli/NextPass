@@ -212,8 +212,11 @@ struct RegularDatabaseWorkspaceView: View {
     private func hostedEditor(_ editor: DetailEditor) -> some View {
         switch editor {
         case .entry(let formViewModel):
-            EntryEditView(formViewModel: formViewModel, databaseViewModel: viewModel) { _ in
+            EntryEditView(formViewModel: formViewModel, databaseViewModel: viewModel) { completion in
                 detailEditor = nil
+                if case .created(let entryID) = completion {
+                    viewModel.selectCreatedEntry(entryID)
+                }
             }
         case .group(let formViewModel):
             GroupEditView(formViewModel: formViewModel, databaseViewModel: viewModel) {
@@ -253,8 +256,11 @@ struct RegularDatabaseWorkspaceView: View {
                         EntryEditView(
                             formViewModel: formViewModel,
                             databaseViewModel: view.viewModel
-                        ) { _ in
+                        ) { completion in
                             view.commandEditor = nil
+                            if case .created(let entryID) = completion {
+                                view.viewModel.selectCreatedEntry(entryID)
+                            }
                         }
                     }
                     .macSheetFrame()

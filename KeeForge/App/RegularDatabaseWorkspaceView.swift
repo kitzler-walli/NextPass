@@ -923,7 +923,10 @@ private struct MacCopyVerificationCodeShortcut: View {
     var body: some View {
         let entry = viewModel.selectedEntryID.flatMap { viewModel.entry(withID: $0) }
         Button("Copy Verification Code") {
-            guard let entry else { return }
+            // Resolved at press time: AppKit can keep firing the action of a
+            // stale body for this hidden key-equivalent button.
+            guard let entryID = viewModel.selectedEntryID,
+                  let entry = viewModel.entry(withID: entryID) else { return }
             EntryRowCopyActions.copyVerificationCode(of: entry, viewModel: viewModel)
         }
         .keyboardShortcut("t", modifiers: .command)

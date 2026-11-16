@@ -107,8 +107,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: KeeForge/KeeForge.entitlements
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForge
-        MARKETING_VERSION: "1.16.0"
-        CURRENT_PROJECT_VERSION: "53"
+        MARKETING_VERSION: "1.19.0"
+        CURRENT_PROJECT_VERSION: "69"
         CLOUD_KEYCHAIN_ACCESS_GROUP: $(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
@@ -170,8 +170,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: KeeForgeMac/KeeForgeMac.entitlements
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForge
-        MARKETING_VERSION: "1.16.0"
-        CURRENT_PROJECT_VERSION: "53"
+        MARKETING_VERSION: "1.19.0"
+        CURRENT_PROJECT_VERSION: "69"
         CLOUD_KEYCHAIN_ACCESS_GROUP: $(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain
         GENERATE_INFOPLIST_FILE: false
         # Sparkle authenticates the direct-download channel only. Both values
@@ -251,8 +251,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: at.kw.nextpass.autofill
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: AutoFillExtension/AutoFillExtension.entitlements
-        MARKETING_VERSION: "1.16.0"
-        CURRENT_PROJECT_VERSION: "53"
+        MARKETING_VERSION: "1.19.0"
+        CURRENT_PROJECT_VERSION: "69"
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
@@ -317,8 +317,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: "YES"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: AutoFillExtension/AutoFillExtensionMac.entitlements
-        MARKETING_VERSION: "1.16.0"
-        CURRENT_PROJECT_VERSION: "53"
+        MARKETING_VERSION: "1.19.0"
+        CURRENT_PROJECT_VERSION: "69"
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
@@ -384,8 +384,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: at.kw.nextpass.watchkitapp
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForgeWatch
-        MARKETING_VERSION: "1.16.0"
-        CURRENT_PROJECT_VERSION: "53"
+        MARKETING_VERSION: "1.19.0"
+        CURRENT_PROJECT_VERSION: "69"
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_CFBundleDisplayName: NextPass
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: at.kw.nextpass

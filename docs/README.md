@@ -33,6 +33,7 @@ Design docs written before or during a feature's implementation. Multi-slice fea
 | 2026-07-20 | `specs/2026-07-20-autofill-store-validation-harness/` | Opt-in real-`ASCredentialIdentityStore` assertion harness: debug inspector screen, simulator provisioning, lifecycle UI tests (epic + slices 01–03) |
 | 2026-07-26 | `specs/2026-07-26-kdbx-format-hardening/` | ChaCha20 implementation consolidation + unknown KDBX4 inner-header preservation (epic + slices 01–02; from the 2026-07-25 test-suite audit) |
 | 2026-09-30 | `specs/2026-09-30-mac-auto-type/` | Mac Auto-Type modeled on KeePassXC: perform from entry, KDBX Auto-Type model, sequence language, editing, global hotkey + app matching (epic + slices 01–05) |
+| 2026-11-16 | `specs/2026-11-16-pending-upload-conflict-merge/` | In-app merge of conflicted AutoFill pending uploads on iOS and macOS: durable payload copy, session merge, merge on unlock (epic + slices 01–03) |
 
 ## `audits/` — Security Audits
 

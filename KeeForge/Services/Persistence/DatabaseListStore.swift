@@ -535,8 +535,9 @@ enum DatabaseListStore {
     /// A local database's cache can hold a Mac AutoFill save the app has not
     /// written into the file yet (`AutoFillSaveCoordinator.handsLocalSavesToApp`).
     /// Replacing it would lose the only copy, so it goes to the backup
-    /// directory first; the drainer then sees the mismatch and flags the
-    /// marker. A failed backup throws, so the cache is not overwritten.
+    /// directory and into the marker's payload copy first; the drainer then
+    /// sees the mismatch and flags the marker. A failed copy or backup
+    /// throws, so the cache is not overwritten.
     private static func preservePendingLocalChange(
         in cacheURL: URL,
         replacingWith data: Data,
@@ -549,6 +550,8 @@ enum DatabaseListStore {
         let cachedSHA512 = KDBXCrypto.sha512(cachedData)
         guard cachedSHA512 != KDBXCrypto.sha512(data),
               markers.contains(where: { $0.marker.openTimeSHA512 == cachedSHA512 }) else { return }
+
+        try PendingUploadQueue.preservePayload(cachedData, for: markers)
 
         let backupDirectory = databaseBackupDirectoryURL(for: reference)
         try FileManager.default.createDirectory(at: backupDirectory, withIntermediateDirectories: true, attributes: nil)

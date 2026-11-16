@@ -250,10 +250,12 @@ enum CloudSyncCoordinator {
             try? fileManager.removeItem(at: pinnedURL)
         }
 
-        if !PendingUploadQueue.listMarkers(for: reference.id).isEmpty {
-            // Deliberately not caught: a failed backup must never cost the
-            // local bytes, and throwing here leaves the cache exactly as it
-            // was — the caller degrades to the cached copy.
+        let markers = PendingUploadQueue.listMarkers(for: reference.id)
+        if !markers.isEmpty {
+            // Deliberately not caught: a failed copy or backup must never cost
+            // the local bytes, and throwing here leaves the cache exactly as
+            // it was — the caller degrades to the cached copy.
+            try PendingUploadQueue.preservePayload(Data(contentsOf: pinnedURL), for: markers)
             try backUpCacheBeforePendingOverwrite(at: pinnedURL, reference: reference)
         }
 
@@ -412,6 +414,15 @@ enum CloudSyncCoordinator {
         try fileManager.copyItem(at: cacheURL, to: backupURL)
     }
 
+    private static func backUpPendingPayload(_ payload: Data, reference: DatabaseReference) throws {
+        let backupDirectory = DatabaseListStore.databaseBackupDirectoryURL(for: reference)
+        try FileManager.default.createDirectory(at: backupDirectory, withIntermediateDirectories: true, attributes: nil)
+        try payload.write(
+            to: backupDirectory.appendingPathComponent(pendingOverwriteBackupFilename(for: .now), isDirectory: false),
+            options: .atomicProtected
+        )
+    }
+
     /// Matches the `yyyyMMdd-HHmmss-uuuuuu.kdbx` shape used by the local and
     /// cloud savers so these backups sort correctly alongside them in the
     /// restore list.
@@ -434,29 +445,30 @@ enum CloudSyncCoordinator {
     }
 
     /// User-invoked resolution for a conflicted pending upload (the orange
-    /// badge in the database list): backs the marker's payload bytes up while
-    /// they are still the live cache, then discards the markers so the badge
-    /// clears. A cache that no longer hashes to the recorded SHA means the
-    /// payload is already gone — the overwrite path took its own backup.
-    /// Returns the number of markers discarded.
+    /// badge in the database list): backs each marker's resolved payload up
+    /// unless it already lives in the backup directory, then discards the
+    /// markers and their payload copies so the badge clears. A payload no
+    /// source can produce any more is already lost, so its marker is dropped
+    /// without a backup. Returns the number of markers discarded.
     static func discardConflictedPendingUploads(for reference: DatabaseReference) async -> Int {
         await Task.detached(priority: .utility) {
             let conflictedMarkers = PendingUploadQueue.listMarkers(for: reference.id)
                 .filter(\.marker.isConflicted)
             guard conflictedMarkers.isEmpty == false else { return 0 }
 
-            let cacheURL = DatabaseListStore.cacheLocation(for: reference)
-            let cacheSHA512 = (try? CoordinatedFileReader.readData(from: cacheURL))
-                .map(KDBXCrypto.sha512)
-
+            let backupDirectory = DatabaseListStore.databaseBackupDirectoryURL(for: reference)
             var discardedCount = 0
             for storedMarker in conflictedMarkers {
-                if let cacheSHA512, cacheSHA512 == storedMarker.marker.openTimeSHA512 {
-                    // Keep the payload recoverable before dropping the marker
-                    // that protects it. A failed backup keeps the marker (and
-                    // the badge) instead of discarding blind.
+                let isBackedUp = PendingUploadQueue.backedUpPayload(
+                    withSHA512: storedMarker.marker.openTimeSHA512,
+                    in: backupDirectory
+                ) != nil
+                if !isBackedUp,
+                   let payload = PendingUploadQueue.resolvePayload(for: storedMarker, backupDirectoryURL: nil) {
+                    // A failed backup keeps the marker (and the badge)
+                    // instead of discarding blind.
                     do {
-                        try backUpCacheBeforePendingOverwrite(at: cacheURL, reference: reference)
+                        try backUpPendingPayload(payload, reference: reference)
                     } catch {
                         continue
                     }
@@ -510,9 +522,11 @@ enum CloudSyncCoordinator {
         // reverted, so back them up first. Equal bytes (every drain lands
         // here, marker still queued) have nothing to lose.
         let cacheURL = DatabaseListStore.cacheLocation(for: reference)
-        if !PendingUploadQueue.listMarkers(for: reference.id).isEmpty,
+        let markers = PendingUploadQueue.listMarkers(for: reference.id)
+        if !markers.isEmpty,
            let currentCacheBytes = try? CoordinatedFileReader.readData(from: cacheURL),
            KDBXCrypto.sha512(currentCacheBytes) != KDBXCrypto.sha512(bytes) {
+            try PendingUploadQueue.preservePayload(currentCacheBytes, for: markers)
             try backUpCacheBeforePendingOverwrite(at: cacheURL, reference: reference)
         }
 

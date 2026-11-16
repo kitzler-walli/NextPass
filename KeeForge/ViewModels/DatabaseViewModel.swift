@@ -121,6 +121,147 @@ enum DatabaseMergeFailure: String, Error, Identifiable, Equatable, Sendable {
     }
 }
 
+/// What `DatabaseViewModel.mergePendingUploads()` did with the database's
+/// conflicted pending AutoFill uploads. Presentation is the caller's.
+struct PendingUploadMergeReport: Equatable, Sendable {
+    enum Outcome: Equatable, Sendable {
+        /// The merged database was written.
+        case saved
+        /// No write was needed: every merged payload was already in the
+        /// database, or no payload could be merged.
+        case nothingToSave
+        /// The database changed while merging. Nothing was written and every
+        /// marker stays for the next attempt.
+        case saveConflicted
+    }
+
+    /// Why a marker was left conflicted.
+    enum FailureReason: Equatable, Sendable {
+        case payloadMissing
+        case payloadUnreadable
+        case attachmentsDiverged
+        case savedUnderOldMasterKey
+    }
+
+    struct Failure: Equatable, Sendable {
+        let markerID: UUID
+        let reason: FailureReason
+    }
+
+    let outcome: Outcome
+    /// Markers whose payload is now in the database. They and their payload
+    /// copies were dropped.
+    let mergedMarkerIDs: [UUID]
+    /// Counted the same way as the Merge Changes summary.
+    let changeCount: Int
+    let failures: [Failure]
+    /// The entries the write added, changed, moved, or deleted.
+    var entries: [PendingUploadMergedEntry] = []
+}
+
+/// An entry a pending-upload merge touched, as the database screen lists it.
+struct PendingUploadMergedEntry: Equatable, Sendable, Identifiable {
+    enum Change: Equatable, Sendable {
+        case added, changed, moved, deleted
+    }
+
+    let id: UUID
+    let title: String
+    /// Below the visible root, like `DatabaseViewModel.folderPath(forEntryID:)`;
+    /// nil at the top level.
+    let folderPath: String?
+    let change: Change
+
+    var summaryLine: String {
+        let title = title.isEmpty ? String(localized: "Untitled") : title
+        switch (change, folderPath) {
+        case (.added, let folder?): return String(localized: "Added “\(title)” in \(folder)")
+        case (.added, nil): return String(localized: "Added “\(title)”")
+        case (.changed, let folder?): return String(localized: "Changed “\(title)” in \(folder)")
+        case (.changed, nil): return String(localized: "Changed “\(title)”")
+        case (.moved, let folder?): return String(localized: "Moved “\(title)” to \(folder)")
+        case (.moved, nil): return String(localized: "Moved “\(title)” to the top level")
+        case (.deleted, let folder?): return String(localized: "Deleted “\(title)” from \(folder)")
+        case (.deleted, nil): return String(localized: "Deleted “\(title)”")
+        }
+    }
+
+    /// Up to `limit` summary lines, then "and N more" for the rest.
+    static func summaryLines(for entries: [PendingUploadMergedEntry], limit: Int) -> [String] {
+        let shown = entries.prefix(limit).map(\.summaryLine)
+        let hiddenCount = entries.count - shown.count
+        return hiddenCount > 0 ? shown + [String(localized: "and \(hiddenCount) more")] : shown
+    }
+}
+
+/// The non-blocking note shown when a pending-upload merge lands while the
+/// database is already open.
+struct PendingUploadMergeBanner: Equatable, Sendable, Identifiable {
+    let id = UUID()
+    let entries: [PendingUploadMergedEntry]
+}
+
+/// Which moment a pending-upload merge runs at, which decides how a merge
+/// that wrote is announced: an alert right after unlock, a banner otherwise.
+enum PendingUploadMergeTrigger: Sendable {
+    case unlock
+    case openSession
+}
+
+/// The database screen's alert after a pending-upload merge.
+enum PendingUploadMergeNotice: Equatable, Sendable {
+    case merged(message: String, entries: [PendingUploadMergedEntry])
+    /// At least one change stayed conflicted. Export needs a payload that
+    /// still exists, so a run where every payload is gone offers Discard only.
+    case blocked(message: String, canExport: Bool)
+
+    init?(report: PendingUploadMergeReport) {
+        let mergedMessage: String? = switch report.outcome {
+        case .saved:
+            report.mergedMarkerIDs.count == 1
+                ? String(localized: "NextPass merged a change saved through AutoFill with the newer copy of this database and saved the result.")
+                : String(localized: "NextPass merged \(report.mergedMarkerIDs.count) changes saved through AutoFill with the newer copy of this database and saved the result.")
+        case .nothingToSave where report.mergedMarkerIDs.isEmpty == false:
+            String(localized: "This database already contained the change saved through AutoFill, so nothing needed to be merged.")
+        case .nothingToSave, .saveConflicted:
+            nil
+        }
+
+        let reasons = report.failures.map(\.reason)
+        guard reasons.isEmpty == false else {
+            guard let mergedMessage else { return nil }
+            self = .merged(message: mergedMessage, entries: report.entries)
+            return
+        }
+
+        let canExport = reasons.contains { $0 != .payloadMissing }
+        let orderedReasons: [PendingUploadMergeReport.FailureReason] = [
+            .savedUnderOldMasterKey, .attachmentsDiverged, .payloadUnreadable, .payloadMissing,
+        ]
+        var lines = [mergedMessage].compactMap { $0 }
+        lines += orderedReasons.filter(reasons.contains).map(Self.message(for:))
+        lines.append(
+            canExport
+                ? String(localized: "Export a copy to keep the change, or discard the pending upload. NextPass keeps a backup of a discarded change on this device.")
+                : String(localized: "Discard the pending upload to clear the warning.")
+        )
+        self = .blocked(message: lines.joined(separator: " "), canExport: canExport)
+    }
+
+    private static func message(for reason: PendingUploadMergeReport.FailureReason) -> String {
+        switch reason {
+        case .savedUnderOldMasterKey:
+            String(localized: "This change was saved before the master key was changed and can’t be merged.")
+        case .attachmentsDiverged:
+            String(localized: "This change stores its attachments differently from this database, so merging it could attach the wrong files.")
+        case .payloadUnreadable:
+            String(localized: "This change can’t be opened with this database’s master key.")
+        case .payloadMissing:
+            String(localized: "This change is no longer stored on this device, so it can’t be merged.")
+        }
+    }
+}
+
 /// Whether lifecycle-triggered biometric auto-unlock is allowed on this
 /// platform. Only iOS on its own hardware qualifies: everywhere else
 /// `scenePhase == .active` fails to prove the window is frontmost when a lock
@@ -327,6 +468,31 @@ final class DatabaseViewModel {
         _ authentication: AuthenticatedBiometricContext
     ) throws -> SymmetricKey
     typealias PendingUploadMarkerCheck = @Sendable (_ reference: DatabaseReference) -> Bool
+
+    /// The pending-upload queue as `mergePendingUploads()` sees it. Called off
+    /// the main actor.
+    struct PendingUploadMergeSource: Sendable {
+        /// Conflicted markers of the database, oldest first.
+        var conflictedMarkers: @Sendable (DatabaseReference) -> [PendingUploadQueue.StoredMarker]
+        var resolvePayload: @Sendable (PendingUploadQueue.StoredMarker, DatabaseReference) -> Data?
+        /// Drops a merged marker unless it was rewritten since it was listed.
+        var dropMergedMarker: @Sendable (PendingUploadQueue.StoredMarker) -> Void
+
+        static let live = PendingUploadMergeSource(
+            conflictedMarkers: { reference in
+                PendingUploadQueue.listMarkers(for: reference.id).filter(\.marker.isConflicted)
+            },
+            resolvePayload: { storedMarker, reference in
+                PendingUploadQueue.resolvePayload(
+                    for: storedMarker,
+                    backupDirectoryURL: DatabaseListStore.databaseBackupDirectoryURL(for: reference)
+                )
+            },
+            dropMergedMarker: { storedMarker in
+                PendingUploadQueue.drop(storedMarker, ifPayloadSHA512Is: storedMarker.marker.openTimeSHA512)
+            }
+        )
+    }
     typealias StoredKeyPresenceCheck = @Sendable (_ reference: DatabaseReference) -> Bool
     typealias StoredKeyStoreOperation = @Sendable (_ compositeKey: SymmetricKey, _ reference: DatabaseReference) throws -> Void
     typealias StoredKeyDeleteOperation = @Sendable (_ reference: DatabaseReference) -> Void
@@ -455,6 +621,10 @@ final class DatabaseViewModel {
     private(set) var contentRevision = 0
     private(set) var searchResults: [KPEntry] = []
     private(set) var openTimeSHA512: Data?
+    /// How the open resolved a cloud database; nil for local databases and
+    /// after a reload. Only `.current` and `.downloaded` sessions hold the
+    /// remote head.
+    private(set) var openedCloudSyncStatus: CloudSyncResolution.Status?
     private(set) var saveError: DatabaseSaveError?
     private(set) var saveConflict: SaveConflict?
     /// Why the last merge attempt wrote nothing, awaiting acknowledgement.
@@ -464,6 +634,14 @@ final class DatabaseViewModel {
     private(set) var mergeFailure: DatabaseMergeFailure?
     /// Confirmation text for a merge that did write, awaiting acknowledgement.
     private(set) var mergeSummaryMessage: String?
+    private(set) var pendingUploadMergeNotice: PendingUploadMergeNotice?
+    private(set) var pendingUploadMergeBanner: PendingUploadMergeBanner?
+    /// The merge started by the last unlock; tests await it.
+    @ObservationIgnored private(set) var pendingUploadMergeTask: Task<Void, Never>?
+    /// Conflicted markers already merged or reported since this unlock, so a
+    /// drain re-flagging them does not repeat the attempt or its alert.
+    @ObservationIgnored private var attemptedPendingUploadMarkerIDs: Set<UUID> = []
+    @ObservationIgnored private var isMergingPendingUploads = false
     private(set) var isSaving = false
     private(set) var pendingLockRequest: PendingLockRequest?
     /// Open editors holding fields the draft has not seen. Without this a lock
@@ -520,6 +698,7 @@ final class DatabaseViewModel {
     private let biometricCompositeKeyOperation: BiometricCompositeKeyOperation
     private let authenticatedCompositeKeyOperation: AuthenticatedCompositeKeyOperation
     private let pendingUploadMarkerCheck: PendingUploadMarkerCheck
+    private let pendingUploadMergeSource: PendingUploadMergeSource
     private let storedKeyPresenceCheck: StoredKeyPresenceCheck
     private let storedKeyStoreOperation: StoredKeyStoreOperation
     private let storedKeyDeleteOperation: StoredKeyDeleteOperation
@@ -599,6 +778,7 @@ final class DatabaseViewModel {
         pendingUploadMarkerCheck: @escaping PendingUploadMarkerCheck = { reference in
             PendingUploadQueue.listMarkers(for: reference.id).isEmpty == false
         },
+        pendingUploadMergeSource: PendingUploadMergeSource = .live,
         storedKeyPresenceCheck: @escaping StoredKeyPresenceCheck = { reference in
             KeychainService.hasStoredKey(for: reference.id, legacyFilename: reference.legacyKeychainFilename)
         },
@@ -631,6 +811,7 @@ final class DatabaseViewModel {
         self.biometricCompositeKeyOperation = biometricCompositeKeyOperation
         self.authenticatedCompositeKeyOperation = authenticatedCompositeKeyOperation
         self.pendingUploadMarkerCheck = pendingUploadMarkerCheck
+        self.pendingUploadMergeSource = pendingUploadMergeSource
         self.storedKeyPresenceCheck = storedKeyPresenceCheck
         self.storedKeyStoreOperation = storedKeyStoreOperation
         self.storedKeyDeleteOperation = storedKeyDeleteOperation
@@ -1904,11 +2085,14 @@ final class DatabaseViewModel {
         binaryPool = nil
         draft = nil
         openTimeSHA512 = nil
+        openedCloudSyncStatus = nil
         AttachmentPreviewFileStore.clearAll()
         saveError = nil
         saveConflict = nil
         mergeFailure = nil
         mergeSummaryMessage = nil
+        pendingUploadMergeNotice = nil
+        pendingUploadMergeBanner = nil
         pendingLockRequest = nil
         unsavedEditorIDs.removeAll()
         cloudSyncProgress = nil
@@ -2417,8 +2601,8 @@ final class DatabaseViewModel {
 
         let merged: KDBXMerger.Merged
         do {
-            merged = try await Self.mergeRemoteOffMain(
-                remoteData: conflict.remoteData,
+            merged = try await Self.mergeIncomingOffMain(
+                incomingData: conflict.remoteData,
                 compositeKey: compositeKey,
                 sessionKey: sessionKey,
                 localRootGroup: localDraft.rootGroup,
@@ -2495,11 +2679,293 @@ final class DatabaseViewModel {
         mergeSummaryMessage = nil
     }
 
-    /// Parses the conflicting file and merges it into the local side, all off
-    /// the main actor. Both sides share the live session key, so protected
-    /// values graft across without a decrypt/reseal cycle.
-    nonisolated private static func mergeRemoteOffMain(
-        remoteData: Data,
+    func acknowledgePendingUploadMergeNotice() {
+        pendingUploadMergeNotice = nil
+    }
+
+    func dismissPendingUploadMergeBanner() {
+        pendingUploadMergeBanner = nil
+    }
+
+    /// Runs `mergePendingUploads()` once per conflicted marker and unlock — after
+    /// the unlock itself, and again when a drain flags a marker this unlock has
+    /// not tried — and publishes the outcome. A write that fails goes through
+    /// the save-error alert, saying the merge is retried at the next unlock.
+    /// In an already open session a clean merge that wrote is announced by
+    /// `pendingUploadMergeBanner` instead of an alert, and one that wrote
+    /// nothing stays silent.
+    func resolvePendingUploadConflicts(trigger: PendingUploadMergeTrigger) async {
+        let markerIDs = unattemptedConflictedPendingUploadIDs()
+        guard markerIDs.isEmpty == false else { return }
+
+        let report: PendingUploadMergeReport?
+        do {
+            report = try await mergePendingUploads()
+        } catch {
+            attemptedPendingUploadMarkerIDs.formUnion(markerIDs)
+            let failure = DatabaseSaveError(error)
+            saveError = failure.isWriteScopeRequired
+                ? failure
+                : .unknown(String(localized: "\(failure.localizedDescription) NextPass will try to merge the change saved through AutoFill again the next time you unlock this database."))
+            return
+        }
+        // Nil: the session was not ready (dirty, saving, locked, offline
+        // cache). Leave the markers untried so a later drain can retry.
+        guard let report else { return }
+        attemptedPendingUploadMarkerIDs.formUnion(markerIDs)
+
+        if report.outcome == .saveConflicted {
+            saveError = .unknown(String(localized: "This database changed while NextPass was merging a change saved through AutoFill. NextPass will try again the next time you unlock this database."))
+            return
+        }
+        if trigger == .openSession, report.failures.isEmpty {
+            if report.outcome == .saved {
+                pendingUploadMergeBanner = PendingUploadMergeBanner(entries: report.entries)
+            }
+            return
+        }
+        pendingUploadMergeNotice = PendingUploadMergeNotice(report: report)
+    }
+
+    /// The database screen's Discard for a merge that could not run.
+    func discardConflictedPendingUploads() async {
+        _ = await CloudSyncCoordinator.discardConflictedPendingUploads(for: databaseReference)
+    }
+
+    /// Merges every conflicted pending AutoFill upload of this database into
+    /// the session and writes the result once, through the same save seams as
+    /// `save()`, gated on `openTimeSHA512` / `expectedCloudRevision`.
+    ///
+    /// The session is the local side and each payload the incoming side,
+    /// folded oldest first. Runs only on an unlocked, writable, clean session
+    /// with nothing saving — for a cloud database, one opened on the remote
+    /// head rather than the offline cache — and returns nil when it does not
+    /// run, finds no conflicted marker, the database locks before the write,
+    /// or an edit or save lands while the payloads merge (the UI stays usable
+    /// until the write). Only merged markers are dropped, and only once their
+    /// content is stored: a payload that adds nothing drops its marker without
+    /// a write.
+    /// A save conflict or error leaves every marker and the session as they
+    /// were; there is no retry here.
+    func mergePendingUploads() async throws -> PendingUploadMergeReport? {
+        refreshDatabaseReference()
+        guard case .unlocked = state,
+              isSaving == false,
+              isMergingPendingUploads == false,
+              isDirty == false,
+              isReadOnly == false,
+              let compositeKey,
+              let sessionKey,
+              let openTimeSHA512
+        else {
+            return nil
+        }
+        if databaseReference.isCloudBacked {
+            guard openedCloudSyncStatus == .current || openedCloudSyncStatus == .downloaded else { return nil }
+        }
+
+        let reference = databaseReference
+        let source = pendingUploadMergeSource
+        let baseDraft = try makeWorkingDraft()
+        let localBinaryPoolFields = binaryPool?.rawFields ?? []
+        let expectedLockCycleID = lockCycleID
+
+        // Not `isSaving`: that disables the unlocked UI, and the user may keep
+        // browsing while the payloads are parsed and merged.
+        isMergingPendingUploads = true
+        defer {
+            isMergingPendingUploads = false
+        }
+
+        let candidates = await Task.detached(priority: .userInitiated) {
+            source.conflictedMarkers(reference).map { storedMarker in
+                (storedMarker: storedMarker, payload: source.resolvePayload(storedMarker, reference))
+            }
+        }.value
+        guard expectedLockCycleID == lockCycleID, candidates.isEmpty == false else { return nil }
+
+        var foldedRootGroup = baseDraft.rootGroup
+        var foldedMeta = baseDraft.meta
+        var mergedMarkers: [PendingUploadQueue.StoredMarker] = []
+        var failures: [PendingUploadMergeReport.Failure] = []
+        var changeCount = 0
+        var entryChanges = MergedEntryChanges()
+
+        for candidate in candidates {
+            let markerID = candidate.storedMarker.id
+            // Ciphertext under the pre-rekey key, which the session key no
+            // longer derives from.
+            if let rekeyedAt = reference.lastMasterKeyChangeAt,
+               candidate.storedMarker.marker.createdAt < rekeyedAt {
+                failures.append(.init(markerID: markerID, reason: .savedUnderOldMasterKey))
+                continue
+            }
+            guard let payload = candidate.payload else {
+                failures.append(.init(markerID: markerID, reason: .payloadMissing))
+                continue
+            }
+
+            let merged: KDBXMerger.Merged
+            do {
+                merged = try await Self.mergeIncomingOffMain(
+                    incomingData: payload,
+                    compositeKey: compositeKey,
+                    sessionKey: sessionKey,
+                    localRootGroup: foldedRootGroup,
+                    localMeta: foldedMeta,
+                    localBinaryPoolFields: localBinaryPoolFields
+                )
+            } catch DatabaseMergeFailure.attachmentsDiverged {
+                failures.append(.init(markerID: markerID, reason: .attachmentsDiverged))
+                continue
+            } catch {
+                failures.append(.init(markerID: markerID, reason: .payloadUnreadable))
+                continue
+            }
+            // The merged tree holds session secrets and must not resurrect
+            // behind the lock screen.
+            guard expectedLockCycleID == lockCycleID else { return nil }
+
+            foldedRootGroup = merged.rootGroup
+            foldedMeta = merged.meta
+            changeCount += Self.changeCount(for: merged.summary)
+            entryChanges.fold(merged.summary)
+            mergedMarkers.append(candidate.storedMarker)
+        }
+        guard expectedLockCycleID == lockCycleID else { return nil }
+
+        guard changeCount > 0 else {
+            mergedMarkers.forEach(source.dropMergedMarker)
+            return PendingUploadMergeReport(
+                outcome: .nothingToSave,
+                mergedMarkerIDs: mergedMarkers.map(\.id),
+                changeCount: 0,
+                failures: failures
+            )
+        }
+
+        // An edit or save made while the payloads merged wins; the markers
+        // wait for the next attempt.
+        guard isDirty == false, isSaving == false, self.openTimeSHA512 == openTimeSHA512 else { return nil }
+
+        isSaving = true
+        defer {
+            isSaving = false
+        }
+
+        let mergedDraft = DatabaseDraft(rootGroup: foldedRootGroup, meta: foldedMeta, sessionKey: sessionKey)
+        let saveResult: SaveResult
+        switch reference.source {
+        case .local:
+            saveResult = try await localSaveOperation(
+                mergedDraft,
+                reference,
+                compositeKey,
+                openTimeSHA512,
+                nil,
+                nil
+            )
+        case .cloud:
+            saveResult = try await cloudSaveOperation(
+                mergedDraft,
+                reference,
+                compositeKey,
+                openTimeSHA512,
+                nil,
+                reference.expectedCloudRevision,
+                nil
+            )
+        }
+
+        switch saveResult {
+        case .saved(let newSHA512):
+            // The payloads are stored now, whether or not the session is
+            // still unlocked to adopt them.
+            mergedMarkers.forEach(source.dropMergedMarker)
+            guard expectedLockCycleID == lockCycleID else { return nil }
+
+            // Deleted entries are described from the tree they left.
+            let deletedEntries = mergedEntries(entryChanges.ordered.filter { $0.change == .deleted })
+            rootGroup = mergedDraft.rootGroup
+            unlockedMeta = mergedDraft.meta
+            self.openTimeSHA512 = newSHA512
+            draft = draftReplayingEditsArriving(after: baseDraft, onto: mergedDraft)
+            refreshDatabaseReference()
+            publishUnlockedTree(root: mergedDraft.rootGroup)
+            let liveEntries = mergedEntries(entryChanges.ordered.filter { $0.change != .deleted })
+            return PendingUploadMergeReport(
+                outcome: .saved,
+                mergedMarkerIDs: mergedMarkers.map(\.id),
+                changeCount: changeCount,
+                failures: failures,
+                entries: liveEntries + deletedEntries
+            )
+        case .conflict:
+            guard expectedLockCycleID == lockCycleID else { return nil }
+            return PendingUploadMergeReport(
+                outcome: .saveConflicted,
+                mergedMarkerIDs: [],
+                changeCount: 0,
+                failures: failures
+            )
+        }
+    }
+
+    private func mergedEntries(
+        _ changes: [(id: UUID, change: PendingUploadMergedEntry.Change)]
+    ) -> [PendingUploadMergedEntry] {
+        changes.compactMap { item in
+            guard let entry = entry(withID: item.id) else { return nil }
+            return PendingUploadMergedEntry(
+                id: item.id,
+                title: entry.title,
+                folderPath: folderPath(forEntryID: item.id),
+                change: item.change
+            )
+        }
+    }
+
+    /// Entry changes across several folded merges, each relative to the
+    /// session as it was before the first: an entry one fold adds stays
+    /// "added" when a later fold edits it, and vanishes when a later one
+    /// deletes it.
+    private struct MergedEntryChanges {
+        private var order: [UUID] = []
+        private var changes: [UUID: PendingUploadMergedEntry.Change] = [:]
+
+        var ordered: [(id: UUID, change: PendingUploadMergedEntry.Change)] {
+            order.compactMap { id in changes[id].map { (id, $0) } }
+        }
+
+        mutating func fold(_ summary: KDBXMerger.Summary) {
+            for id in summary.addedEntryIDs { record(.added, for: id) }
+            for id in summary.updatedEntryIDs where changes[id] != .added {
+                record(.changed, for: id)
+            }
+            for id in summary.movedEntryIDs where changes[id] == nil {
+                record(.moved, for: id)
+            }
+            for id in summary.deletedEntryIDs {
+                if changes[id] == .added {
+                    changes[id] = nil
+                } else {
+                    record(.deleted, for: id)
+                }
+            }
+        }
+
+        private mutating func record(_ change: PendingUploadMergedEntry.Change, for id: UUID) {
+            if order.contains(id) == false { order.append(id) }
+            changes[id] = change
+        }
+    }
+
+    /// Parses another copy of the database — a conflicting remote or a pending
+    /// upload's payload — and merges it into the local side, all off the main
+    /// actor. Both sides share the live session key, so protected values graft
+    /// across without a decrypt/reseal cycle.
+    nonisolated private static func mergeIncomingOffMain(
+        incomingData: Data,
         compositeKey: SymmetricKey,
         sessionKey: SymmetricKey,
         localRootGroup: KPGroup,
@@ -2510,7 +2976,7 @@ final class DatabaseViewModel {
             let remote: (rootGroup: KPGroup, meta: KPMeta, header: KDBXParser.Header)
             do {
                 remote = try KDBXParser.parseWithMetaAndHeader(
-                    data: remoteData,
+                    data: incomingData,
                     compositeKey: compositeKey,
                     sessionKey: sessionKey,
                     kdfPolicy: .mainApp
@@ -2584,13 +3050,16 @@ final class DatabaseViewModel {
         return replayed
     }
 
-    private static func mergeSummaryMessage(for summary: KDBXMerger.Summary) -> String {
-        let changeCount = summary.entriesAdded + summary.entriesUpdated + summary.entriesMoved
+    private static func changeCount(for summary: KDBXMerger.Summary) -> Int {
+        summary.entriesAdded + summary.entriesUpdated + summary.entriesMoved
             + summary.groupsAdded + summary.groupsUpdated + summary.groupsMoved
             + summary.historyItemsAdded + summary.deletionsApplied
             + summary.tombstonesDropped + summary.tombstonesAdded
             + summary.customIconsSpliced
+    }
 
+    private static func mergeSummaryMessage(for summary: KDBXMerger.Summary) -> String {
+        let changeCount = changeCount(for: summary)
         guard changeCount > 0 else {
             return String(localized: "The other copy had no new changes to add. Your changes were saved.")
         }
@@ -2625,6 +3094,7 @@ final class DatabaseViewModel {
         sessionKey = reloaded.sessionKey
         unlockedMeta = reloaded.meta
         openTimeSHA512 = reloaded.openTimeSHA512
+        openedCloudSyncStatus = nil
         binaryPool = reloaded.binaryPool
         AttachmentPreviewFileStore.clearAll()
         draft = nil
@@ -2642,7 +3112,7 @@ final class DatabaseViewModel {
     /// session shows it without a relaunch. Skipped while anything here is
     /// unsaved; the next save's conflict check then offers the merge.
     func refreshAfterExternalSave() async {
-        guard case .unlocked = state, isSaving == false, isDirty == false,
+        guard case .unlocked = state, isSaving == false, isMergingPendingUploads == false, isDirty == false,
               let compositeKey, let sessionKey else { return }
         refreshDatabaseReference()
         let reference = databaseReference
@@ -3252,6 +3722,7 @@ final class DatabaseViewModel {
         draft = nil
         sessionKeyFileData = nil
         openTimeSHA512 = nil
+        openedCloudSyncStatus = nil
         saveError = nil
         saveConflict = nil
         pendingLockRequest = nil
@@ -3294,6 +3765,23 @@ final class DatabaseViewModel {
         refreshDatabaseReference()
         publishUnlockedTree(root: payload.rootGroup)
         ReviewPromptService.requestReviewIfAppropriate()
+        scheduleMergeOfPendingUploadsAfterUnlock()
+    }
+
+    private func scheduleMergeOfPendingUploadsAfterUnlock() {
+        attemptedPendingUploadMarkerIDs = []
+        pendingUploadMergeNotice = nil
+        pendingUploadMergeBanner = nil
+        pendingUploadMergeTask = nil
+        guard unattemptedConflictedPendingUploadIDs().isEmpty == false else { return }
+        pendingUploadMergeTask = Task { [weak self] in
+            await self?.resolvePendingUploadConflicts(trigger: .unlock)
+        }
+    }
+
+    private func unattemptedConflictedPendingUploadIDs() -> Set<UUID> {
+        Set(pendingUploadMergeSource.conflictedMarkers(databaseReference).map(\.id))
+            .subtracting(attemptedPendingUploadMarkerIDs)
     }
 
     private func handleUnlockFailure(_ error: Error, diagnostics: DatabaseOpenDiagnostics?) {
@@ -3468,6 +3956,7 @@ final class DatabaseViewModel {
             unlockStatusMessage = Self.decryptingStatusMessage
             DatabaseListStore.update(resolution.reference)
             databaseReference = resolution.reference
+            openedCloudSyncStatus = resolution.status
             return (resolution.localURL, resolution.data, resolution.status)
         }
 

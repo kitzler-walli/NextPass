@@ -189,6 +189,17 @@ struct DatabaseListView: View {
             isDatabaseCreationPresented = true
         }
         #endif
+        // Opening raises the unlock sheet on iPhone, which the dismissing
+        // conflict alert would drop, so wait it out.
+        .onChange(of: viewModel.mergeOpenRequest?.id) { _, newValue in
+            guard newValue != nil else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(500))
+                if let reference = viewModel.consumeMergeOpenRequest() {
+                    onSelectDatabase(reference)
+                }
+            }
+        }
         .databaseExporter(request: $exportRequest)
     }
 
@@ -326,13 +337,20 @@ struct DatabaseListView: View {
         if let alert = viewModel.pendingUploadAlert,
            alert.kind == .conflict,
            let reference = viewModel.databases.first(where: { $0.id == alert.databaseId }) {
-            // Both follow-ups present something else; started while this alert
+            if alert.canMerge {
+                Button("Merge…") {
+                    viewModel.requestPendingUploadMerge(for: reference)
+                }
+                .accessibilityIdentifier("pending-upload-conflict.merge")
+            }
+
+            // These follow-ups present something else; started while this alert
             // is still dismissing they are dropped silently, so wait it out.
             Button("Export Copy…") {
                 viewModel.dismissPendingUploadAlert()
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(500))
-                    exportRequest = .currentCopy(reference)
+                    exportRequest = .conflictedPendingUpload(reference)
                 }
             }
             .accessibilityIdentifier("pending-upload-conflict.export")
@@ -585,6 +603,13 @@ struct DatabaseListView: View {
                 }
             }
             .accessibilityIdentifier("database-row.push-pending-action")
+        }
+
+        if viewModel.canMergePendingUploads(for: reference) {
+            Button("Merge pending upload…") {
+                viewModel.requestPendingUploadMerge(for: reference)
+            }
+            .accessibilityIdentifier("database-row.merge-pending-action")
         }
 
         if viewModel.hasPendingUploadConflicts(for: reference) {

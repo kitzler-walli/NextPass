@@ -4,6 +4,7 @@
 
 ### New Features
 
+- When a change saved through AutoFill conflicts with a newer copy of the database, NextPass now merges both when you unlock the database, instead of asking you to export and merge it elsewhere, and lists the entries it added, changed, moved, or deleted with their folders. If the database is already open, a short banner names the merged entries instead.
 - Mac and iPad: after you create or duplicate an entry, it is selected and shown, with its group selected in the sidebar.
 - Mac: the username field in the entry editor suggests usernames you already use in the database, most used first, and narrows the list as you type.
 - Drag an entry onto a folder to move it there: onto a group in the Mac sidebar, or onto a subgroup in the list on iPhone and iPad (touch and hold, then drag).

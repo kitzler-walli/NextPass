@@ -108,6 +108,41 @@ final class DatabaseExportServiceTests: XCTestCase {
         XCTAssertTrue(payload.suggestedFilename.hasSuffix(").kdbx"))
     }
 
+    func testExportConflictedPendingUploadReturnsPayloadAfterCacheWasReplaced() async throws {
+        let reference = makeCloudReference(name: "pending.kdbx")
+        let payload = Self.kdbxMagic + Data("autofill-payload".utf8)
+        try DatabaseListStore.cacheDatabaseCopy(payload, for: reference)
+        let storedMarker = try PendingUploadQueue.enqueue(
+            PendingUploadQueue.Marker(
+                databaseId: reference.id,
+                encryptedBytesCacheURL: PendingUploadQueue.makeRelativeAppGroupPath(
+                    for: DatabaseListStore.cacheLocation(for: reference)
+                ),
+                openTimeSHA512: KDBXCrypto.sha512(payload),
+                expectedRev: nil,
+                createdAt: .now,
+                isConflicted: true
+            ),
+            notifying: false
+        )
+        try PendingUploadQueue.preservePayload(payload, for: [storedMarker])
+        try DatabaseListStore.cacheDatabaseCopy(Self.kdbxMagic + Data("remote".utf8), for: reference)
+
+        let exported = try await DatabaseExportService.exportConflictedPendingUpload(for: reference)
+
+        XCTAssertEqual(exported.data, payload)
+    }
+
+    func testExportConflictedPendingUploadFallsBackToCurrentCopyWithoutConflict() async throws {
+        let reference = makeCloudReference(name: "settled.kdbx")
+        let current = Self.kdbxMagic + Data("current".utf8)
+        try DatabaseListStore.cacheDatabaseCopy(current, for: reference)
+
+        let exported = try await DatabaseExportService.exportConflictedPendingUpload(for: reference)
+
+        XCTAssertEqual(exported.data, current)
+    }
+
     func testExportCurrentCopyThrowsWhenCloudCacheMissing() async {
         let reference = makeCloudReference(name: "uncached.kdbx")
 

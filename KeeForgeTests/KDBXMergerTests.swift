@@ -740,6 +740,56 @@ final class KDBXMergerTests: XCTestCase {
         XCTAssertEqual(second.meta.unknownXML, first.meta.unknownXML)
     }
 
+    func test_merge_summaryListsTouchedEntryIDs() throws {
+        let scenario = try makeRichScenario()
+
+        let merged = try mergedResult(local: scenario.local, remote: scenario.remote)
+
+        let gamma = try XCTUnwrap(merged.rootGroup.groups.last?.entries.first)
+        XCTAssertEqual(merged.summary.addedEntryIDs, [gamma.id])
+        XCTAssertEqual(merged.summary.updatedEntryIDs, [alphaID])
+        XCTAssertEqual(merged.summary.movedEntryIDs, [alphaID])
+        XCTAssertEqual(merged.summary.deletedEntryIDs.count, 1)
+        XCTAssertNil(findEntry(try XCTUnwrap(merged.summary.deletedEntryIDs.first), in: merged.rootGroup))
+        XCTAssertEqual(merged.summary.addedEntryIDs.count, merged.summary.entriesAdded)
+        XCTAssertEqual(merged.summary.updatedEntryIDs.count, merged.summary.entriesUpdated)
+        XCTAssertEqual(merged.summary.movedEntryIDs.count, merged.summary.entriesMoved)
+
+        let second = try mergedResult(
+            local: KDBXMerger.Side(rootGroup: merged.rootGroup, meta: merged.meta),
+            remote: scenario.remote
+        )
+        XCTAssertTrue(second.summary.addedEntryIDs.isEmpty)
+        XCTAssertTrue(second.summary.updatedEntryIDs.isEmpty)
+        XCTAssertTrue(second.summary.movedEntryIDs.isEmpty)
+        XCTAssertTrue(second.summary.deletedEntryIDs.isEmpty)
+    }
+
+    func test_merge_summaryListsADeletedEntryOnlyAsDeleted() throws {
+        let local = try makeSide(work: [makeEntry(id: alphaID, title: "Alpha", modified: time(10))])
+        var remoteMeta = KPMeta()
+        remoteMeta.deletedObjects = [KPDeletedObject(uuid: alphaID, deletionTime: time(20))]
+        let remote = KDBXMerger.Side(rootGroup: try makeTree(work: []), meta: remoteMeta)
+
+        let merged = try mergedResult(local: local, remote: remote)
+
+        XCTAssertEqual(merged.summary.deletedEntryIDs, [alphaID])
+        XCTAssertTrue(merged.summary.addedEntryIDs.isEmpty)
+        XCTAssertTrue(merged.summary.updatedEntryIDs.isEmpty)
+    }
+
+    func test_merge_summaryDropsAnEntryGraftedAndDeletedInTheSameRun() throws {
+        var localMeta = KPMeta()
+        localMeta.deletedObjects = [KPDeletedObject(uuid: alphaID, deletionTime: time(30))]
+        let local = KDBXMerger.Side(rootGroup: try makeTree(work: []), meta: localMeta)
+        let remote = try makeSide(work: [makeEntry(id: alphaID, title: "Alpha", modified: time(10))])
+
+        let merged = try mergedResult(local: local, remote: remote)
+
+        XCTAssertTrue(merged.summary.addedEntryIDs.isEmpty)
+        XCTAssertTrue(merged.summary.deletedEntryIDs.isEmpty)
+    }
+
     func test_merge_isIdempotentAfterAResurrection() throws {
         var localMeta = KPMeta()
         localMeta.deletedObjects = [KPDeletedObject(uuid: alphaID, deletionTime: time(20))]

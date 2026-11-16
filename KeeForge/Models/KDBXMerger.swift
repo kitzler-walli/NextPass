@@ -59,6 +59,14 @@ enum KDBXMerger {
         /// deliberately not a change.
         var danglingIconReferences = 0
 
+        /// Which local-relative entries were added, updated, moved, or deleted,
+        /// in merge order. An entry both updated and moved is in both lists; a
+        /// deleted one is listed only as deleted.
+        var addedEntryIDs: [UUID] = []
+        var updatedEntryIDs: [UUID] = []
+        var movedEntryIDs: [UUID] = []
+        var deletedEntryIDs: [UUID] = []
+
         var hasChanges: Bool {
             entriesAdded > 0 || entriesUpdated > 0 || entriesMoved > 0
                 || groupsAdded > 0 || groupsUpdated > 0 || groupsMoved > 0
@@ -329,6 +337,7 @@ extension KDBXMerger {
                 noteRemoteIconReference(remoteEntry.customIconUUID)
                 graftedEntryIDs.insert(remoteEntry.id)
                 summary.entriesAdded += 1
+                summary.addedEntryIDs.append(remoteEntry.id)
                 return
             }
 
@@ -352,7 +361,10 @@ extension KDBXMerger {
 
             if remoteWins {
                 noteRemoteIconReference(merged.customIconUUID)
-                if !sameContent { summary.entriesUpdated += 1 }
+                if !sameContent {
+                    summary.entriesUpdated += 1
+                    summary.updatedEntryIDs.append(merged.id)
+                }
             }
             summary.historyItemsAdded += addedHistoryCount(
                 from: localEntry.history,
@@ -367,6 +379,7 @@ extension KDBXMerger {
                 targetParent.entries.append(merged)
                 entryOwnerByID[merged.id] = targetParent
                 summary.entriesMoved += 1
+                summary.movedEntryIDs.append(merged.id)
             } else {
                 owner.entries[index] = merged
             }
@@ -479,7 +492,7 @@ extension KDBXMerger {
                         return false
                     }
                     entryOwnerByID[entry.id] = nil
-                    recordDeletion(wasGrafted: graftedEntryIDs.contains(entry.id), isGroup: false)
+                    recordDeletion(of: entry.id, wasGrafted: graftedEntryIDs.contains(entry.id), isGroup: false)
                     return true
                 }
 
@@ -498,7 +511,7 @@ extension KDBXMerger {
                     }
                     groupsByID[child.id] = nil
                     parentByGroupID[child.id] = nil
-                    recordDeletion(wasGrafted: graftedGroupIDs.contains(child.id), isGroup: true)
+                    recordDeletion(of: child.id, wasGrafted: graftedGroupIDs.contains(child.id), isGroup: true)
                     return true
                 }
             }
@@ -517,15 +530,21 @@ extension KDBXMerger {
         /// A deletion is a change only when it removed something local had.
         /// Killing an object this run grafted from remote just undoes the
         /// graft, so the two cancel and the merge settles.
-        private func recordDeletion(wasGrafted: Bool, isGroup: Bool) {
+        private func recordDeletion(of id: UUID, wasGrafted: Bool, isGroup: Bool) {
             guard wasGrafted else {
                 summary.deletionsApplied += 1
+                if !isGroup {
+                    summary.updatedEntryIDs.removeAll { $0 == id }
+                    summary.movedEntryIDs.removeAll { $0 == id }
+                    summary.deletedEntryIDs.append(id)
+                }
                 return
             }
             if isGroup {
                 summary.groupsAdded -= 1
             } else {
                 summary.entriesAdded -= 1
+                summary.addedEntryIDs.removeAll { $0 == id }
             }
         }
 

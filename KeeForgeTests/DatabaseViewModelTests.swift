@@ -4156,6 +4156,559 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertFalse(saverCalls.didCall)
     }
 
+    // MARK: - Pending upload merge
+
+    func testMergePendingUploadsCloudMergesPayloadIntoDivergedHeadAndDropsMarker() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saved)
+        XCTAssertEqual(report?.mergedMarkerIDs, [marker.id])
+        XCTAssertEqual(report?.failures, [])
+        XCTAssertGreaterThan(report?.changeCount ?? 0, 0)
+        XCTAssertEqual(recorder.expectedRevs, ["rev-head"])
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: marker).path))
+
+        let savedBytes = try XCTUnwrap(recorder.savedBytes.last)
+        let reopened = try KDBXParser.parseWithMetaAndHeader(
+            data: savedBytes,
+            compositeKey: try KDBXCrypto.compositeKey(password: fixturePassword, keyFileData: nil),
+            sessionKey: SymmetricKey(size: .bits256)
+        )
+        XCTAssertTrue(allEntryTitles(in: reopened.rootGroup).contains("Head Only Entry"))
+        XCTAssertTrue(allEntryTitles(in: reopened.rootGroup).contains("AutoFill Entry"))
+
+        let sessionTitles = allEntryTitles(in: try XCTUnwrap(vm.rootGroup))
+        XCTAssertTrue(sessionTitles.contains("Head Only Entry"))
+        XCTAssertTrue(sessionTitles.contains("AutoFill Entry"))
+        XCTAssertEqual(vm.openTimeSHA512, KDBXCrypto.sha512(savedBytes))
+        XCTAssertNil(vm.draft)
+        XCTAssertFalse(vm.isSaving)
+    }
+
+    // Shared, not macOS-only: the route is the reference's source, so a Mac
+    // local marker (`baseSHA512` set) exercises the same local-saver path.
+    func testMergePendingUploadsLocalWritesMergedFileAndDropsMarker() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "File Edit Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Mac AutoFill Entry")) }
+        let fileURL = try makeRelinkTarget(copying: fixtureURL())
+        try headData.write(to: fileURL, options: .atomic)
+        let reference = try TestDatabaseSupport.makeReference(for: fileURL)
+        let vm = DatabaseViewModel(databaseReference: reference)
+        let marker = try enqueueConflictedMarker(
+            for: reference,
+            payload: payload,
+            baseSHA512: KDBXCrypto.sha512(try Data(contentsOf: fixtureURL()))
+        )
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saved)
+        XCTAssertEqual(report?.mergedMarkerIDs, [marker.id])
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+
+        let resolvedURL = try XCTUnwrap(DatabaseListStore.resolveDatabaseURL(for: reference))
+        let accessing = resolvedURL.startAccessingSecurityScopedResource()
+        defer { if accessing { resolvedURL.stopAccessingSecurityScopedResource() } }
+        let fileBytes = try Data(contentsOf: resolvedURL)
+        XCTAssertEqual(vm.openTimeSHA512, KDBXCrypto.sha512(fileBytes))
+        let reopened = try KDBXParser.parseWithMetaAndHeader(
+            data: fileBytes,
+            compositeKey: try KDBXCrypto.compositeKey(password: fixturePassword, keyFileData: nil),
+            sessionKey: SymmetricKey(size: .bits256)
+        )
+        XCTAssertTrue(allEntryTitles(in: reopened.rootGroup).contains("File Edit Entry"))
+        XCTAssertTrue(allEntryTitles(in: reopened.rootGroup).contains("Mac AutoFill Entry"))
+    }
+
+    func testMergePendingUploadsFoldsTwoMarkersIntoOneWrite() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let firstPayload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "First AutoFill Entry")) }
+        let secondPayload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Second AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let first = try enqueueConflictedMarker(for: reference, payload: firstPayload, createdAt: Date(timeIntervalSince1970: 1_000))
+        let second = try enqueueConflictedMarker(for: reference, payload: secondPayload, createdAt: Date(timeIntervalSince1970: 2_000))
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saved)
+        XCTAssertEqual(report?.mergedMarkerIDs, [first.id, second.id])
+        XCTAssertEqual(recorder.savedBytes.count, 1)
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+        let titles = allEntryTitles(in: try XCTUnwrap(recorder.savedRootGroups.last))
+        XCTAssertTrue(titles.contains("Head Only Entry"))
+        XCTAssertTrue(titles.contains("First AutoFill Entry"))
+        XCTAssertTrue(titles.contains("Second AutoFill Entry"))
+    }
+
+    func testMergePendingUploadsWritesMergedMarkerAndReportsBlockedOne() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let mergeable = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Mergeable Entry")) }
+        let diverged = try makeRemoteVariantData(
+            binaryPoolFields: [Data([0x00]) + Data("attachment-bytes".utf8)]
+        ) { visibleRoot in
+            var entry = KPEntry(title: "Entry With Attachment")
+            entry.attachments = [KPAttachment(name: "note.txt", ref: 0)]
+            visibleRoot.entries.append(entry)
+        }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let blocked = try enqueueConflictedMarker(for: reference, payload: diverged, createdAt: Date(timeIntervalSince1970: 1_000))
+        let merged = try enqueueConflictedMarker(for: reference, payload: mergeable, createdAt: Date(timeIntervalSince1970: 2_000))
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saved)
+        XCTAssertEqual(report?.mergedMarkerIDs, [merged.id])
+        XCTAssertEqual(report?.failures, [.init(markerID: blocked.id, reason: .attachmentsDiverged)])
+        XCTAssertEqual(recorder.savedBytes.count, 1)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [blocked.id])
+        let titles = allEntryTitles(in: try XCTUnwrap(recorder.savedRootGroups.last))
+        XCTAssertTrue(titles.contains("Mergeable Entry"))
+        XCTAssertFalse(titles.contains("Entry With Attachment"))
+    }
+
+    func testMergePendingUploadsSkipsMarkerSavedBeforeMasterKeyChange() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Old Key Entry")) }
+        var reference = makeCloudReference(remoteRev: "rev-head")
+        reference.lastMasterKeyChangeAt = Date(timeIntervalSince1970: 5_000)
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload, createdAt: Date(timeIntervalSince1970: 4_000))
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .nothingToSave)
+        XCTAssertEqual(report?.mergedMarkerIDs, [])
+        XCTAssertEqual(report?.failures, [.init(markerID: marker.id, reason: .savedUnderOldMasterKey)])
+        XCTAssertTrue(recorder.savedBytes.isEmpty)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+    }
+
+    func testMergePendingUploadsReportsMissingPayloadAndKeepsMarker() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Lost Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload, preservingPayload: false)
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .nothingToSave)
+        XCTAssertEqual(report?.failures, [.init(markerID: marker.id, reason: .payloadMissing)])
+        XCTAssertTrue(recorder.savedBytes.isEmpty)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+    }
+
+    func testMergePendingUploadsReportsUnreadablePayloadAndKeepsMarker() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: Data("not-a-kdbx-file".utf8))
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.failures, [.init(markerID: marker.id, reason: .payloadUnreadable)])
+        XCTAssertTrue(recorder.savedBytes.isEmpty)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+    }
+
+    func testMergePendingUploadsDropsMarkerWithoutWritingWhenPayloadAddsNothing() async throws {
+        let headData = try Data(contentsOf: fixtureURL())
+        let payload = try makeRemoteVariantData { _ in }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let openTimeSHA512 = vm.openTimeSHA512
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .nothingToSave)
+        XCTAssertEqual(report?.mergedMarkerIDs, [marker.id])
+        XCTAssertEqual(report?.changeCount, 0)
+        XCTAssertTrue(recorder.savedBytes.isEmpty)
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+        XCTAssertEqual(vm.openTimeSHA512, openTimeSHA512)
+    }
+
+    func testMergePendingUploadsSaveConflictKeepsMarkersAndSessionWithoutRetrying() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let movedHead = Data("moved-head".utf8)
+        let recorder = try PendingMergeSaveRecorder(
+            headerSource: headData,
+            password: fixturePassword,
+            forcedResult: .conflict(remoteSHA512: KDBXCrypto.sha512(movedHead), remoteData: movedHead)
+        )
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let openTimeSHA512 = vm.openTimeSHA512
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saveConflicted)
+        XCTAssertEqual(report?.mergedMarkerIDs, [])
+        XCTAssertEqual(recorder.saveCallCount, 1, "One write attempt per invocation.")
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: marker).path))
+        XCTAssertEqual(vm.openTimeSHA512, openTimeSHA512)
+        XCTAssertFalse(allEntryTitles(in: try XCTUnwrap(vm.rootGroup)).contains("AutoFill Entry"))
+        XCTAssertNil(vm.saveConflict)
+        XCTAssertNil(vm.draft)
+    }
+
+    func testMergePendingUploadsDoesNothingOnDirtyReadOnlyOrOfflineCachedSessions() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+
+        for scenario in ["dirty", "read-only", "offline-cached", "disconnected-cached"] {
+            var reference = makeCloudReference(remoteRev: "rev-head")
+            reference.isReadOnly = scenario == "read-only"
+            let status: CloudSyncResolution.Status = switch scenario {
+            case "offline-cached": .offlineCached
+            case "disconnected-cached": .disconnectedCached
+            default: .downloaded
+            }
+            let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+            let vm = try makePendingMergeCloudViewModel(
+                reference: reference,
+                headData: headData,
+                status: status,
+                recorder: recorder
+            )
+            let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+            await vm.unlock(password: fixturePassword)
+            if scenario == "dirty" {
+                vm.draft = try makeDirtyDraft(from: vm, entryTitle: "Unsaved Entry")
+            }
+            let report = try await vm.mergePendingUploads()
+
+            XCTAssertNil(report, scenario)
+            XCTAssertEqual(recorder.saveCallCount, 0, scenario)
+            XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id], scenario)
+        }
+    }
+
+    func testMergePendingUploadsLockedMidMergeWritesNothingAndStaysLocked() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let box = ViewModelBox()
+        let live = DatabaseViewModel.PendingUploadMergeSource.live
+        var source = live
+        source.resolvePayload = { storedMarker, reference in
+            DispatchQueue.main.sync {
+                MainActor.assumeIsolated { box.viewModel?.lock() }
+            }
+            return live.resolvePayload(storedMarker, reference)
+        }
+        let vm = try makePendingMergeCloudViewModel(
+            reference: reference,
+            headData: headData,
+            recorder: recorder,
+            source: source
+        )
+        box.viewModel = vm
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertNil(report)
+        XCTAssertEqual(recorder.saveCallCount, 0)
+        XCTAssertState(vm.state, is: .locked)
+        XCTAssertNil(vm.rootGroup)
+        XCTAssertNil(vm.draft)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+    }
+
+    func testMergePendingUploadsKeepsMarkersAutoFillWritesDuringTheMerge() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let firstPayload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "First AutoFill Entry")) }
+        let secondPayload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Second AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let first = try enqueueConflictedMarker(for: reference, payload: firstPayload, createdAt: Date(timeIntervalSince1970: 1_000))
+        let second = try enqueueConflictedMarker(for: reference, payload: secondPayload, createdAt: Date(timeIntervalSince1970: 2_000))
+        let enqueuedDuringMerge = UUIDBox()
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword) {
+            let fresh = try? PendingUploadQueue.enqueue(
+                PendingUploadQueue.Marker(
+                    databaseId: reference.id,
+                    encryptedBytesCacheURL: "pending-merge-tests/fresh.kdbx",
+                    openTimeSHA512: KDBXCrypto.sha512(Data("fresh-autofill-save".utf8)),
+                    expectedRev: "rev-head",
+                    createdAt: Date(timeIntervalSince1970: 3_000)
+                ),
+                notifying: false
+            )
+            enqueuedDuringMerge.value = fresh?.id
+            // The second marker is rewritten with another payload under its
+            // own id, which the merge must not drop.
+            var rewritten = second
+            rewritten.marker.openTimeSHA512 = KDBXCrypto.sha512(Data("rewritten-payload".utf8))
+            _ = try? PendingUploadQueue.update(rewritten)
+        }
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+
+        await vm.unlock(password: fixturePassword)
+        let report = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(report?.outcome, .saved)
+        let remainingIDs = Set(PendingUploadQueue.listMarkers(for: reference.id).map(\.id))
+        let freshID = try XCTUnwrap(enqueuedDuringMerge.value)
+        XCTAssertEqual(remainingIDs, [second.id, freshID])
+        XCTAssertFalse(remainingIDs.contains(first.id))
+    }
+
+    func testMergePendingUploadsSecondRunIsANoOp() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        _ = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let firstReport = try await vm.mergePendingUploads()
+        let rootAfterFirst = vm.rootGroup
+        let secondReport = try await vm.mergePendingUploads()
+
+        XCTAssertEqual(firstReport?.outcome, .saved)
+        XCTAssertNil(secondReport)
+        XCTAssertEqual(recorder.saveCallCount, 1)
+        XCTAssertTrue(vm.rootGroup === rootAfterFirst)
+    }
+
+    // MARK: - Pending upload merge on unlock
+
+    func testUnlockWithConflictedMarkerMergesOnceAndPublishesSummary() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        let mergeTask = try XCTUnwrap(vm.pendingUploadMergeTask)
+        await mergeTask.value
+        await vm.resolvePendingUploadConflicts(trigger: .openSession)
+
+        guard case .merged = vm.pendingUploadMergeNotice else {
+            return XCTFail("Expected a merge summary, got \(String(describing: vm.pendingUploadMergeNotice))")
+        }
+        XCTAssertEqual(recorder.saveCallCount, 1)
+        XCTAssertTrue(allEntryTitles(in: try XCTUnwrap(vm.rootGroup)).contains("AutoFill Entry"))
+        XCTAssertNil(vm.saveError)
+
+        vm.acknowledgePendingUploadMergeNotice()
+        XCTAssertNil(vm.pendingUploadMergeNotice)
+    }
+
+    func testUnlockMergeNoticeListsTouchedEntriesWithTheirFolders() async throws {
+        let sharedID = UUID()
+        let moverID = UUID()
+        let base = Date(timeIntervalSince1970: 1_700_000_000)
+        var folderName = ""
+        let headData = try makeRemoteVariantData { root in
+            let folder = root.groups[0]
+            folder.entries.append(KPEntry(id: sharedID, title: "Shared Entry", lastModificationTime: base, locationChanged: base))
+            folder.entries.append(KPEntry(id: moverID, title: "Mover", lastModificationTime: base, locationChanged: base))
+        }
+        let payload = try makeRemoteVariantData { root in
+            let folder = root.groups[0]
+            folderName = folder.name
+            folder.entries.append(KPEntry(
+                id: sharedID,
+                title: "Shared Entry Renamed",
+                lastModificationTime: base.addingTimeInterval(60),
+                locationChanged: base
+            ))
+            folder.entries.append(KPEntry(title: "AutoFill Entry"))
+            root.entries.append(KPEntry(
+                id: moverID,
+                title: "Mover",
+                lastModificationTime: base,
+                locationChanged: base.addingTimeInterval(60)
+            ))
+        }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        await vm.pendingUploadMergeTask?.value
+
+        guard case .merged(_, let entries) = vm.pendingUploadMergeNotice else {
+            return XCTFail("Expected a merge summary, got \(String(describing: vm.pendingUploadMergeNotice))")
+        }
+        XCTAssertNil(vm.pendingUploadMergeBanner)
+        XCTAssertEqual(entries.map(\.title), ["AutoFill Entry", "Shared Entry Renamed", "Mover"])
+        XCTAssertEqual(entries.map(\.change), [.added, .changed, .moved])
+        XCTAssertEqual(entries.map(\.folderPath), [folderName, folderName, nil])
+        XCTAssertEqual(entries[0].summaryLine, "Added “AutoFill Entry” in \(folderName)")
+        XCTAssertEqual(entries[1].summaryLine, "Changed “Shared Entry Renamed” in \(folderName)")
+        XCTAssertEqual(entries[2].summaryLine, "Moved “Mover” to the top level")
+    }
+
+    func testMergedEntrySummaryLinesCapTheListWithARemainder() {
+        let entries = (1...5).map {
+            PendingUploadMergedEntry(id: UUID(), title: "Entry \($0)", folderPath: "Work", change: .added)
+        }
+        XCTAssertEqual(
+            PendingUploadMergedEntry.summaryLines(for: entries, limit: 3),
+            ["Added “Entry 1” in Work", "Added “Entry 2” in Work", "Added “Entry 3” in Work", "and 2 more"]
+        )
+        XCTAssertEqual(PendingUploadMergedEntry.summaryLines(for: Array(entries.prefix(2)), limit: 3).count, 2)
+        let deleted = PendingUploadMergedEntry(id: UUID(), title: "", folderPath: nil, change: .deleted)
+        XCTAssertEqual(deleted.summaryLine, "Deleted “Untitled”")
+    }
+
+    func testUnlockWithOnlyOldMasterKeyMarkerPublishesBlockedNoticeAndWritesNothing() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Old Key Entry")) }
+        var reference = makeCloudReference(remoteRev: "rev-head")
+        reference.lastMasterKeyChangeAt = Date(timeIntervalSince1970: 5_000)
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload, createdAt: Date(timeIntervalSince1970: 4_000))
+
+        await vm.unlock(password: fixturePassword)
+        await vm.pendingUploadMergeTask?.value
+
+        guard case .blocked(let message, let canExport) = vm.pendingUploadMergeNotice else {
+            return XCTFail("Expected a blocked notice, got \(String(describing: vm.pendingUploadMergeNotice))")
+        }
+        XCTAssertTrue(canExport)
+        XCTAssertTrue(message.contains(String(localized: "This change was saved before the master key was changed and can’t be merged.")))
+        XCTAssertEqual(recorder.saveCallCount, 0)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+
+        // Re-flagged by a later drain, the same marker is not tried again.
+        vm.acknowledgePendingUploadMergeNotice()
+        await vm.resolvePendingUploadConflicts(trigger: .openSession)
+        XCTAssertNil(vm.pendingUploadMergeNotice)
+    }
+
+    func testBlockedNoticeOffersDiscardOnlyWhenEveryPayloadIsMissing() {
+        let markerID = UUID()
+        let missingOnly = PendingUploadMergeNotice(
+            report: PendingUploadMergeReport(
+                outcome: .nothingToSave,
+                mergedMarkerIDs: [],
+                changeCount: 0,
+                failures: [.init(markerID: markerID, reason: .payloadMissing)]
+            )
+        )
+        guard case .blocked(_, let canExport) = missingOnly else {
+            return XCTFail("Expected a blocked notice")
+        }
+        XCTAssertFalse(canExport)
+    }
+
+    func testUnlockWithoutConflictedMarkersPublishesNothing() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+
+        await vm.unlock(password: fixturePassword)
+
+        XCTAssertNil(vm.pendingUploadMergeTask)
+        XCTAssertNil(vm.pendingUploadMergeNotice)
+        XCTAssertEqual(recorder.saveCallCount, 0)
+    }
+
+    func testMidSessionConflictMergesCleanSessionButNotDirtyOne() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+
+        for isDirty in [false, true] {
+            let reference = makeCloudReference(remoteRev: "rev-head")
+            let recorder = try PendingMergeSaveRecorder(headerSource: headData, password: fixturePassword)
+            let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+
+            await vm.unlock(password: fixturePassword)
+            XCTAssertNil(vm.pendingUploadMergeTask)
+            if isDirty {
+                vm.draft = try makeDirtyDraft(from: vm, entryTitle: "Unsaved Entry")
+            }
+            let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+            await vm.resolvePendingUploadConflicts(trigger: .openSession)
+
+            XCTAssertNil(vm.pendingUploadMergeNotice)
+            if isDirty {
+                XCTAssertNil(vm.pendingUploadMergeBanner)
+                XCTAssertEqual(recorder.saveCallCount, 0)
+                XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+            } else {
+                // Open already, so a banner rather than an alert.
+                let banner = try XCTUnwrap(vm.pendingUploadMergeBanner)
+                XCTAssertEqual(banner.entries.map(\.title), ["AutoFill Entry"])
+                XCTAssertEqual(banner.entries.map(\.change), [.added])
+                XCTAssertEqual(banner.entries.first?.folderPath, nil)
+                XCTAssertEqual(recorder.saveCallCount, 1)
+                XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+
+                vm.dismissPendingUploadMergeBanner()
+                XCTAssertNil(vm.pendingUploadMergeBanner)
+            }
+        }
+    }
+
+    func testPendingUploadMergeSaveConflictSurfacesAsSaveErrorAndKeepsMarker() async throws {
+        let headData = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Head Only Entry")) }
+        let payload = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "AutoFill Entry")) }
+        let reference = makeCloudReference(remoteRev: "rev-head")
+        let movedHead = Data("moved-head".utf8)
+        let recorder = try PendingMergeSaveRecorder(
+            headerSource: headData,
+            password: fixturePassword,
+            forcedResult: .conflict(remoteSHA512: KDBXCrypto.sha512(movedHead), remoteData: movedHead)
+        )
+        let vm = try makePendingMergeCloudViewModel(reference: reference, headData: headData, recorder: recorder)
+        let marker = try enqueueConflictedMarker(for: reference, payload: payload)
+
+        await vm.unlock(password: fixturePassword)
+        await vm.pendingUploadMergeTask?.value
+
+        XCTAssertNil(vm.pendingUploadMergeNotice)
+        XCTAssertNil(vm.saveConflict)
+        guard case .unknown = vm.saveError else {
+            return XCTFail("Expected the save-error alert, got \(String(describing: vm.saveError))")
+        }
+        XCTAssertEqual(recorder.saveCallCount, 1)
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: reference.id).map(\.id), [marker.id])
+    }
+
     func testSaveWhenReadOnlyThrowsDatabaseIsReadOnlyDoesNotEncrypt() async throws {
         var reference = try makeReference()
         reference.isReadOnly = true
@@ -5490,6 +6043,7 @@ final class DatabaseViewModelTests: XCTestCase {
         pendingUploadMarkerCheck: @escaping DatabaseViewModel.PendingUploadMarkerCheck = { reference in
             PendingUploadQueue.listMarkers(for: reference.id).isEmpty == false
         },
+        pendingUploadMergeSource: DatabaseViewModel.PendingUploadMergeSource = .live,
         storedKeyPresenceCheck: @escaping DatabaseViewModel.StoredKeyPresenceCheck = { reference in
             KeychainService.hasStoredKey(for: reference.id, legacyFilename: reference.legacyKeychainFilename)
         },
@@ -5523,6 +6077,7 @@ final class DatabaseViewModelTests: XCTestCase {
             biometricCompositeKeyOperation: biometricCompositeKeyOperation,
             authenticatedCompositeKeyOperation: authenticatedCompositeKeyOperation,
             pendingUploadMarkerCheck: pendingUploadMarkerCheck,
+            pendingUploadMergeSource: pendingUploadMergeSource,
             storedKeyPresenceCheck: storedKeyPresenceCheck,
             storedKeyStoreOperation: storedKeyStoreOperation,
             storedKeyDeleteOperation: storedKeyDeleteOperation,
@@ -5695,6 +6250,58 @@ final class DatabaseViewModelTests: XCTestCase {
             sessionKey: scratchSessionKey,
             kdfPolicy: .mainApp
         )
+    }
+
+    private func makePendingMergeCloudViewModel(
+        reference: DatabaseReference,
+        headData: Data,
+        status: CloudSyncResolution.Status = .downloaded,
+        recorder: PendingMergeSaveRecorder,
+        source: DatabaseViewModel.PendingUploadMergeSource = .live
+    ) throws -> DatabaseViewModel {
+        try makeViewModel(
+            reference: reference,
+            cloudSyncOperation: { reference, _ in
+                CloudSyncResolution(
+                    reference: reference,
+                    localURL: DatabaseListStore.cacheLocation(for: reference),
+                    data: headData,
+                    status: status
+                )
+            },
+            cloudSaveOperation: { draft, _, _, _, _, expectedRev, _ in
+                try recorder.save(draft, expectedRev: expectedRev)
+            },
+            pendingUploadMergeSource: source
+        )
+    }
+
+    /// A conflicted AutoFill marker whose payload lives in its own copy, as
+    /// slice 01 leaves it once the cache has been replaced.
+    @discardableResult
+    private func enqueueConflictedMarker(
+        for reference: DatabaseReference,
+        payload: Data,
+        createdAt: Date = Date(timeIntervalSince1970: 1_000),
+        baseSHA512: Data? = nil,
+        preservingPayload: Bool = true
+    ) throws -> PendingUploadQueue.StoredMarker {
+        let storedMarker = try PendingUploadQueue.enqueue(
+            PendingUploadQueue.Marker(
+                databaseId: reference.id,
+                encryptedBytesCacheURL: "pending-merge-tests/\(UUID().uuidString).kdbx",
+                openTimeSHA512: KDBXCrypto.sha512(payload),
+                expectedRev: nil,
+                createdAt: createdAt,
+                isConflicted: true,
+                baseSHA512: baseSHA512
+            ),
+            notifying: false
+        )
+        if preservingPayload {
+            try PendingUploadQueue.preservePayload(payload, for: [storedMarker])
+        }
+        return storedMarker
     }
 
     private func allEntryTitles(in group: KPGroup) -> [String] {
@@ -5905,6 +6512,105 @@ private final class MergeSaveRecorder: @unchecked Sendable {
         // The last scripted outcome repeats, so an unexpected extra save is
         // visible in the call count rather than trapping.
         return results.count > 1 ? results.removeFirst() : results[0]
+    }
+}
+
+/// A cloud save seam that really encrypts the draft, so tests can reopen what
+/// was "uploaded".
+private final class PendingMergeSaveRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private let header: KDBXParser.Header
+    private let compositeKey: SymmetricKey
+    private let forcedResult: SaveResult?
+    private let onSave: (@Sendable () -> Void)?
+    private var bytes: [Data] = []
+    private var rootGroups: [KPGroup] = []
+    private var revs: [String?] = []
+    private var calls = 0
+
+    init(
+        headerSource: Data,
+        password: String,
+        forcedResult: SaveResult? = nil,
+        onSave: (@Sendable () -> Void)? = nil
+    ) throws {
+        compositeKey = try KDBXCrypto.compositeKey(password: password, keyFileData: nil)
+        header = try KDBXParser.parseWithMetaAndHeader(
+            data: headerSource,
+            compositeKey: compositeKey,
+            sessionKey: SymmetricKey(size: .bits256)
+        ).header
+        self.forcedResult = forcedResult
+        self.onSave = onSave
+    }
+
+    var savedBytes: [Data] {
+        lock.lock()
+        defer { lock.unlock() }
+        return bytes
+    }
+
+    var savedRootGroups: [KPGroup] {
+        lock.lock()
+        defer { lock.unlock() }
+        return rootGroups
+    }
+
+    var expectedRevs: [String?] {
+        lock.lock()
+        defer { lock.unlock() }
+        return revs
+    }
+
+    var saveCallCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return calls
+    }
+
+    func save(_ draft: DatabaseDraft, expectedRev: String?) throws -> SaveResult {
+        onSave?()
+        lock.lock()
+        calls += 1
+        revs.append(expectedRev)
+        lock.unlock()
+        if let forcedResult {
+            return forcedResult
+        }
+        let written = try KDBXWriter.write(
+            rootGroup: draft.rootGroup,
+            meta: draft.meta,
+            compositeKey: compositeKey,
+            header: header,
+            sessionKey: draft.writerSessionKey
+        )
+        lock.lock()
+        bytes.append(written)
+        rootGroups.append(draft.rootGroup)
+        lock.unlock()
+        return .saved(newSHA512: KDBXCrypto.sha512(written))
+    }
+}
+
+private final class ViewModelBox: @unchecked Sendable {
+    weak var viewModel: DatabaseViewModel?
+}
+
+private final class UUIDBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: UUID?
+
+    var value: UUID? {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            return storage
+        }
+        set {
+            lock.lock()
+            storage = newValue
+            lock.unlock()
+        }
     }
 }
 

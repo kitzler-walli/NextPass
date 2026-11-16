@@ -32,6 +32,9 @@ struct KeeForgeApp: App {
 
     init() {
         AutoFillDiagnostics.migrateLegacyLogLocation()
+        #if DEBUG
+        UITestPendingUploadConflictSeed.applyIfRequested()
+        #endif
         #if os(macOS) && KEEFORGE_AUTO_TYPE
         let tracker = AutoTypeTargetTracker()
         _autoTypeTargetTracker = State(initialValue: tracker)
@@ -128,6 +131,13 @@ struct KeeForgeApp: App {
                           databaseIDs.contains(session.databaseReference.id) else { return }
                     Task {
                         await session.refreshAfterExternalSave()
+                    }
+                }
+                listViewModel.onDatabasesConflicted = { databaseIDs in
+                    guard let session = activeViewModel.wrappedValue,
+                          databaseIDs.contains(session.databaseReference.id) else { return }
+                    Task {
+                        await session.resolvePendingUploadConflicts(trigger: .openSession)
                     }
                 }
                 pendingUploadDrainer.startObserving {
@@ -1050,6 +1060,12 @@ struct DatabaseNavigationView: View {
                     if viewModel.isDirty && viewModel.isSaving == false {
                         UnsavedChangesBanner(viewModel: viewModel)
                     }
+
+                    if let banner = viewModel.pendingUploadMergeBanner {
+                        PendingUploadMergeBannerView(banner: banner) {
+                            viewModel.dismissPendingUploadMergeBanner()
+                        }
+                    }
                 }
             }
         }
@@ -1060,6 +1076,7 @@ struct DatabaseNavigationView: View {
             }
         }
         .saveConflictAlert(viewModel: viewModel)
+        .pendingUploadMergeAlert(viewModel: viewModel)
         .onChange(of: viewModel.saveError) { _, newValue in
             if let newValue {
                 presentedSaveError = newValue

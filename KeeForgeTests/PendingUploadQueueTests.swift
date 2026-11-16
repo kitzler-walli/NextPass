@@ -197,6 +197,183 @@ final class PendingUploadQueueTests: XCTestCase {
         XCTAssertTrue(remainingIDs.contains(otherDatabase.id))
     }
 
+    // MARK: - Payload copies
+
+    func test_resolvePayload_returnsMarkerCopyAfterCacheIsReplaced() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+
+        try PendingUploadQueue.preservePayload(payload, for: [storedMarker], environment: environment)
+        try writeCache(Data("remote-bytes".utf8), for: storedMarker)
+
+        let resolved = PendingUploadQueue.resolvePayload(
+            for: storedMarker,
+            backupDirectoryURL: nil,
+            environment: environment
+        )
+        XCTAssertEqual(resolved, payload)
+    }
+
+    func test_resolvePayload_fallsBackToLiveCacheWithoutCopy() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+
+        let resolved = PendingUploadQueue.resolvePayload(
+            for: storedMarker,
+            backupDirectoryURL: nil,
+            environment: environment
+        )
+        XCTAssertEqual(resolved, payload)
+    }
+
+    func test_resolvePayload_findsLegacyConflictedPayloadInBackupDirectoryByHash() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, isConflicted: true, environment: environment)
+        try writeCache(Data("remote-bytes".utf8), for: storedMarker)
+        let backupDirectory = containerURL.appendingPathComponent("backups", isDirectory: true)
+        try FileManager.default.createDirectory(at: backupDirectory, withIntermediateDirectories: true)
+        try Data("older-backup".utf8).write(to: backupDirectory.appendingPathComponent("20260101-000000-000000.kdbx"))
+        try payload.write(to: backupDirectory.appendingPathComponent("20260102-000000-000000.kdbx"))
+        try Data("newer-backup".utf8).write(to: backupDirectory.appendingPathComponent("20260103-000000-000000.kdbx"))
+
+        let resolved = PendingUploadQueue.resolvePayload(
+            for: storedMarker,
+            backupDirectoryURL: backupDirectory,
+            environment: environment
+        )
+        XCTAssertEqual(resolved, payload)
+    }
+
+    func test_resolvePayload_returnsNilWhenNoSourceHashesToPayload() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+        try writeCache(Data("remote-bytes".utf8), for: storedMarker)
+        // A copy that no longer hashes to the payload is never returned.
+        try Data("tampered".utf8).write(to: PendingUploadQueue.payloadCopyURL(for: storedMarker))
+        let backupDirectory = containerURL.appendingPathComponent("backups", isDirectory: true)
+        try FileManager.default.createDirectory(at: backupDirectory, withIntermediateDirectories: true)
+        try Data("unrelated-backup".utf8).write(to: backupDirectory.appendingPathComponent("20260101-000000-000000.kdbx"))
+
+        XCTAssertNil(PendingUploadQueue.resolvePayload(
+            for: storedMarker,
+            backupDirectoryURL: backupDirectory,
+            environment: environment
+        ))
+    }
+
+    func test_preservePayload_writesOneCopyPerCoveringMarkerOnly() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let first = try enqueueMarker(coveringCache: payload, environment: environment)
+        let second = try PendingUploadQueue.enqueue(first.marker, environment: environment)
+        let unrelated = try PendingUploadQueue.enqueue(
+            makeMarker(databaseId: first.marker.databaseId, openTimeSHA512: Data("other-sha".utf8)),
+            environment: environment
+        )
+
+        try PendingUploadQueue.preservePayload(payload, for: [first, second, unrelated], environment: environment)
+
+        XCTAssertEqual(try Data(contentsOf: PendingUploadQueue.payloadCopyURL(for: first)), payload)
+        XCTAssertEqual(try Data(contentsOf: PendingUploadQueue.payloadCopyURL(for: second)), payload)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: unrelated).path))
+        // The copy never shows up as a marker of its own.
+        XCTAssertEqual(PendingUploadQueue.listMarkers(for: first.marker.databaseId, environment: environment).count, 3)
+    }
+
+    func test_preservePayload_writeFailureThrows() throws {
+        var environment = makeEnvironment()
+        environment.writePayloadCopyAtomically = { _, _ in throw CocoaError(.fileWriteOutOfSpace) }
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+
+        XCTAssertThrowsError(try PendingUploadQueue.preservePayload(payload, for: [storedMarker], environment: environment))
+    }
+
+    func test_drop_removesMarkerAndItsPayloadCopy() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+        try PendingUploadQueue.preservePayload(payload, for: [storedMarker], environment: environment)
+        let copyURL = PendingUploadQueue.payloadCopyURL(for: storedMarker)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: copyURL.path))
+
+        try PendingUploadQueue.drop(storedMarker, environment: environment)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storedMarker.fileURL.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: copyURL.path))
+    }
+
+    func test_dropIfPayloadSHA_dropsMarkerAndCopyWhileItStillRecordsThatPayload() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, isConflicted: true, environment: environment)
+        try PendingUploadQueue.preservePayload(payload, for: [storedMarker], environment: environment)
+
+        XCTAssertTrue(PendingUploadQueue.drop(
+            storedMarker,
+            ifPayloadSHA512Is: KDBXCrypto.sha512(payload),
+            environment: environment
+        ))
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storedMarker.fileURL.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: storedMarker).path))
+    }
+
+    func test_dropIfPayloadSHA_keepsAMarkerRewrittenWithAnotherPayload() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        var storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+        storedMarker.marker.openTimeSHA512 = KDBXCrypto.sha512(Data("newer-payload".utf8))
+        _ = try PendingUploadQueue.update(storedMarker, environment: environment)
+
+        XCTAssertFalse(PendingUploadQueue.drop(
+            storedMarker,
+            ifPayloadSHA512Is: KDBXCrypto.sha512(payload),
+            environment: environment
+        ))
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: storedMarker.fileURL.path))
+    }
+
+    func test_dropMarkersWithPayloadSHA_removesPayloadCopies() throws {
+        let environment = makeEnvironment()
+        let payload = Data("autofill-payload".utf8)
+        let storedMarker = try enqueueMarker(coveringCache: payload, environment: environment)
+        try PendingUploadQueue.preservePayload(payload, for: [storedMarker], environment: environment)
+
+        PendingUploadQueue.dropMarkers(
+            withPayloadSHA512: storedMarker.marker.openTimeSHA512,
+            for: storedMarker.marker.databaseId,
+            excluding: nil,
+            environment: environment
+        )
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: storedMarker).path))
+    }
+
+    private func enqueueMarker(
+        coveringCache payload: Data,
+        isConflicted: Bool = false,
+        environment: PendingUploadQueue.Environment
+    ) throws -> PendingUploadQueue.StoredMarker {
+        let storedMarker = try PendingUploadQueue.enqueue(
+            makeMarker(isConflicted: isConflicted, openTimeSHA512: KDBXCrypto.sha512(payload)),
+            environment: environment
+        )
+        try writeCache(payload, for: storedMarker)
+        return storedMarker
+    }
+
+    private func writeCache(_ data: Data, for storedMarker: PendingUploadQueue.StoredMarker) throws {
+        let cacheURL = containerURL.appendingPathComponent(storedMarker.marker.encryptedBytesCacheURL)
+        try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: cacheURL, options: .atomic)
+    }
+
     private func makeEnvironment(
         writeMarkerAtomically: (@Sendable (Data, URL) throws -> Void)? = nil,
         onDarwinNotification: (@Sendable () -> Void)? = nil
@@ -233,6 +410,9 @@ final class PendingUploadQueueTests: XCTestCase {
                     at: url.deletingLastPathComponent(),
                     withIntermediateDirectories: true
                 )
+                try data.write(to: url, options: .atomic)
+            },
+            writePayloadCopyAtomically: { data, url in
                 try data.write(to: url, options: .atomic)
             },
             postDarwinNotification: onDarwinNotification ?? {}

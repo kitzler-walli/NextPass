@@ -124,6 +124,12 @@ struct RegularDatabaseWorkspaceView: View {
                     if viewModel.isDirty && viewModel.isSaving == false {
                         UnsavedChangesBanner(viewModel: viewModel)
                     }
+
+                    if let banner = viewModel.pendingUploadMergeBanner {
+                        PendingUploadMergeBannerView(banner: banner) {
+                            viewModel.dismissPendingUploadMergeBanner()
+                        }
+                    }
                 }
             }
             .disabled(viewModel.isSaving)
@@ -133,6 +139,7 @@ struct RegularDatabaseWorkspaceView: View {
                 }
             }
             .saveConflictAlert(viewModel: viewModel)
+            .pendingUploadMergeAlert(viewModel: viewModel)
     }
 
     @ViewBuilder

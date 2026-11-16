@@ -66,6 +66,10 @@ final class PendingUploadDrainerTests: XCTestCase {
         XCTAssertTrue(recorder.droppedMarkerIDs.isEmpty)
         XCTAssertEqual(recorder.updatedMarkers.count, 1)
         XCTAssertEqual(recorder.updatedMarkers.first?.marker.isConflicted, true)
+        XCTAssertEqual(
+            recorder.preservedPayloads,
+            [PreservedPayload(markerID: storedMarker.id, payload: Data("encrypted-bytes".utf8))]
+        )
     }
 
     func test_drain_payloadShaMismatch_marksConflicted_doesNotPush() async {
@@ -290,6 +294,77 @@ final class PendingUploadDrainerTests: XCTestCase {
         XCTAssertEqual(outcome.conflictDatabaseIDs, [reference.id])
         XCTAssertTrue(recorder.droppedMarkerIDs.isEmpty)
         XCTAssertEqual(recorder.updatedMarkers.map(\.marker.isConflicted), [true])
+        XCTAssertEqual(
+            recorder.preservedPayloads,
+            [PreservedPayload(markerID: storedMarker.id, payload: Data("encrypted-bytes".utf8))]
+        )
+    }
+
+    /// Against the real queue: a conflict leaves the marker its own payload
+    /// copy, and the drain that finally succeeds removes it with the marker.
+    func test_drain_conflictWritesPayloadCopy_successfulDrainRemovesIt() async throws {
+        let containerURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PendingUploadDrainerTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: containerURL) }
+        let queueEnvironment = {
+            var environment = PendingUploadQueue.Environment.live
+            environment.appGroupContainerURL = { containerURL }
+            environment.postDarwinNotification = {}
+            return environment
+        }()
+        let reference = makeCloudReference(rev: "rev-1")
+        let payload = Data("autofill-payload".utf8)
+        let cachePath = "cloud-cache/\(reference.id.uuidString).kdbx"
+        let cacheURL = PendingUploadQueue.resolveAppGroupURL(for: cachePath, environment: queueEnvironment)
+        try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try payload.write(to: cacheURL)
+        let storedMarker = try PendingUploadQueue.enqueue(
+            PendingUploadQueue.Marker(
+                databaseId: reference.id,
+                encryptedBytesCacheURL: cachePath,
+                openTimeSHA512: KDBXCrypto.sha512(payload),
+                expectedRev: "rev-1",
+                createdAt: Date(timeIntervalSince1970: 1_000),
+                baseRev: "rev-1"
+            ),
+            environment: queueEnvironment
+        )
+        let copyURL = PendingUploadQueue.payloadCopyURL(for: storedMarker)
+        let pushCount = Counter()
+        let drainer = PendingUploadDrainer(
+            environment: PendingUploadDrainer.Environment(
+                beginBackgroundTask: { _ in .invalid },
+                endBackgroundTask: { _ in },
+                listMarkers: { databaseId in
+                    PendingUploadQueue.listMarkers(for: databaseId, environment: queueEnvironment)
+                },
+                dropMarker: { try PendingUploadQueue.drop($0, environment: queueEnvironment) },
+                updateMarker: { try PendingUploadQueue.update($0, environment: queueEnvironment) },
+                preservePayload: { payload, marker in
+                    try PendingUploadQueue.preservePayload(payload, for: [marker], environment: queueEnvironment)
+                },
+                resolveReference: { $0 == reference.id ? reference : nil },
+                readBytes: { relativePath in
+                    try Data(contentsOf: PendingUploadQueue.resolveAppGroupURL(for: relativePath, environment: queueEnvironment))
+                },
+                sha512: KDBXCrypto.sha512,
+                pushPendingUpload: { _, _, _ in
+                    pushCount.incrementAndGet() == 1 ? .conflict(remoteRev: "rev-2") : .saved(updatedReference: reference)
+                },
+                applyLocalPendingChange: { _, _, _ in .conflict },
+            )
+        )
+
+        let conflictOutcome = await drainer.drainAll()
+
+        XCTAssertEqual(conflictOutcome.conflictDatabaseIDs, [reference.id])
+        XCTAssertEqual(try Data(contentsOf: copyURL), payload)
+
+        let drainOutcome = await drainer.drainAll()
+
+        XCTAssertEqual(drainOutcome.drainedDatabaseIDs, [reference.id])
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id, environment: queueEnvironment).isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: copyURL.path))
     }
 
     func test_drain_rebasesOnlyWhenPayloadDerivesFromRemoteHead() async {
@@ -529,6 +604,9 @@ final class PendingUploadDrainerTests: XCTestCase {
                 recorder.updatedMarkers.append(marker)
                 return marker
             },
+            preservePayload: { payload, marker in
+                recorder.preservedPayloads.append(PreservedPayload(markerID: marker.id, payload: payload))
+            },
             resolveReference: { databaseId in
                 if let referenceResolver {
                     return referenceResolver(databaseId)
@@ -642,6 +720,12 @@ final class PendingUploadDrainerTests: XCTestCase {
         var updatedMarkers: [PendingUploadQueue.StoredMarker] = []
         var pushedExpectedRevisions: [String?] = []
         var pushedBytes: [Data] = []
+        var preservedPayloads: [PreservedPayload] = []
+    }
+
+    private struct PreservedPayload: Equatable {
+        let markerID: UUID
+        let payload: Data
     }
 
     private final class ReferenceStore: @unchecked Sendable {

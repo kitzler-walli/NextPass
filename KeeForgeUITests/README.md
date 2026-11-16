@@ -60,6 +60,7 @@ macOS UI tests: see `../KeeForgeMacUITests/AGENTS.md`; the accessibility identif
 - `EntryEditEdgeUITests` — password generation, conflict handling, discard prompts, and read-only editing affordances
 - `SaveConflictMergeUITests` — end-to-end "Merge Changes" on a real save conflict: a local title edit conflicts with a genuinely divergent on-disk copy, Merge reports the counted-changes "Changes Merged" summary (`merge-summary.ok`), and both the remote-only entry and the local edit survive with the unsaved-changes banner cleared
 - `SaveConflictMergeDeclineUITests` — the declined-merge path on the `kitchen-sink` fixture: the divergent copy also grows a binary-pool field, so Merge reports "Couldn't Merge Changes" (`merge-failure.ok`), acknowledging it re-presents the conflict alert, and Cancel leaves the unsaved draft and its banner intact
+- `PendingUploadMergeUITests` — merge of a conflicted pending AutoFill upload on unlock: the seeded Dropbox-double database is turned into a conflict (see "Injected Pending-Upload Conflicts"), unlocking shows "AutoFill Change Merged" (`pending-merge-summary.ok`) listing the payload's entry (“Added “AutoFill Payload Entry””, but not the head's), and both the cloud head's entry and the AutoFill payload's entry are listed
 - `KeyFileUITests` — key file selection and picker flows plus visible rejection of malformed XML key data during unlock
 - `DocumentsVaultUITests` — Finder/iTunes File Sharing smoke coverage: a KDBX file seeded into Documents without a reference is auto-registered by the launch `DocumentsVaultScanner` scan and unlocks; a Documents-resident reference whose file is gone shows `database-row.documents-file-missing` and the unlock failure screen's `unlock.remove-missing` → confirm flow removes it from the list. Seeds via the `documents-*` `DatabaseFixture` dispositions (`documents`, `documents-unregistered`, `documents-missing`), which `DatabaseListStore`'s `-ui-testing` bootstrap materializes in the real Documents directory (scrubbing stale top-level `.kdbx` files from prior runs first). Finder replace/rebind edge cases stay unit-tested in `DocumentsVaultScannerTests`
 - `CloudAccountEdgeUITests` — sign-out / disconnected cloud account behavior
@@ -93,7 +94,7 @@ xcodebuild test -project KeeForge.xcodeproj -scheme KeeForge \
 - `UnlockedDatabaseUITests.swift` — `UnlockedDatabaseUITestCase` + `AppSettingsUITestCase` (bases), `UnlockedDatabaseBrowseAndDetailUITests`, `UnlockedDatabaseSearchAndSortUITests`, `RegularWidthWorkspaceUITests`, `AppSettingsUITests`, `EntryIconPickerUITests`, `EntryCustomIconPickerUITests`, `GroupIconPickerUITests`, `EntryHistoryUITests`, `ProtectedCustomFieldUITests`
 - `EntryEditUITests.swift` — `EntryEditUITestCase` (base), `EntryCreateSmokeUITests`, `EntryEditSmokeUITests`, `EntryDeleteSmokeUITests`, `EntryEditEdgeUITests`
 - `EntryDuplicateUITests.swift` — `EntryDuplicateUITests`
-- `CloudSyncUITests.swift` — `CloudSyncBaseUITests` (base), `CloudBrowserSmokeUITests`, `CloudUnlockSmokeUITests`, `CloudAccountEdgeUITests`
+- `CloudSyncUITests.swift` — `CloudSyncBaseUITests` (base, also extended by `PendingUploadMergeUITests.swift`), `CloudBrowserSmokeUITests`, `CloudUnlockSmokeUITests`, `CloudAccountEdgeUITests`
 - `WebDAVSyncUITests.swift` — `WebDAVSyncBaseUITests` (base), `WebDAVAddFlowUITests`, `WebDAVShowAllFilesUITests`, `WebDAVConnectErrorUITests`, `WebDAVSeededUnlockUITests`
 - `NextcloudLoginFlowE2EUITests.swift` — `NextcloudLoginFlowE2EUITests` (real Nextcloud, opt-in)
 - `DatabaseCreationUITests.swift` — `DatabaseCreationUITestCase` (base), `DatabaseCreationCompactUITests`, `DatabaseCreationRegularWidthUITests`
@@ -318,6 +319,10 @@ When a test drives search, sorting, or modal UI, reset back to a known stable st
 Save-conflict flows are driven by a real divergent file, not a fabricated one. Under `-ui-testing`, `UI_TEST_LOCAL_SAVE_CONFLICT_COUNT=<n>` makes `LocalDatabaseSaver` rewrite the database on disk — before it compares hashes — for the first `n` local saves, adding a `UI Test Conflict <n>` entry to the visible root group (`DatabaseListStore.consumeUITestLocalSaveConflictSequence`). The open-time hash check then trips on its own, so the conflict, the remote bytes, and any merge against them are genuine. `UI_TEST_LOCAL_SAVE_CONFLICT_DIVERGES_POOL=1` additionally appends a binary-pool field to that rewritten copy, which is what makes `KDBXMerger` decline with the attachment-pool blocker on a fixture whose entries carry attachments.
 
 Set the count to exactly the number of conflicts a test wants: a merge writes again, and a leftover count would inject a third version into that write instead of letting it land.
+
+## Injected Pending-Upload Conflicts
+
+Under `-ui-testing`, `UI_TEST_PENDING_UPLOAD_CONFLICT_JSON` (`{"password", "baseRev", "headEntryTitle", "payloadEntryTitle"}`) makes `UITestPendingUploadConflictSeed` (`KeeForge/Services/Cloud/`, DEBUG only) rewrite the first seeded cloud database at launch: the Dropbox double serves a copy that gained `headEntryTitle`, while the shared cache, a conflicted marker based on `baseRev`, and the marker's payload copy hold one that gained `payloadEntryTitle`. Pair it with `CloudSyncBaseUITests.seededFileRevision` set to a different rev, so the launch drain's push conflicts instead of uploading the payload and dropping the marker. Both copies are real KDBX files under the fixture password, so the merge on unlock is genuine.
 
 ## Fixtures
 

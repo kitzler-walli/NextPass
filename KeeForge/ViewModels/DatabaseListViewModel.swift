@@ -32,6 +32,9 @@ struct PendingUploadAlert: Identifiable, Equatable, Sendable {
     let kind: Kind
     let title: String
     let message: String
+    /// A conflict on a writable database offers Merge, which opens it: the
+    /// unlock merges the pending upload.
+    var canMerge = false
 
     var id: String {
         "\(databaseId.uuidString)-\(kind)"
@@ -64,6 +67,12 @@ final class DatabaseListViewModel {
     /// Told which databases a drain just wrote, so an open session can show
     /// the AutoFill save it carried.
     var onDatabasesDrained: (@MainActor (Set<UUID>) -> Void)?
+    /// Told which databases a drain found conflicted, so an open session can
+    /// merge the pending upload.
+    var onDatabasesConflicted: (@MainActor (Set<UUID>) -> Void)?
+    /// Set by a Merge action; the list view opens this database, and its
+    /// unlock merges the pending upload.
+    private(set) var mergeOpenRequest: DatabaseReference?
 
     init(pendingUploadDrainer: PendingUploadDrainer = PendingUploadDrainer()) {
         self.pendingUploadDrainer = pendingUploadDrainer
@@ -245,6 +254,24 @@ final class DatabaseListViewModel {
         pendingUploadAlert = nil
     }
 
+    func canMergePendingUploads(for reference: DatabaseReference) -> Bool {
+        hasPendingUploadConflicts(for: reference) && currentReference(for: reference).isReadOnly == false
+    }
+
+    func requestPendingUploadMerge(for reference: DatabaseReference) {
+        pendingUploadAlert = nil
+        mergeOpenRequest = currentReference(for: reference)
+    }
+
+    func consumeMergeOpenRequest() -> DatabaseReference? {
+        defer { mergeOpenRequest = nil }
+        return mergeOpenRequest
+    }
+
+    private func currentReference(for reference: DatabaseReference) -> DatabaseReference {
+        databases.first(where: { $0.id == reference.id }) ?? reference
+    }
+
     // MARK: - AutoFill enablement tip
 
     var shouldShowAutoFillTip: Bool {
@@ -367,6 +394,9 @@ final class DatabaseListViewModel {
         if outcome.drainedDatabaseIDs.isEmpty == false {
             onDatabasesDrained?(outcome.drainedDatabaseIDs)
         }
+        if outcome.conflictDatabaseIDs.isEmpty == false {
+            onDatabasesConflicted?(outcome.conflictDatabaseIDs)
+        }
 
         guard surfaceAlerts else { return }
 
@@ -376,11 +406,15 @@ final class DatabaseListViewModel {
             let conflictIDs = outcome.conflictDatabaseIDs
             guard let conflictedId = preferredDatabaseId.flatMap({ conflictIDs.contains($0) ? $0 : nil })
                 ?? conflictIDs.min(by: { $0.uuidString < $1.uuidString }) else { return }
+            let isReadOnly = databases.first(where: { $0.id == conflictedId })?.isReadOnly ?? false
             pendingUploadAlert = PendingUploadAlert(
                 databaseId: conflictedId,
                 kind: .conflict,
                 title: String(localized: "Pending Upload Conflict"),
-                message: String(localized: "A change saved through AutoFill couldn’t be uploaded because the copy of this database in the cloud changed since. Export a copy of this database to merge it with the cloud version in another KeePass app, or discard the pending upload. NextPass keeps a backup of the discarded change on this device.")
+                message: isReadOnly
+                    ? String(localized: "A change saved through AutoFill couldn’t be saved because this database changed since. Turn off Read-only for this database to merge both changes, or export or discard the pending upload. NextPass keeps a backup of a discarded change on this device.")
+                    : String(localized: "A change saved through AutoFill couldn’t be saved because this database changed since. Merge unlocks the database and combines both changes. You can also export or discard the pending upload. NextPass keeps a backup of a discarded change on this device."),
+                canMerge: isReadOnly == false
             )
             return
         }

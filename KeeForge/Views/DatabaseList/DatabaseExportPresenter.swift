@@ -2,12 +2,15 @@ import SwiftUI
 
 enum DatabaseExportRequest: Identifiable, Equatable {
     case currentCopy(DatabaseReference)
+    case conflictedPendingUpload(DatabaseReference)
     case backup(DatabaseExportService.Backup, DatabaseReference)
 
     var id: String {
         switch self {
         case .currentCopy(let reference):
             "current-copy-\(reference.id.uuidString)"
+        case .conflictedPendingUpload(let reference):
+            "conflicted-pending-upload-\(reference.id.uuidString)"
         case .backup(let backup, let reference):
             "backup-\(reference.id.uuidString)-\(backup.url.lastPathComponent)"
         }
@@ -75,6 +78,8 @@ private struct DatabaseExportPresenter: ViewModifier {
             switch request {
             case .currentCopy(let reference):
                 loaded = try await DatabaseExportService.exportCurrentCopy(for: reference)
+            case .conflictedPendingUpload(let reference):
+                loaded = try await DatabaseExportService.exportConflictedPendingUpload(for: reference)
             case .backup(let backup, let reference):
                 loaded = try await DatabaseExportService.exportBackup(backup, for: reference)
             }

@@ -466,6 +466,7 @@ enum KDBXCompatibilitySupport {
         "group-tags-update-entry",
         "group-tags-update-group",
         "merge-remote-divergence",
+        "merge-autofill-payload",
         "rekey-password-only",
         "rekey-add-keyfile",
         "rekey-remove-keyfile",
@@ -548,6 +549,11 @@ enum KDBXCompatibilitySupport {
         table["merge-remote-divergence"] = [
             .init(entryTitle: mergeAddedEntryTitle, password: mergeAddedPassword),
             .init(entryTitle: "Compat Update Target", password: mergeRemotePassword),
+            .init(entryTitle: "Compat Untouched Entry", password: "untouched-password"),
+        ]
+        table["merge-autofill-payload"] = [
+            .init(entryTitle: autoFillPayloadEntryTitle, password: autoFillPayloadPassword),
+            .init(entryTitle: divergedHeadEntryTitle, password: divergedHeadPassword),
             .init(entryTitle: "Compat Untouched Entry", password: "untouched-password"),
         ]
         // The rekey artifacts are opened with the NEW credentials, so reading
@@ -657,6 +663,7 @@ enum KDBXCompatibilitySupport {
             "group-tags-update-group",
             "keeotp-source-matrix",
             "merge-remote-divergence",
+            "merge-autofill-payload",
             "rekey-password-only",
             "rekey-add-keyfile",
             "rekey-remove-keyfile",
@@ -1402,6 +1409,82 @@ enum KDBXCompatibilitySupport {
         )
     }
 
+    static let autoFillPayloadEntryTitle = "Compat AutoFill Payload Entry"
+    static let autoFillPayloadPassword = "autofill-payload-password"
+    static let divergedHeadEntryTitle = "Compat Diverged Head Entry"
+    static let divergedHeadPassword = "diverged-head-password"
+
+    /// A pending AutoFill upload merged onto a head that moved on since the
+    /// payload's base, the way `DatabaseViewModel.mergePendingUploads()` runs
+    /// it: the head is the local side, and the payload (the base plus the one
+    /// entry AutoFill saved, written and parsed back) is the incoming side.
+    static func mergeAutoFillPayloadScenario() -> Scenario {
+        Scenario(
+            id: "merge-autofill-payload",
+            title: "Merge a pending AutoFill payload onto a diverged head",
+            artifactFileName: "synthetic-rich-merge-autofill-payload.kdbx",
+            expectedSearchTerms: [autoFillPayloadEntryTitle, divergedHeadEntryTitle],
+            expectedGroupPaths: [],
+            makeMergedTree: { loaded in
+                let parentGroupID = TestDatabaseSupport.visibleRootGroupID(in: loaded.rootGroup)
+                func adding(title: String, password: String) throws -> DatabaseDraft {
+                    try DatabaseDraft(rootGroup: loaded.rootGroup, meta: loaded.meta, sessionKey: loaded.sessionKey)
+                        .apply(.createEntry(
+                            parentGroupID: parentGroupID,
+                            draft: EntryDraftPayload(title: title, username: "\(title) user", password: password)
+                        ))
+                }
+                let head = try adding(title: divergedHeadEntryTitle, password: divergedHeadPassword)
+                let payloadDraft = try adding(title: autoFillPayloadEntryTitle, password: autoFillPayloadPassword)
+                let payloadData = try KDBXWriter.write(
+                    rootGroup: payloadDraft.rootGroup,
+                    meta: payloadDraft.meta,
+                    compositeKey: loaded.compositeKey,
+                    header: loaded.header,
+                    sessionKey: payloadDraft.writerSessionKey
+                )
+                let payload = try KDBXParser.parseWithMetaAndHeader(
+                    data: payloadData,
+                    compositeKey: loaded.compositeKey,
+                    sessionKey: loaded.sessionKey
+                )
+                let outcome = try KDBXMerger.merge(
+                    local: KDBXMerger.Side(
+                        rootGroup: head.rootGroup,
+                        meta: head.meta,
+                        binaryPoolFields: loaded.header.innerHeaderBinaryFields
+                    ),
+                    remote: KDBXMerger.Side(
+                        rootGroup: payload.rootGroup,
+                        meta: payload.meta,
+                        binaryPoolFields: payload.header.innerHeaderBinaryFields
+                    ),
+                    sessionKey: loaded.sessionKey
+                )
+                guard case .merged(let merged) = outcome else {
+                    throw MergeScenarioError.declined
+                }
+                XCTAssertEqual(merged.summary.entriesAdded, 1, "merge-autofill-payload: the payload adds one entry")
+                return (merged.rootGroup, merged.meta)
+            },
+            assertChange: { before, after, _ in
+                try assertUnchangedEntries(before: before, after: after)
+                try assertSurvivingGroupsPreserveScalars(before: before, after: after)
+                assertMetaUnchanged(before: before, after: after)
+                XCTAssertEqual(after.entries.count, before.entries.count + 2)
+                XCTAssertEqual(after.groups.count, before.groups.count)
+
+                let payloadEntryID = try XCTUnwrap(after.entryID(titled: autoFillPayloadEntryTitle))
+                let payloadEntry = try XCTUnwrap(after.entries[payloadEntryID])
+                XCTAssertEqual(payloadEntry.password, autoFillPayloadPassword)
+                XCTAssertEqual(payloadEntry.username, "\(autoFillPayloadEntryTitle) user")
+
+                let headEntryID = try XCTUnwrap(after.entryID(titled: divergedHeadEntryTitle))
+                XCTAssertEqual(try XCTUnwrap(after.entries[headEntryID]).password, divergedHeadPassword)
+            }
+        )
+    }
+
     enum MergeScenarioError: Error, CustomStringConvertible {
         case declined
 
@@ -1621,6 +1704,9 @@ enum KDBXCompatibilitySupport {
         )
         descriptors.append(
             ArtifactDescriptor(fixture: .syntheticRich, scenario: mergeRemoteDivergenceScenario())
+        )
+        descriptors.append(
+            ArtifactDescriptor(fixture: .syntheticRich, scenario: mergeAutoFillPayloadScenario())
         )
         descriptors.append(
             ArtifactDescriptor(fixture: .aesBaseline, scenario: rekeyPasswordOnlyScenario())

@@ -65,6 +65,36 @@ enum DatabaseExportService {
         )
     }
 
+    /// The newest conflicted pending upload's own bytes, which the shared
+    /// cache may no longer hold. Falls back to the current copy once no
+    /// conflicted marker remains.
+    static func exportConflictedPendingUpload(
+        for reference: DatabaseReference,
+        now: Date = .now,
+        timeZone: TimeZone = .current
+    ) async throws -> ExportPayload {
+        let payload = try await CoordinatedFileReader.performBlocking(timeout: readTimeout) { () throws -> Data? in
+            guard let storedMarker = PendingUploadQueue.listMarkers(for: reference.id)
+                .last(where: \.marker.isConflicted) else {
+                return nil
+            }
+            guard let payload = PendingUploadQueue.resolvePayload(
+                for: storedMarker,
+                backupDirectoryURL: DatabaseListStore.databaseBackupDirectoryURL(for: reference)
+            ) else {
+                throw DatabaseExportError.readFailed
+            }
+            return payload
+        }
+        guard let payload else {
+            return try await exportCurrentCopy(for: reference, now: now, timeZone: timeZone)
+        }
+        return ExportPayload(
+            data: payload,
+            suggestedFilename: currentCopyFilename(for: reference, date: now, timeZone: timeZone)
+        )
+    }
+
     static func backups(for reference: DatabaseReference) -> [Backup] {
         DatabaseListStore.recentBackups(for: reference).map { url in
             Backup(url: url, createdAt: backupDate(fromFilename: url.lastPathComponent))

@@ -384,8 +384,8 @@ final class CloudSyncCoordinatorTests: XCTestCase {
         )
         let pendingBytes = Data("unuploaded-autofill-bytes".utf8)
         try DatabaseListStore.cacheDatabaseCopy(pendingBytes, for: reference)
-        _ = try PendingUploadQueue.enqueue(
-            makeMarker(databaseId: reference.id, openTimeSHA512: KDBXCrypto.sha512(pendingBytes))
+        let storedMarker = try PendingUploadQueue.enqueue(
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(pendingBytes))
         )
 
         let provider = MockCloudProvider()
@@ -408,6 +408,108 @@ final class CloudSyncCoordinatorTests: XCTestCase {
             try Data(contentsOf: DatabaseListStore.cacheLocation(for: reference)),
             Data("fresh-cloud-copy".utf8)
         )
+        XCTAssertEqual(backupContents(for: reference), [pendingBytes])
+        XCTAssertEqual(
+            try KDBXCrypto.sha512(Data(contentsOf: PendingUploadQueue.payloadCopyURL(for: storedMarker))),
+            storedMarker.marker.openTimeSHA512
+        )
+    }
+
+    func testSyncDownloadKeepsCacheWhenPayloadCopyCannotBeWritten() async throws {
+        let reference = makeCloudReference(
+            remoteContentHash: "old-hash",
+            remoteModifiedAt: Date(timeIntervalSince1970: 100)
+        )
+        let pendingBytes = Data("unuploaded-autofill-bytes".utf8)
+        try DatabaseListStore.cacheDatabaseCopy(pendingBytes, for: reference)
+        let storedMarker = try PendingUploadQueue.enqueue(
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(pendingBytes))
+        )
+        // A non-empty directory where the copy belongs makes its write fail.
+        let blockedCopyURL = PendingUploadQueue.payloadCopyURL(for: storedMarker)
+        try FileManager.default.createDirectory(at: blockedCopyURL, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: blockedCopyURL.appendingPathComponent("blocker"))
+
+        let provider = MockCloudProvider()
+        provider.metadataResult = .success(
+            CloudFileMetadata(
+                modifiedDate: Date(timeIntervalSince1970: 200),
+                contentHash: "new-hash",
+                size: 128
+            )
+        )
+        provider.downloadedData = Data("fresh-cloud-copy".utf8)
+
+        let resolution = try await CloudSyncCoordinator.syncIfNeededForOpen(
+            reference: reference,
+            providerResolver: { _ in provider }
+        )
+
+        XCTAssertNotEqual(resolution.status, .downloaded)
+        XCTAssertEqual(try Data(contentsOf: DatabaseListStore.cacheLocation(for: reference)), pendingBytes)
+        XCTAssertEqual(backupContents(for: reference), [])
+    }
+
+    func testDiscardAfterSyncDownBacksUpPayloadOnceAndRemovesMarkerAndCopy() async throws {
+        let reference = makeCloudReference(
+            remoteContentHash: "old-hash",
+            remoteModifiedAt: Date(timeIntervalSince1970: 100)
+        )
+        let pendingBytes = Data("unuploaded-autofill-bytes".utf8)
+        try DatabaseListStore.cacheDatabaseCopy(pendingBytes, for: reference)
+        let storedMarker = try PendingUploadQueue.enqueue(
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(pendingBytes), isConflicted: true)
+        )
+        let provider = MockCloudProvider()
+        provider.metadataResult = .success(
+            CloudFileMetadata(
+                modifiedDate: Date(timeIntervalSince1970: 200),
+                contentHash: "new-hash",
+                size: 128
+            )
+        )
+        provider.downloadedData = Data("fresh-cloud-copy".utf8)
+        _ = try await CloudSyncCoordinator.syncIfNeededForOpen(
+            reference: reference,
+            providerResolver: { _ in provider }
+        )
+        // The rotating backup can be pruned away; the marker's copy cannot.
+        try FileManager.default.removeItem(at: DatabaseListStore.databaseBackupDirectoryURL(for: reference))
+
+        let discardedCount = await CloudSyncCoordinator.discardConflictedPendingUploads(for: reference)
+
+        XCTAssertEqual(discardedCount, 1)
+        XCTAssertEqual(backupContents(for: reference), [pendingBytes])
+        XCTAssertTrue(PendingUploadQueue.listMarkers(for: reference.id).isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: PendingUploadQueue.payloadCopyURL(for: storedMarker).path))
+    }
+
+    func testDiscardDoesNotDuplicateAPayloadAlreadyInTheBackupDirectory() async throws {
+        let reference = makeCloudReference(
+            remoteContentHash: "old-hash",
+            remoteModifiedAt: Date(timeIntervalSince1970: 100)
+        )
+        let pendingBytes = Data("unuploaded-autofill-bytes".utf8)
+        try DatabaseListStore.cacheDatabaseCopy(pendingBytes, for: reference)
+        _ = try PendingUploadQueue.enqueue(
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(pendingBytes), isConflicted: true)
+        )
+        let provider = MockCloudProvider()
+        provider.metadataResult = .success(
+            CloudFileMetadata(
+                modifiedDate: Date(timeIntervalSince1970: 200),
+                contentHash: "new-hash",
+                size: 128
+            )
+        )
+        provider.downloadedData = Data("fresh-cloud-copy".utf8)
+        _ = try await CloudSyncCoordinator.syncIfNeededForOpen(
+            reference: reference,
+            providerResolver: { _ in provider }
+        )
+
+        _ = await CloudSyncCoordinator.discardConflictedPendingUploads(for: reference)
+
         XCTAssertEqual(backupContents(for: reference), [pendingBytes])
     }
 
@@ -444,8 +546,8 @@ final class CloudSyncCoordinatorTests: XCTestCase {
         let reference = makeCloudReference(remoteContentHash: nil, remoteModifiedAt: nil)
         let autoFillBytes = Data("interleaved-autofill-bytes".utf8)
         try DatabaseListStore.cacheDatabaseCopy(autoFillBytes, for: reference)
-        _ = try PendingUploadQueue.enqueue(
-            makeMarker(databaseId: reference.id, openTimeSHA512: KDBXCrypto.sha512(autoFillBytes))
+        let storedMarker = try PendingUploadQueue.enqueue(
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(autoFillBytes))
         )
 
         let uploadedBytes = Data("app-save-uploaded-bytes".utf8)
@@ -460,6 +562,7 @@ final class CloudSyncCoordinatorTests: XCTestCase {
             uploadedBytes
         )
         XCTAssertEqual(backupContents(for: reference), [autoFillBytes])
+        XCTAssertEqual(try Data(contentsOf: PendingUploadQueue.payloadCopyURL(for: storedMarker)), autoFillBytes)
     }
 
     func testApplyUploadedBytesSkipsBackupWhenCacheAlreadyHoldsUploadedBytes() throws {
@@ -470,7 +573,7 @@ final class CloudSyncCoordinatorTests: XCTestCase {
         let uploadedBytes = Data("drained-bytes".utf8)
         try DatabaseListStore.cacheDatabaseCopy(uploadedBytes, for: reference)
         _ = try PendingUploadQueue.enqueue(
-            makeMarker(databaseId: reference.id, openTimeSHA512: KDBXCrypto.sha512(uploadedBytes))
+            makeMarker(for: reference, openTimeSHA512: KDBXCrypto.sha512(uploadedBytes))
         )
 
         _ = try CloudSyncCoordinator.applyUploadedBytesAfterSave(
@@ -512,13 +615,13 @@ final class CloudSyncCoordinatorTests: XCTestCase {
         try DatabaseListStore.cacheDatabaseCopy(strandedBytes, for: reference)
         _ = try PendingUploadQueue.enqueue(
             makeMarker(
-                databaseId: reference.id,
+                for: reference,
                 openTimeSHA512: KDBXCrypto.sha512(strandedBytes),
                 isConflicted: true
             )
         )
         let healthyMarker = try PendingUploadQueue.enqueue(
-            makeMarker(databaseId: reference.id, openTimeSHA512: Data("other-sha".utf8))
+            makeMarker(for: reference, openTimeSHA512: Data("other-sha".utf8))
         )
 
         let discardedCount = await CloudSyncCoordinator.discardConflictedPendingUploads(for: reference)
@@ -541,7 +644,7 @@ final class CloudSyncCoordinatorTests: XCTestCase {
         try DatabaseListStore.cacheDatabaseCopy(Data("current-cache-bytes".utf8), for: reference)
         _ = try PendingUploadQueue.enqueue(
             makeMarker(
-                databaseId: reference.id,
+                for: reference,
                 openTimeSHA512: Data("vanished-payload-sha".utf8),
                 isConflicted: true
             )
@@ -555,13 +658,15 @@ final class CloudSyncCoordinatorTests: XCTestCase {
     }
 
     private func makeMarker(
-        databaseId: UUID,
+        for reference: DatabaseReference,
         openTimeSHA512: Data,
         isConflicted: Bool = false
-    ) -> PendingUploadQueue.Marker {
+    ) throws -> PendingUploadQueue.Marker {
         PendingUploadQueue.Marker(
-            databaseId: databaseId,
-            encryptedBytesCacheURL: "cloud-cache/\(databaseId.uuidString).kdbx",
+            databaseId: reference.id,
+            encryptedBytesCacheURL: try PendingUploadQueue.makeRelativeAppGroupPath(
+                for: DatabaseListStore.cacheLocation(for: reference)
+            ),
             openTimeSHA512: openTimeSHA512,
             expectedRev: "rev-1",
             createdAt: Date(timeIntervalSince1970: 1_000),

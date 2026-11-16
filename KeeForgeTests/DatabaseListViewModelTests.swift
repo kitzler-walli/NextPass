@@ -513,6 +513,70 @@ final class DatabaseListViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.pendingUploadAlert?.databaseId, reference.id)
     }
 
+    func testConflictAlertMergeActionRequestsOpeningThatDatabase() async throws {
+        let reference = makeCloudReference()
+        let viewModel = DatabaseListViewModel(
+            pendingUploadDrainer: makeDrainer(
+                markers: [makeStoredMarker(databaseId: reference.id)],
+                reference: reference,
+                pushPendingUpload: { _, _, _ in .conflict(remoteRev: "rev-2") }
+            )
+        )
+
+        await viewModel.pushPendingChanges(for: reference)
+        let alert = try XCTUnwrap(viewModel.pendingUploadAlert)
+        XCTAssertTrue(alert.canMerge)
+        XCTAssertFalse(alert.message.contains("another KeePass app"))
+
+        viewModel.requestPendingUploadMerge(for: reference)
+
+        XCTAssertNil(viewModel.pendingUploadAlert)
+        XCTAssertEqual(viewModel.mergeOpenRequest?.id, reference.id)
+        XCTAssertEqual(viewModel.consumeMergeOpenRequest()?.id, reference.id)
+        XCTAssertNil(viewModel.mergeOpenRequest)
+    }
+
+    func testConflictAlertForReadOnlyDatabaseExplainsAndOffersNoMerge() async throws {
+        var reference = makeCloudReference()
+        reference.isReadOnly = true
+        DatabaseListStore.update(reference)
+        let viewModel = DatabaseListViewModel(
+            pendingUploadDrainer: makeDrainer(
+                markers: [makeStoredMarker(databaseId: reference.id)],
+                reference: reference,
+                pushPendingUpload: { _, _, _ in .conflict(remoteRev: "rev-2") }
+            )
+        )
+
+        await viewModel.pushPendingChanges(for: reference)
+
+        let alert = try XCTUnwrap(viewModel.pendingUploadAlert)
+        XCTAssertEqual(alert.kind, .conflict)
+        XCTAssertFalse(alert.canMerge)
+        XCTAssertEqual(
+            alert.message,
+            String(localized: "A change saved through AutoFill couldn’t be saved because this database changed since. Turn off Read-only for this database to merge both changes, or export or discard the pending upload. NextPass keeps a backup of a discarded change on this device.")
+        )
+        XCTAssertFalse(viewModel.canMergePendingUploads(for: reference))
+    }
+
+    func testDrainReportsConflictedDatabasesToTheOpenSessionHook() async {
+        let reference = makeCloudReference()
+        let viewModel = DatabaseListViewModel(
+            pendingUploadDrainer: makeDrainer(
+                markers: [makeStoredMarker(databaseId: reference.id)],
+                reference: reference,
+                pushPendingUpload: { _, _, _ in .conflict(remoteRev: "rev-2") }
+            )
+        )
+        var reported: [Set<UUID>] = []
+        viewModel.onDatabasesConflicted = { reported.append($0) }
+
+        await viewModel.drainPendingUploadsOnAppActive()
+
+        XCTAssertEqual(reported, [[reference.id]])
+    }
+
     func testAppActiveDrainStaysSilentOnConflict() async {
         let reference = makeCloudReference()
         let viewModel = DatabaseListViewModel(
@@ -645,6 +709,7 @@ final class DatabaseListViewModelTests: XCTestCase {
                 listMarkers: { _ in markers },
                 dropMarker: { _ in },
                 updateMarker: { $0 },
+                preservePayload: { _, _ in },
                 resolveReference: { $0 == reference.id ? reference : nil },
                 readBytes: { _ in Data("encrypted-bytes".utf8) },
                 sha512: { _ in Data("open-sha".utf8) },

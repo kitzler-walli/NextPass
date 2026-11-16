@@ -37,6 +37,7 @@ final class PendingUploadDrainer {
         var listMarkers: @Sendable (UUID?) -> [PendingUploadQueue.StoredMarker]
         var dropMarker: @Sendable (PendingUploadQueue.StoredMarker) throws -> Void
         var updateMarker: @Sendable (PendingUploadQueue.StoredMarker) throws -> PendingUploadQueue.StoredMarker
+        var preservePayload: @Sendable (Data, PendingUploadQueue.StoredMarker) throws -> Void
         var resolveReference: @Sendable (UUID) -> DatabaseReference?
         var readBytes: @Sendable (String) throws -> Data
         var sha512: @Sendable (Data) -> Data
@@ -56,6 +57,9 @@ final class PendingUploadDrainer {
             },
             updateMarker: { marker in
                 try PendingUploadQueue.update(marker)
+            },
+            preservePayload: { payload, marker in
+                try PendingUploadQueue.preservePayload(payload, for: [marker])
             },
             resolveReference: { databaseId in
                 DatabaseListStore.databases.first(where: { $0.id == databaseId })
@@ -205,6 +209,10 @@ final class PendingUploadDrainer {
             // payload (rev-tracking ones). Surface it as a conflict instead.
             if let rekeyedAt = reference.lastMasterKeyChangeAt,
                storedMarker.marker.createdAt < rekeyedAt {
+                if let cachedBytes = try? environment.readBytes(storedMarker.marker.encryptedBytesCacheURL),
+                   environment.sha512(cachedBytes) == storedMarker.marker.openTimeSHA512 {
+                    try? environment.preservePayload(cachedBytes, storedMarker)
+                }
                 storedMarker.marker.isConflicted = true
                 _ = try? environment.updateMarker(storedMarker)
                 outcome.conflictDatabaseIDs.insert(reference.id)
@@ -250,6 +258,7 @@ final class PendingUploadDrainer {
                         outcome.drainedDatabaseIDs.insert(reference.id)
                         uploadedPayloadSHAs[reference.id, default: []].insert(storedMarker.marker.openTimeSHA512)
                     case .conflict:
+                        try? environment.preservePayload(encryptedBytes, storedMarker)
                         storedMarker.marker.isConflicted = true
                         _ = try? environment.updateMarker(storedMarker)
                         outcome.conflictDatabaseIDs.insert(reference.id)
@@ -296,6 +305,7 @@ final class PendingUploadDrainer {
                             continue
                         }
 
+                        try? environment.preservePayload(encryptedBytes, storedMarker)
                         storedMarker.marker.isConflicted = true
                         _ = try? environment.updateMarker(storedMarker)
                         outcome.conflictDatabaseIDs.insert(reference.id)

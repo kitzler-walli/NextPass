@@ -90,6 +90,7 @@ enum PendingUploadQueue {
         var encodeMarker: @Sendable (Marker) throws -> Data
         var decodeMarker: @Sendable (Data) throws -> Marker
         var writeMarkerAtomically: @Sendable (Data, URL) throws -> Void
+        var writePayloadCopyAtomically: @Sendable (Data, URL) throws -> Void
         var postDarwinNotification: @Sendable () -> Void
 
         static let live = Environment(
@@ -126,6 +127,9 @@ enum PendingUploadQueue {
             },
             writeMarkerAtomically: { data, url in
                 try writeAtomicallyAndDurably(data, to: url)
+            },
+            writePayloadCopyAtomically: { data, url in
+                try writeAtomicallyAndDurably(data, to: url, completeFileProtection: true)
             },
             postDarwinNotification: {
                 let name = CFNotificationName(PendingUploadQueue.notificationName as CFString)
@@ -211,7 +215,27 @@ enum PendingUploadQueue {
     }
 
     static func drop(_ storedMarker: StoredMarker, environment: Environment) throws {
+        // Marker first: a marker whose copy is gone may have lost its only
+        // payload, while a stray copy costs nothing.
         try environment.removeItem(storedMarker.fileURL)
+        try? environment.removeItem(payloadCopyURL(for: storedMarker))
+    }
+
+    /// Drops the marker only while its file still records `payloadSHA512`, so
+    /// a marker rewritten since the caller listed it survives. Returns whether
+    /// it was dropped.
+    @discardableResult
+    static func drop(
+        _ storedMarker: StoredMarker,
+        ifPayloadSHA512Is payloadSHA512: Data,
+        environment: Environment = .live
+    ) -> Bool {
+        guard let data = try? environment.readData(storedMarker.fileURL),
+              let current = try? environment.decodeMarker(data),
+              current.openTimeSHA512 == payloadSHA512 else {
+            return false
+        }
+        return (try? drop(storedMarker, environment: environment)) != nil
     }
 
     static func update(_ storedMarker: StoredMarker) throws -> StoredMarker {
@@ -267,6 +291,78 @@ enum PendingUploadQueue {
         where storedMarker.id != excludedMarkerID && storedMarker.marker.openTimeSHA512 == payloadSHA512 {
             try? drop(storedMarker, environment: environment)
         }
+    }
+
+    // MARK: - Payload copies
+
+    /// The marker's own copy of its payload, beside the marker file. The
+    /// shared cache is replaced by sync-downs and app saves; this copy is not.
+    static func payloadCopyURL(for storedMarker: StoredMarker) -> URL {
+        storedMarker.fileURL.deletingPathExtension().appendingPathExtension("payload")
+    }
+
+    /// Writes `bytes` into the payload copy of every marker in `storedMarkers`
+    /// whose payload they are. Callers about to replace the shared cache must
+    /// not proceed when this throws.
+    static func preservePayload(
+        _ bytes: Data,
+        for storedMarkers: [StoredMarker],
+        environment: Environment = .live
+    ) throws {
+        let payloadSHA512 = KDBXCrypto.sha512(bytes)
+        for storedMarker in storedMarkers where storedMarker.marker.openTimeSHA512 == payloadSHA512 {
+            let copyURL = payloadCopyURL(for: storedMarker)
+            if let existing = try? environment.readData(copyURL),
+               KDBXCrypto.sha512(existing) == payloadSHA512 {
+                continue
+            }
+            try environment.writePayloadCopyAtomically(bytes, copyURL)
+            // A drop that ran between listing and this write would strand it.
+            if !FileManager.default.fileExists(atPath: storedMarker.fileURL.path) {
+                try? environment.removeItem(copyURL)
+            }
+        }
+    }
+
+    /// The marker's payload from the first source that hashes to its recorded
+    /// payload SHA: its own copy, the shared cache, then `backupDirectoryURL`
+    /// (markers conflicted before payload copies existed only survive there).
+    static func resolvePayload(
+        for storedMarker: StoredMarker,
+        backupDirectoryURL: URL?,
+        environment: Environment = .live
+    ) -> Data? {
+        let payloadSHA512 = storedMarker.marker.openTimeSHA512
+        func matching(_ url: URL) -> Data? {
+            guard let data = try? environment.readData(url), KDBXCrypto.sha512(data) == payloadSHA512 else {
+                return nil
+            }
+            return data
+        }
+
+        if let data = matching(payloadCopyURL(for: storedMarker)) {
+            return data
+        }
+        if let data = matching(resolveAppGroupURL(for: storedMarker.marker.encryptedBytesCacheURL, environment: environment)) {
+            return data
+        }
+        guard let backupDirectoryURL else { return nil }
+        return backedUpPayload(withSHA512: payloadSHA512, in: backupDirectoryURL, environment: environment)
+    }
+
+    /// The newest file in `backupDirectoryURL` hashing to `payloadSHA512`.
+    static func backedUpPayload(
+        withSHA512 payloadSHA512: Data,
+        in backupDirectoryURL: URL,
+        environment: Environment = .live
+    ) -> Data? {
+        guard let backupURLs = try? environment.listDirectory(backupDirectoryURL) else { return nil }
+        for backupURL in backupURLs.sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
+            if let data = try? environment.readData(backupURL), KDBXCrypto.sha512(data) == payloadSHA512 {
+                return data
+            }
+        }
+        return nil
     }
 
     static func removeAllMarkers(for databaseId: UUID) throws {
@@ -334,7 +430,11 @@ enum PendingUploadQueue {
     }
 }
 
-private func writeAtomicallyAndDurably(_ data: Data, to destinationURL: URL) throws {
+private func writeAtomicallyAndDurably(
+    _ data: Data,
+    to destinationURL: URL,
+    completeFileProtection: Bool = false
+) throws {
     let fileManager = FileManager.default
     let directoryURL = destinationURL.deletingLastPathComponent()
     try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
@@ -368,6 +468,12 @@ private func writeAtomicallyAndDurably(_ data: Data, to destinationURL: URL) thr
             throw POSIXError(.EIO)
         }
     }
+
+    #if os(iOS)
+    if completeFileProtection {
+        try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: tempURL.path)
+    }
+    #endif
 
     if rename(tempURL.path, destinationURL.path) != 0 {
         throw POSIXError(.EIO)

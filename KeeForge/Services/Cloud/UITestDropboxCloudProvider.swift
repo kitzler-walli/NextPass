@@ -93,7 +93,7 @@ final class UITestDropboxCloudProvider: CloudProvider, @unchecked Sendable {
             throw error
         }
 
-        guard let data = payload.data(for: fileId) else {
+        guard let data = Self.fileData(for: fileId, in: payload) else {
             throw CloudProviderError.fileNotFound
         }
 
@@ -119,7 +119,7 @@ final class UITestDropboxCloudProvider: CloudProvider, @unchecked Sendable {
             throw CloudProviderError.fileNotFound
         }
 
-        let fileData = payload.data(for: fileId)
+        let fileData = Self.fileData(for: fileId, in: payload)
         return CloudFileMetadata(
             modifiedDate: file.modifiedDate ?? Date(timeIntervalSince1970: 0),
             contentHash: payload.contentHashByFileID[fileId],
@@ -229,6 +229,15 @@ final class UITestDropboxCloudProvider: CloudProvider, @unchecked Sendable {
 
             return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
         }
+    }
+
+    /// The file as the payload seeds it, before any seed rewrites it.
+    static func seededFileData(for fileId: String) -> Data? {
+        try? currentPayload().data(for: fileId)
+    }
+
+    private static func fileData(for fileId: String, in payload: Payload) -> Data? {
+        UITestPendingUploadConflictSeed.headData(forFileID: fileId) ?? payload.data(for: fileId)
     }
 
     private static func currentPayload() throws -> Payload {

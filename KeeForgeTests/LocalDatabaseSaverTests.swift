@@ -731,7 +731,7 @@ final class LocalDatabaseSaverTests: XCTestCase {
         let reference = try TestDatabaseSupport.makeReference(for: databaseURL)
         let pendingPayload = Data("autofill-payload".utf8)
         try DatabaseListStore.cacheDatabaseCopy(pendingPayload, for: reference)
-        _ = try PendingUploadQueue.enqueue(
+        let storedMarker = try PendingUploadQueue.enqueue(
             PendingUploadQueue.Marker(
                 databaseId: reference.id,
                 encryptedBytesCacheURL: PendingUploadQueue.makeRelativeAppGroupPath(
@@ -752,6 +752,11 @@ final class LocalDatabaseSaverTests: XCTestCase {
             includingPropertiesForKeys: nil
         )
         XCTAssertEqual(try backups.map { try Data(contentsOf: $0) }, [pendingPayload])
+        XCTAssertEqual(try Data(contentsOf: PendingUploadQueue.payloadCopyURL(for: storedMarker)), pendingPayload)
+        XCTAssertEqual(
+            PendingUploadQueue.resolvePayload(for: storedMarker, backupDirectoryURL: nil),
+            pendingPayload
+        )
     }
 
     private func makeDivergedDatabaseData(from databaseURL: URL) throws -> Data {

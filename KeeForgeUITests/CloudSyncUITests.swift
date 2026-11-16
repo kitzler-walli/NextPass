@@ -11,6 +11,8 @@ class CloudSyncBaseUITests: KeeForgeUITestCase {
     }
 
     var seedsCloudDatabaseOnLaunch: Bool { false }
+    /// The rev the mock reports for the seeded file; nil reports none.
+    var seededFileRevision: String? { nil }
 
     override func configureLaunch(app: XCUIApplication) throws {
         let payload = try makeMockDropboxPayload()
@@ -62,6 +64,7 @@ class CloudSyncBaseUITests: KeeForgeUITestCase {
                 fileID: databaseData.base64EncodedString()
             ],
             contentHashByFileID: [:],
+            revByFileID: seededFileRevision.map { [fileID: $0] },
             authenticateError: nil,
             listError: nil,
             metadataError: nil,
@@ -118,6 +121,7 @@ private struct MockDropboxPayload: Encodable {
     let directories: [MockCloudDirectory]
     let fileContentsByID: [String: String]
     let contentHashByFileID: [String: String]
+    let revByFileID: [String: String]?
     let authenticateError: String?
     let listError: String?
     let metadataError: String?

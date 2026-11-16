@@ -680,6 +680,46 @@
         }
       }
     },
+    "%@ NextPass will try to merge the change saved through AutoFill again the next time you unlock this database." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ NextPass versucht erneut, die über AutoFill gespeicherte Änderung zusammenzuführen, wenn Sie diese Datenbank das nächste Mal entsperren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ NextPass volverá a intentar combinar el cambio guardado mediante el autorrelleno la próxima vez que desbloquee esta base de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ NextPass réessaiera de fusionner la modification enregistrée via le remplissage automatique la prochaine fois que vous déverrouillerez cette base de données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 次回このデータベースをロック解除したときに、NextPass は自動入力で保存された変更のマージを再試行します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 下次解锁此数据库时，NextPass 会再次尝试合并通过自动填充保存的更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 下次解鎖此資料庫時，NextPass 會再次嘗試合併透過自動填寫儲存的變更。"
+          }
+        }
+      }
+    },
     "%@ rounds" : {
       "localizations" : {
         "de" : {
@@ -1608,42 +1648,122 @@
         }
       }
     },
-    "A change saved through AutoFill couldn’t be uploaded because the copy of this database in the cloud changed since. Export a copy of this database to merge it with the cloud version in another KeePass app, or discard the pending upload. NextPass keeps a backup of the discarded change on this device." : {
+    "A change saved through AutoFill couldn’t be saved because this database changed since. Merge unlocks the database and combines both changes. You can also export or discard the pending upload. NextPass keeps a backup of a discarded change on this device." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine über AutoFill gespeicherte Änderung konnte nicht hochgeladen werden, weil die Kopie dieser Datenbank in der Cloud seitdem geändert wurde. Exportieren Sie eine Kopie dieser Datenbank, um sie in einer anderen KeePass-App mit der Cloud-Version zusammenzuführen, oder verwerfen Sie den ausstehenden Upload. NextPass behält eine Sicherungskopie der verworfenen Änderung auf diesem Gerät."
+            "value" : "Eine über AutoFill gespeicherte Änderung konnte nicht gesichert werden, weil diese Datenbank seitdem geändert wurde. „Zusammenführen“ entsperrt die Datenbank und vereint beide Änderungen. Sie können den ausstehenden Upload auch exportieren oder verwerfen. NextPass behält eine Sicherungskopie einer verworfenen Änderung auf diesem Gerät."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un cambio guardado mediante el autorrelleno no se pudo cargar porque la copia de esta base de datos en la nube cambió desde entonces. Exporte una copia de esta base de datos para combinarla con la versión de la nube en otra app de KeePass, o descarte la carga pendiente. NextPass conserva una copia de seguridad del cambio descartado en este dispositivo."
+            "value" : "Un cambio guardado mediante el autorrelleno no se pudo guardar porque esta base de datos cambió desde entonces. «Combinar» desbloquea la base de datos y une ambos cambios. También puede exportar o descartar la carga pendiente. NextPass conserva una copia de seguridad de un cambio descartado en este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une modification enregistrée via le remplissage automatique n'a pas pu être envoyée, car la copie de cette base de données dans le cloud a changé depuis. Exportez une copie de cette base de données pour la fusionner avec la version du cloud dans une autre app KeePass, ou ignorez l'envoi en attente. NextPass conserve une sauvegarde de la modification ignorée sur cet appareil."
+            "value" : "Une modification enregistrée via le remplissage automatique n'a pas pu être enregistrée, car cette base de données a changé depuis. « Fusionner » déverrouille la base de données et combine les deux modifications. Vous pouvez aussi exporter ou ignorer l'envoi en attente. NextPass conserve une sauvegarde d'une modification ignorée sur cet appareil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動入力で保存された変更をアップロードできませんでした。その後にクラウド上のこのデータベースのコピーが変更されたためです。このデータベースのコピーを書き出して他の KeePass App でクラウド版とマージするか、保留中のアップロードを破棄してください。破棄した変更のバックアップは、このデバイスに保持されます。"
+            "value" : "自動入力で保存された変更を保存できませんでした。その後にこのデータベースが変更されたためです。「マージ」を選ぶとデータベースをロック解除して両方の変更をまとめます。保留中のアップロードを書き出すか破棄することもできます。破棄した変更のバックアップは、このデバイスに保持されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通过自动填充保存的更改无法上传，因为此数据库在云端的副本此后已发生变化。请导出此数据库的副本，在其他 KeePass App 中将其与云端版本合并，或放弃待处理的上传。NextPass 会在此设备上保留已放弃更改的备份。"
+            "value" : "通过自动填充保存的更改无法保存，因为此数据库此后已发生变化。“合并”会解锁数据库并合并两处更改。你也可以导出或放弃待处理的上传。NextPass 会在此设备上保留已放弃更改的备份。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透過自動填寫儲存的變更無法上傳，因為此資料庫在雲端的副本此後已變更。請匯出此資料庫的副本，在其他 KeePass App 中將其與雲端版本合併，或捨棄待處理的上傳。NextPass 會在此裝置上保留已捨棄變更的備份。"
+            "value" : "透過自動填寫儲存的變更無法儲存，因為此資料庫此後已變更。「合併」會解鎖資料庫並合併兩處變更。你也可以匯出或捨棄待處理的上傳。NextPass 會在此裝置上保留已捨棄變更的備份。"
+          }
+        }
+      }
+    },
+    "A change saved through AutoFill couldn’t be saved because this database changed since. Turn off Read-only for this database to merge both changes, or export or discard the pending upload. NextPass keeps a backup of a discarded change on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine über AutoFill gespeicherte Änderung konnte nicht gesichert werden, weil diese Datenbank seitdem geändert wurde. Deaktivieren Sie „Schreibgeschützt“ für diese Datenbank, um beide Änderungen zusammenzuführen, oder exportieren oder verwerfen Sie den ausstehenden Upload. NextPass behält eine Sicherungskopie einer verworfenen Änderung auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cambio guardado mediante el autorrelleno no se pudo guardar porque esta base de datos cambió desde entonces. Desactive «Solo lectura» para esta base de datos para combinar ambos cambios, o exporte o descarte la carga pendiente. NextPass conserva una copia de seguridad de un cambio descartado en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une modification enregistrée via le remplissage automatique n'a pas pu être enregistrée, car cette base de données a changé depuis. Désactivez « Lecture seule » pour cette base de données afin de fusionner les deux modifications, ou exportez ou ignorez l'envoi en attente. NextPass conserve une sauvegarde d'une modification ignorée sur cet appareil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力で保存された変更を保存できませんでした。その後にこのデータベースが変更されたためです。両方の変更をマージするには、このデータベースの「読み取り専用」をオフにしてください。または、保留中のアップロードを書き出すか破棄してください。破棄した変更のバックアップは、このデバイスに保持されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过自动填充保存的更改无法保存，因为此数据库此后已发生变化。请为此数据库关闭“只读”以合并两处更改，或导出或放弃待处理的上传。NextPass 会在此设备上保留已放弃更改的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過自動填寫儲存的變更無法儲存，因為此資料庫此後已變更。請為此資料庫關閉「唯讀」以合併兩處變更，或匯出或捨棄待處理的上傳。NextPass 會在此裝置上保留已捨棄變更的備份。"
+          }
+        }
+      }
+    },
+    "A change saved through AutoFill was merged into this database." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine über AutoFill gespeicherte Änderung wurde mit dieser Datenbank zusammengeführt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha combinado con esta base de datos un cambio guardado mediante el autorrelleno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une modification enregistrée via le remplissage automatique a été fusionnée dans cette base de données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力で保存された変更をこのデータベースにマージしました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过自动填充保存的更改已合并到此数据库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過自動填寫儲存的變更已合併至此資料庫。"
           }
         }
       }
@@ -2528,6 +2648,92 @@
         }
       }
     },
+    "Added “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» añadido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » ajouté"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を追加しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加“%@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增「%@」"
+          }
+        }
+      }
+    },
+    "Added “%@” in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in %2$@ hinzugefügt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added “%1$@” in %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» añadido en %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ajouté dans %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ に「%1$@」を追加しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 中添加“%1$@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 中新增「%1$@」"
+          }
+        }
+      }
+    },
     "Adds the passkey to this entry. Its current version is kept in the entry's history." : {
       "localizations" : {
         "de" : {
@@ -3284,6 +3490,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輸入前一律詢問"
+          }
+        }
+      }
+    },
+    "and %lld more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "und %lld weitere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y %lld más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et %lld de plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか %lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以及另外 %lld 项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以及另外 %lld 項"
           }
         }
       }
@@ -4645,6 +4891,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動填寫"
+          }
+        }
+      }
+    },
+    "AutoFill Change Merged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AutoFill-Änderung zusammengeführt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio del autorrelleno combinado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modification du remplissage automatique fusionnée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力の変更をマージしました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动填充更改已合并"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動填寫變更已合併"
           }
         }
       }
@@ -6126,6 +6412,92 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改主密碼"
+          }
+        }
+      }
+    },
+    "Changed “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ geändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» modificado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » modifié"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を変更しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改“%@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已變更「%@」"
+          }
+        }
+      }
+    },
+    "Changed “%@” in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in %2$@ geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Changed “%1$@” in %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» modificado en %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » modifié dans %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ の「%1$@」を変更しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 中更改“%1$@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 中變更「%1$@」"
           }
         }
       }
@@ -9736,6 +10108,46 @@
         }
       }
     },
+    "Couldn’t Merge AutoFill Change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AutoFill-Änderung konnte nicht zusammengeführt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo combinar el cambio del autorrelleno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de fusionner la modification du remplissage automatique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力の変更をマージできませんでした"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法合并自动填充更改"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法合併自動填寫變更"
+          }
+        }
+      }
+    },
     "Couldn't Merge Changes" : {
       "localizations" : {
         "de" : {
@@ -11896,6 +12308,92 @@
         }
       }
     },
+    "Deleted “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» eliminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » supprimé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を削除しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除“%@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除「%@」"
+          }
+        }
+      }
+    },
+    "Deleted “%@” from %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ aus %2$@ gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deleted “%1$@” from %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» eliminado de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » supprimé de %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ から「%1$@」を削除しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已从 %2$@ 中删除“%1$@”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已從 %2$@ 中刪除「%1$@」"
+          }
+        }
+      }
+    },
     "Descending" : {
       "localizations" : {
         "de" : {
@@ -12332,6 +12830,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "捨棄待處理的上傳…"
+          }
+        }
+      }
+    },
+    "Discard the pending upload to clear the warning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwerfen Sie den ausstehenden Upload, um die Warnung zu entfernen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarte la carga pendiente para quitar la advertencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorez l'envoi en attente pour effacer l'avertissement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告を消すには、保留中のアップロードを破棄してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃待处理的上传以清除此警告。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄待處理的上傳以清除此警告。"
           }
         }
       }
@@ -14732,6 +15270,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯出資料庫副本"
+          }
+        }
+      }
+    },
+    "Export a copy to keep the change, or discard the pending upload. NextPass keeps a backup of a discarded change on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren Sie eine Kopie, um die Änderung zu behalten, oder verwerfen Sie den ausstehenden Upload. NextPass behält eine Sicherungskopie einer verworfenen Änderung auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporte una copia para conservar el cambio o descarte la carga pendiente. NextPass conserva una copia de seguridad de un cambio descartado en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportez une copie pour conserver la modification, ou ignorez l'envoi en attente. NextPass conserve une sauvegarde d'une modification ignorée sur cet appareil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を残すにはコピーを書き出すか、保留中のアップロードを破棄してください。破棄した変更のバックアップは、このデバイスに保持されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请导出副本以保留此更改，或放弃待处理的上传。NextPass 会在此设备上保留已放弃更改的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請匯出副本以保留此變更，或捨棄待處理的上傳。NextPass 會在此裝置上保留已捨棄變更的備份。"
           }
         }
       }
@@ -19177,6 +19755,86 @@
         }
       }
     },
+    "Merge pending upload…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausstehenden Upload zusammenführen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar carga pendiente…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionner l'envoi en attente…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留中のアップロードをマージ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并待处理的上传…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併待處理的上傳…"
+          }
+        }
+      }
+    },
+    "Merge…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenführen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionner…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マージ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併…"
+          }
+        }
+      }
+    },
     "Message" : {
       "localizations" : {
         "de" : {
@@ -19533,6 +20191,92 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移到資源回收筒"
+          }
+        }
+      }
+    },
+    "Moved “%@” to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ nach %2$@ verschoben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moved “%1$@” to %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» movido a %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » déplacé vers %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を %2$@ に移動しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”移至 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%1$@」移至 %2$@"
+          }
+        }
+      }
+    },
+    "Moved “%@” to the top level" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ auf die oberste Ebene verschoben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» movido al nivel superior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » déplacé au premier niveau"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を最上位に移動しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%@”移至顶层"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%@」移至最上層"
           }
         }
       }
@@ -21179,6 +21923,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NextPass 會將這些模式與 App 名稱比對，而非視窗標題。來自其他 KeePass App 的模式會原樣保留。序列為空時使用項目的序列。"
+          }
+        }
+      }
+    },
+    "NextPass merged %lld changes saved through AutoFill with the newer copy of this database and saved the result." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass hat %lld über AutoFill gespeicherte Änderungen mit der neueren Kopie dieser Datenbank zusammengeführt und das Ergebnis gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass combinó %lld cambios guardados mediante el autorrelleno con la copia más reciente de esta base de datos y guardó el resultado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass a fusionné %lld modifications enregistrées via le remplissage automatique avec la copie plus récente de cette base de données et a enregistré le résultat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass は自動入力で保存された %lld 件の変更をこのデータベースの新しいコピーとマージし、結果を保存しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 已将 %lld 项通过自动填充保存的更改与此数据库的较新副本合并，并保存了结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 已將 %lld 項透過自動填寫儲存的變更與此資料庫的較新副本合併，並儲存了結果。"
+          }
+        }
+      }
+    },
+    "NextPass merged a change saved through AutoFill with the newer copy of this database and saved the result." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass hat eine über AutoFill gespeicherte Änderung mit der neueren Kopie dieser Datenbank zusammengeführt und das Ergebnis gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass combinó un cambio guardado mediante el autorrelleno con la copia más reciente de esta base de datos y guardó el resultado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass a fusionné une modification enregistrée via le remplissage automatique avec la copie plus récente de cette base de données et a enregistré le résultat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass は自動入力で保存された変更をこのデータベースの新しいコピーとマージし、結果を保存しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 已将通过自动填充保存的更改与此数据库的较新副本合并，并保存了结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 已將透過自動填寫儲存的變更與此資料庫的較新副本合併，並儲存了結果。"
           }
         }
       }
@@ -30506,6 +31330,46 @@
         }
       }
     },
+    "The change saved through AutoFill will no longer be saved to this database. NextPass keeps a timestamped backup on this device before discarding it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die über AutoFill gespeicherte Änderung wird nicht mehr in dieser Datenbank gesichert. NextPass legt vor dem Verwerfen eine Sicherungskopie mit Zeitstempel auf diesem Gerät an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cambio guardado mediante el autorrelleno ya no se guardará en esta base de datos. NextPass conserva una copia de seguridad con fecha y hora en este dispositivo antes de descartarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modification enregistrée via le remplissage automatique ne sera plus enregistrée dans cette base de données. NextPass conserve une sauvegarde horodatée sur cet appareil avant de l'ignorer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力で保存された変更は、このデータベースに保存されなくなります。NextPass は破棄する前に、タイムスタンプ付きのバックアップをこのデバイスに保持します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过自动填充保存的更改将不再保存到此数据库。NextPass 会在放弃之前在此设备上保留带时间戳的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過自動填寫儲存的變更將不再儲存到此資料庫。NextPass 會在捨棄之前在此裝置上保留帶時間戳記的備份。"
+          }
+        }
+      }
+    },
     "The cloud service is busy or temporarily unavailable. Try again in a moment." : {
       "localizations" : {
         "de" : {
@@ -33114,6 +33978,166 @@
         }
       }
     },
+    "This change can’t be opened with this database’s master key." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderung kann nicht mit dem Hauptschlüssel dieser Datenbank geöffnet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio no se puede abrir con la clave maestra de esta base de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette modification ne peut pas être ouverte avec la clé principale de cette base de données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更はこのデータベースのマスターキーで開けません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用此数据库的主密钥打开此更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用此資料庫的主密鑰開啟此變更。"
+          }
+        }
+      }
+    },
+    "This change is no longer stored on this device, so it can’t be merged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderung ist nicht mehr auf diesem Gerät gespeichert und kann daher nicht zusammengeführt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio ya no está almacenado en este dispositivo, así que no se puede combinar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette modification n'est plus stockée sur cet appareil ; elle ne peut donc pas être fusionnée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更はこのデバイスに保存されていないため、マージできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此更改已不再存储在此设备上，因此无法合并。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此變更已不再儲存在此裝置上，因此無法合併。"
+          }
+        }
+      }
+    },
+    "This change stores its attachments differently from this database, so merging it could attach the wrong files." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderung speichert ihre Anhänge anders als diese Datenbank, daher könnten beim Zusammenführen falsche Dateien angehängt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio almacena sus archivos adjuntos de forma distinta a esta base de datos, por lo que combinarlo podría adjuntar archivos incorrectos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette modification stocke ses pièces jointes différemment de cette base de données ; la fusionner pourrait joindre les mauvais fichiers."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更は添付ファイルをこのデータベースと異なる方法で保存しているため、マージすると誤ったファイルが添付される可能性があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此更改存储附件的方式与此数据库不同，合并可能会附加错误的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此變更儲存附件的方式與此資料庫不同，合併可能會附加錯誤的檔案。"
+          }
+        }
+      }
+    },
+    "This change was saved before the master key was changed and can’t be merged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderung wurde vor der Änderung des Hauptschlüssels gespeichert und kann nicht zusammengeführt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio se guardó antes de cambiar la clave maestra y no se puede combinar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette modification a été enregistrée avant le changement de la clé principale et ne peut pas être fusionnée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更はマスターキーの変更前に保存されたため、マージできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此更改是在更改主密钥之前保存的，无法合并。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此變更是在更改主密鑰之前儲存的，無法合併。"
+          }
+        }
+      }
+    },
     "This cloud provider is not available in the current build." : {
       "localizations" : {
         "de" : {
@@ -33154,6 +34178,46 @@
         }
       }
     },
+    "This database already contained the change saved through AutoFill, so nothing needed to be merged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datenbank enthielt die über AutoFill gespeicherte Änderung bereits, daher musste nichts zusammengeführt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta base de datos ya contenía el cambio guardado mediante el autorrelleno, así que no había nada que combinar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette base de données contenait déjà la modification enregistrée via le remplissage automatique ; il n'y avait rien à fusionner."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデータベースには自動入力で保存された変更がすでに含まれているため、マージは不要でした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此数据库已包含通过自动填充保存的更改，因此无需合并。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此資料庫已包含透過自動填寫儲存的變更，因此無需合併。"
+          }
+        }
+      }
+    },
     "This database changed in the cloud. Reload before saving again." : {
       "localizations" : {
         "de" : {
@@ -33190,6 +34254,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此資料庫已在雲端變更。請重新載入後再儲存。"
+          }
+        }
+      }
+    },
+    "This database changed while NextPass was merging a change saved through AutoFill. NextPass will try again the next time you unlock this database." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datenbank wurde geändert, während NextPass eine über AutoFill gespeicherte Änderung zusammengeführt hat. NextPass versucht es erneut, wenn Sie diese Datenbank das nächste Mal entsperren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta base de datos cambió mientras NextPass combinaba un cambio guardado mediante el autorrelleno. NextPass lo volverá a intentar la próxima vez que desbloquee esta base de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette base de données a changé pendant que NextPass fusionnait une modification enregistrée via le remplissage automatique. NextPass réessaiera la prochaine fois que vous déverrouillerez cette base de données."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass が自動入力で保存された変更をマージしている間に、このデータベースが変更されました。次回このデータベースをロック解除したときに、NextPass が再試行します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 合并通过自动填充保存的更改时，此数据库发生了变化。下次解锁此数据库时，NextPass 会再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextPass 合併透過自動填寫儲存的變更時，此資料庫已變更。下次解鎖此資料庫時，NextPass 會再試一次。"
           }
         }
       }

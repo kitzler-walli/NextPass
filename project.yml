@@ -84,6 +84,8 @@ targetTemplates:
     sources:
       - path: TestFixtures/test.kdbx
         buildPhase: resources
+      - path: TestFixtures/screenshots.kdbx
+        buildPhase: resources
       - path: TestFixtures/demo.kdbx
         buildPhase: resources
       - path: TestFixtures/demo-keyfile.kdbx

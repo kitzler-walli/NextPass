@@ -1,6 +1,6 @@
 import XCTest
 
-/// Captures the full App Store screenshot walkthrough against the `demo`
+/// Captures the full App Store screenshot walkthrough against the fictional `screenshots`
 /// fixture. Runs only opt-in — skipped by default so it does not add its
 /// ~15+ s of hard `sleep()`-driven walkthrough (largely duplicating existing
 /// smoke assertions) to every full `KeeForgeUITests` invocation, including
@@ -30,185 +30,29 @@ final class AppStoreScreenshots: KeeForgeUITestCase {
 
     private enum ScreenshotName: String {
         case databaseList = "01-database-list"
-        case unlockScreen = "02-unlock-screen"
-        case vaultGroups = "03-vault-groups"
-        case databaseSettings = "04-database-settings"
-        case entryList = "05-entry-list"
-        case entryDetail = "06-entry-detail"
-        case entryEdit = "07-entry-edit"
-        case search = "08-search"
+        case vaultGroups = "02-vault-groups"
+        case entryList = "03-entry-list"
+        case entryDetail = "04-entry-detail"
+        case generator = "05-password-generator"
+        case search = "06-search"
     }
-
-    private struct CloudAccountPayload: Encodable {
-        let id: String
-        let displayName: String
-        let provider: String
-    }
-
-    private struct CloudFilePayload: Encodable {
-        let id: String
-        let name: String
-        let path: String
-        let isFolder: Bool
-        let modifiedDate: Date?
-        let size: Int64?
-    }
-
-    private struct CloudDatabasePayload: Encodable {
-        let provider: String
-        let accountId: String
-        let file: CloudFilePayload
-    }
-
-    private struct DropboxDirectoryPayload: Encodable {
-        let path: String?
-        let files: [CloudFilePayload]
-    }
-
-    private struct DropboxProviderPayload: Encodable {
-        let accounts: [CloudAccountPayload]
-        let directories: [DropboxDirectoryPayload]
-        let fileContentsByID: [String: String]
-        let contentHashByFileID: [String: String]
-        let revByFileID: [String: String]
-        let authenticateError: String?
-        let listError: String?
-        let metadataError: String?
-        let downloadError: String?
-        let uploadError: String?
-    }
-
-    private struct WebDAVDirectoryPayload: Encodable {
-        let path: String?
-        let files: [CloudFilePayload]
-    }
-
-    private struct WebDAVProviderPayload: Encodable {
-        let accounts: [CloudAccountPayload]
-        let directories: [WebDAVDirectoryPayload]
-        let fileContentsByID: [String: String]
-        let contentHashByFileID: [String: String]
-        let revByFileID: [String: String]?
-        let connectError: String?
-        let authenticateError: String?
-        let listError: String?
-        let metadataError: String?
-        let downloadError: String?
-        let uploadError: String?
-    }
-
-    private static let uiTestCloudDatabasesEnv = "UI_TEST_CLOUD_DATABASES_JSON"
-    private static let uiTestCloudAccountsEnv = "UI_TEST_CLOUD_ACCOUNTS_JSON"
-    private static let uiTestDropboxPayloadEnv = "UI_TEST_DROPBOX_PAYLOAD_JSON"
-    private static let uiTestWebDAVPayloadEnv = "UI_TEST_WEBDAV_PAYLOAD_JSON"
 
     private let demoPassword = "demo"
 
+    override func configureLaunch(app: XCUIApplication) throws {
+        // The search screen shows a results counter for UI tests; keep it out of published captures.
+        app.launchEnvironment["UI_TEST_HIDE_SEARCH_RESULTS_COUNT"] = "1"
+        // US format for dates and times in the published captures.
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    }
+
+    /// Fictional vault (TestFixtures/screenshots.kdbx): no real brand names, example.com domains,
+    /// no cloud rows and no favicon fetching, so the captures can be published as they are.
     override var databaseFixtures: [DatabaseFixture] {
         [
-            DatabaseFixture(resourceName: "demo", injectedFilename: "Personal.kdbx"),
-            DatabaseFixture(resourceName: "demo", injectedFilename: "Work.kdbx"),
+            DatabaseFixture(resourceName: "screenshots", injectedFilename: "Personal.kdbx"),
+            DatabaseFixture(resourceName: "screenshots", injectedFilename: "Family.kdbx"),
         ]
-    }
-
-    override func configureLaunch(app: XCUIApplication) throws {
-        let fixtureData = try fixtureData(resourceName: "demo", resourceExtension: "kdbx")
-        let fixtureBase64 = fixtureData.base64EncodedString()
-
-        let account = CloudAccountPayload(
-            id: "acct-1",
-            displayName: "alex@example.com",
-            provider: "dropbox"
-        )
-        let webDAVAccount = CloudAccountPayload(
-            id: "webdav-family",
-            displayName: "family@webdav.example.com",
-            provider: "webdav"
-        )
-        let oneDriveAccount = CloudAccountPayload(
-            id: "onedrive-backup",
-            displayName: "taylor@outlook.com",
-            provider: "onedrive"
-        )
-        let cloudFile = CloudFilePayload(
-            id: "/Vaults/shared-vault.kdbx",
-            name: "Shared Vault.kdbx",
-            path: "/Vaults/shared-vault.kdbx",
-            isFolder: false,
-            modifiedDate: Date(timeIntervalSince1970: 1_712_345_678),
-            size: Int64(fixtureData.count)
-        )
-        let webDAVFile = CloudFilePayload(
-            id: "/Family/Family WebDAV.kdbx",
-            name: "Family WebDAV.kdbx",
-            path: "/Family/Family WebDAV.kdbx",
-            isFolder: false,
-            modifiedDate: Date(timeIntervalSince1970: 1_712_432_100),
-            size: Int64(fixtureData.count)
-        )
-        let oneDriveFile = CloudFilePayload(
-            id: "/drive/root:/KeeForge/OneDrive Backup.kdbx",
-            name: "OneDrive Backup.kdbx",
-            path: "/KeeForge/OneDrive Backup.kdbx",
-            isFolder: false,
-            modifiedDate: Date(timeIntervalSince1970: 1_712_500_400),
-            size: Int64(fixtureData.count)
-        )
-
-        app.launchEnvironment["UI_TEST_ENABLE_FAVICONS"] = "1"
-        app.launchEnvironment[Self.uiTestCloudAccountsEnv] = try encode([account, webDAVAccount, oneDriveAccount])
-        app.launchEnvironment[Self.uiTestCloudDatabasesEnv] = try encode([
-            CloudDatabasePayload(
-                provider: "dropbox",
-                accountId: account.id,
-                file: cloudFile
-            ),
-            CloudDatabasePayload(
-                provider: "webdav",
-                accountId: webDAVAccount.id,
-                file: webDAVFile
-            ),
-            CloudDatabasePayload(
-                provider: "onedrive",
-                accountId: oneDriveAccount.id,
-                file: oneDriveFile
-            ),
-        ])
-        app.launchEnvironment[Self.uiTestDropboxPayloadEnv] = try encode(
-            DropboxProviderPayload(
-                accounts: [account],
-                directories: [DropboxDirectoryPayload(path: nil, files: [cloudFile])],
-                fileContentsByID: [cloudFile.id: fixtureBase64],
-                contentHashByFileID: [cloudFile.id: "demo-content-hash"],
-                revByFileID: [cloudFile.id: "demo-rev-1"],
-                authenticateError: nil,
-                listError: nil,
-                metadataError: nil,
-                downloadError: nil,
-                uploadError: nil
-            )
-        )
-        app.launchEnvironment[Self.uiTestWebDAVPayloadEnv] = try encode(
-            WebDAVProviderPayload(
-                accounts: [webDAVAccount],
-                directories: [WebDAVDirectoryPayload(path: nil, files: [webDAVFile])],
-                fileContentsByID: [webDAVFile.id: fixtureBase64],
-                contentHashByFileID: [webDAVFile.id: "demo-webdav-content-hash"],
-                revByFileID: [webDAVFile.id: "\"demo-webdav-rev-1\""],
-                connectError: nil,
-                authenticateError: nil,
-                listError: nil,
-                metadataError: nil,
-                downloadError: nil,
-                uploadError: nil
-            )
-        )
-    }
-
-    private func encode<T: Encodable>(_ value: T) throws -> String {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        return String(decoding: try encoder.encode(value), as: UTF8.self)
     }
 
     private func saveScreenshot(_ name: ScreenshotName) {
@@ -239,72 +83,36 @@ final class AppStoreScreenshots: KeeForgeUITestCase {
         }
     }
 
-    private func cloudDatabaseRow(containing name: String) -> XCUIElement {
-        app.buttons.matching(
-            NSPredicate(format: "identifier == 'database.row' AND label CONTAINS[c] %@", name)
-        ).firstMatch
-    }
-
     func testCaptureAllScreenshots() throws {
         XCTAssertTrue(waitForDatabaseList(timeout: 10), "Database rows should appear on the home screen")
-        XCTAssertTrue(cloudDatabaseRow(containing: "Shared Vault").waitForExistence(timeout: 5), "Dropbox-backed database row should appear on the home screen")
-        XCTAssertTrue(cloudDatabaseRow(containing: "Family WebDAV").waitForExistence(timeout: 5), "WebDAV-backed database row should appear on the home screen")
-        XCTAssertTrue(cloudDatabaseRow(containing: "OneDrive Backup").waitForExistence(timeout: 5), "OneDrive-backed database row should appear on the home screen")
         saveScreenshot(.databaseList)
 
         XCTAssertTrue(openFirstDatabaseFromListIfNeeded(), "Unlock sheet should appear after opening the first database")
         let passwordField = app.secureTextFields["unlock.password.field"]
         XCTAssertTrue(passwordField.waitForExistence(timeout: 5), "Password field should appear in unlock sheet")
         replaceText(in: passwordField, with: demoPassword)
-        saveScreenshot(.unlockScreen)
-
         let unlockButton = app.buttons["unlock.button"]
         XCTAssertTrue(unlockButton.waitForExistence(timeout: 5))
         unlockButton.tap()
-        XCTAssertTrue(waitForVaultToUnlock(), "Vault should unlock with the demo fixture password")
+        XCTAssertTrue(waitForVaultToUnlock(), "Vault should unlock with the screenshot fixture password")
         sleep(2)
-
         saveScreenshot(.vaultGroups)
 
-        let settingsButton = app.buttons["settings.button"]
-        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Database settings button should be visible after unlock")
-        settingsButton.tap()
-        let closeButton = app.buttons["database-details.close"]
-        XCTAssertTrue(closeButton.waitForExistence(timeout: 5), "Database details screen should open")
-        sleep(1)
-        saveScreenshot(.databaseSettings)
-
-        closeButton.tap()
-        sleep(1)
-
-        let primaryGroup = app.buttons.matching(identifier: "group.navlink").allElementsBoundByIndex
-            .first(where: { $0.label.contains("Social") })
-            ?? app.buttons.matching(identifier: "group.navlink").allElementsBoundByIndex
-                .first(where: { $0.exists && $0.isHittable })
-        XCTAssertNotNil(primaryGroup, "A top-level group should exist after unlock")
-        primaryGroup?.tap()
+        let groups = app.buttons.matching(identifier: "group.navlink").allElementsBoundByIndex
+        let personal = groups.first(where: { $0.label.contains("Personal") }) ?? groups.first(where: { $0.exists && $0.isHittable })
+        XCTAssertNotNil(personal, "The Personal group should exist after unlock")
+        personal?.tap()
         sleep(2)
         saveScreenshot(.entryList)
 
         let entries = app.buttons.matching(identifier: "entry.navlink").allElementsBoundByIndex
-        let totpEntry = entries.first(where: { $0.label.contains("Discord") })
-            ?? entries.first(where: { $0.label.contains("Twitter") })
-            ?? entries.first(where: { $0.exists && $0.isHittable })
-        XCTAssertNotNil(totpEntry, "Should find an entry in the selected group")
+        let totpEntry = entries.first(where: { $0.label.contains("Garden Club") }) ?? entries.first(where: { $0.exists && $0.isHittable })
+        XCTAssertNotNil(totpEntry, "Should find the Garden Club entry")
         totpEntry?.tap()
         sleep(1)
-
         let revealButton = app.buttons["entry.password.reveal"]
         if revealButton.waitForExistence(timeout: 3) && revealButton.isHittable {
             revealButton.tap()
-            sleep(1)
-        }
-
-        let totpCopy = app.buttons["entry.copy.totp"]
-        if totpCopy.exists && !totpCopy.isHittable {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            start.press(forDuration: 0.1, thenDragTo: end)
             sleep(1)
         }
         saveScreenshot(.entryDetail)
@@ -313,18 +121,24 @@ final class AppStoreScreenshots: KeeForgeUITestCase {
         XCTAssertTrue(editButton.waitForExistence(timeout: Self.ciElementTimeout), "Edit button should be visible from entry detail")
         editButton.tap()
         XCTAssertTrue(app.textFields["entry-edit.title-field"].waitForExistence(timeout: Self.ciElementTimeout), "Entry editor should appear")
-        saveScreenshot(.entryEdit)
-
+        let generatorButton = app.buttons["entry-edit.password-generator-button"]
+        if generatorButton.waitForExistence(timeout: 5) {
+            generatorButton.tap()
+            XCTAssertTrue(app.buttons["password-generator.regenerate"].waitForExistence(timeout: 5), "Generator should appear")
+            sleep(1)
+            saveScreenshot(.generator)
+            let cancelGenerator = app.buttons.matching(NSPredicate(format: "label == 'Cancel'")).firstMatch
+            if cancelGenerator.exists { cancelGenerator.tap(); sleep(1) }
+        }
         let cancelButton = app.buttons["entry-edit.cancel"]
-        XCTAssertTrue(cancelButton.waitForExistence(timeout: 5))
-        cancelButton.tap()
-        sleep(1)
+        if cancelButton.waitForExistence(timeout: 5) { cancelButton.tap(); sleep(1) }
 
         tapBackButton()
         tapBackButton()
 
         let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(searchField.waitForExistence(timeout: 5), "Search field should be visible on GroupListView")
+        // The iPad split view keeps search in the sidebar column; the iPhone flow captures it.
+        guard searchField.waitForExistence(timeout: 5) else { return }
         searchField.tap()
         sleep(1)
         let activeSearchField = app.searchFields.firstMatch
@@ -332,8 +146,10 @@ final class AppStoreScreenshots: KeeForgeUITestCase {
             activeSearchField.tap()
             sleep(1)
         }
-        activeSearchField.typeText("git")
+        activeSearchField.typeText("book")
         sleep(2)
+        let searchKey = app.keyboards.buttons.matching(NSPredicate(format: "label ==[c] 'search'")).firstMatch
+        if searchKey.exists { searchKey.tap(); sleep(1) }
         saveScreenshot(.search)
     }
 }

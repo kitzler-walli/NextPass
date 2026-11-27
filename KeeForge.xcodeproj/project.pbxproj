@@ -222,6 +222,7 @@
 		419C64150CA42C2652C21FAF /* PasswordInputRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A81C906DE4BC0FFCA1CC754 /* PasswordInputRow.swift */; };
 		42566C8583803E245894CA3D /* AutoTypeEventPosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E149F3D5F353ABD7F0F68DA /* AutoTypeEventPosterTests.swift */; };
 		42798F96FBA6AB0926385048 /* CredentialIdentityStoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 280C8E252110A0DEC3BE5283 /* CredentialIdentityStoreManager.swift */; };
+		4289D370DACA3C12BBB5A101 /* screenshots.kdbx in Resources */ = {isa = PBXBuildFile; fileRef = DA7E69D810AF109169A84A63 /* screenshots.kdbx */; };
 		429AECFE25E7644FB34F4D23 /* WebDAVConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45BE2A6CCF55DA054986A15 /* WebDAVConnectView.swift */; };
 		42D86B4301525D34B24E456A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F92107E4C15D97C5E9ACEDF8 /* Localizable.xcstrings */; };
 		430519FCA2B0CF54AF08FDED /* PasswordStrengthEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D110757CD127D7FD4DA8F9AB /* PasswordStrengthEstimator.swift */; };
@@ -779,6 +780,7 @@
 		EF0CB551DF037AFA33ECEE11 /* MacInlineTouchID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641E4D4CFEDA1A27C9DD4711 /* MacInlineTouchID.swift */; };
 		EF30A950284CF94994BB2F73 /* PasskeyCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEA3048149FA6E823621EA0 /* PasskeyCrypto.swift */; };
 		EFCD3AF2A4422E87A46B3DD8 /* EntryEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E36B86BDCAAD4E3C120428 /* EntryEdit.swift */; };
+		EFD8C7FEC2B152CC7E3F0D52 /* screenshots.kdbx in Resources */ = {isa = PBXBuildFile; fileRef = DA7E69D810AF109169A84A63 /* screenshots.kdbx */; };
 		F03ADCC96AEAE3522A10BC8B /* DatabaseFileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CABCF3E768742B25CA802D /* DatabaseFileAccess.swift */; };
 		F04202BC30E376DD93B6A7BB /* SoftwareUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0409DC837ACE58EA7530139 /* SoftwareUpdateService.swift */; };
 		F07228C69E555F16BF8704A3 /* CloudDatabaseSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A47D12FBB464C7B0F41E94 /* CloudDatabaseSaver.swift */; };
@@ -1267,6 +1269,7 @@
 		D9B34D490C64CC4D568F1384 /* WebDAVCloudProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVCloudProviderTests.swift; sourceTree = "<group>"; };
 		DA3FF6C98ADE49FE6BDB7B6D /* SecurityScopedBookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedBookmarkManager.swift; sourceTree = "<group>"; };
 		DA400D126B05676FA820F6D9 /* GroupEditViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupEditViewModel.swift; sourceTree = "<group>"; };
+		DA7E69D810AF109169A84A63 /* screenshots.kdbx */ = {isa = PBXFileReference; path = screenshots.kdbx; sourceTree = "<group>"; };
 		DB2A4FFD19CB42ECEDDAA7B9 /* SecurityScopedBookmarkManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedBookmarkManagerTests.swift; sourceTree = "<group>"; };
 		DBA690A30702948674112D9A /* AutoFillTipUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillTipUITests.swift; sourceTree = "<group>"; };
 		DC11153DD6293E8BFE1679AD /* FTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FTPClient.swift; sourceTree = "<group>"; };
@@ -1643,6 +1646,7 @@
 				F3D5CCD3DC2893DC1A65D6DC /* demo.kdbx */,
 				7C952B79722C3508D5DCBEFD /* invalid-xml.keyx */,
 				320AC2496F42E61F67071683 /* kitchen-sink.kdbx */,
+				DA7E69D810AF109169A84A63 /* screenshots.kdbx */,
 				8F5D08487A8DF3C72204ADEB /* test-arbitrary.key */,
 				D0A537AE058B5206F5260C70 /* test-hex.key */,
 				4C350259754DFA5D42D782A7 /* test-v1.key */,
@@ -2447,6 +2451,7 @@
 				54BB20CF78BEF18B76E556B7 /* demo-keyfile.key in Resources */,
 				F15FD8501FA0278ABD3EB902 /* demo.kdbx in Resources */,
 				F936028E4A85CE3878123A66 /* kitchen-sink.kdbx in Resources */,
+				EFD8C7FEC2B152CC7E3F0D52 /* screenshots.kdbx in Resources */,
 				A05D930AFFD3F011100F4C5D /* test.kdbx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2532,6 +2537,7 @@
 				19B022B38C9FB947F585C7DF /* invalid-xml.keyx in Resources */,
 				DDDD74382B116DBACCC3159C /* kitchen-sink.kdbx in Resources */,
 				1E6D71258F62C26C8CCC36E7 /* legacy-kdbx31.kdbx in Resources */,
+				4289D370DACA3C12BBB5A101 /* screenshots.kdbx in Resources */,
 				B6DEC2F6E1AD9EC4CB6408C9 /* test.kdbx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

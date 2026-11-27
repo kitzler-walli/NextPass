@@ -101,6 +101,16 @@
     text-align:left;
     display:none;
   }
+  .license{
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    font-size:12px;
+    line-height:1.5;
+    color:var(--muted);
+    text-align:left;
+  }
+  .license a{color:var(--accent);}
   code{
     background:rgba(127,127,127,.15);
     padding:1px 5px;
@@ -128,6 +138,12 @@
 
     <div class="warning" id="notSafariWarning">
       This install link only works in <strong>Safari on iOS</strong>. Open this page directly on the iPhone or iPad you want to install to.
+    </div>
+
+    <div class="license">
+      <p>NextPass is a modified version of <a href="https://github.com/KeeForge/KeeForge">KeeForge</a>, © crazytan (Jia Tan), miquno, ftorga and contributors. Changes © 2026 Stephan Kitzler-Walli.</p>
+      <p>NextPass is free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License v3</a>, provided without any warranty. Complete source code of this build: <a href="https://github.com/kitzler-walli/NextPass/tree/v__VERSION__">github.com/kitzler-walli/NextPass, tag v__VERSION__</a>.</p>
+      <p>App icon: Created with Grok.</p>
     </div>
   </div>
 

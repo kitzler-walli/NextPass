@@ -67,7 +67,9 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<string>$(SPARKLE_INSTALLER_LAUNCHER_SERVICE)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>NextPass, a modified version of KeeForge (GPL-3.0). Changes © 2026 Stephan Kitzler-Walli.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -99,11 +101,6 @@
 				<key>NSIncludesSubdomains</key>
 				<true/>
 			</dict>
-			<key>keeforge.com</key>
-			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-			</dict>
 			<key>dropbox.com</key>
 			<dict>
 				<key>NSIncludesSubdomains</key>
@@ -126,8 +123,6 @@
 			</dict>
 		</dict>
 	</dict>
-	<key>SKIncludeConsumableInAppPurchaseHistory</key>
-	<true/>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

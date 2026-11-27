@@ -3764,7 +3764,6 @@ final class DatabaseViewModel {
         DatabaseListStore.markDatabaseOpened(id: databaseReference.id)
         refreshDatabaseReference()
         publishUnlockedTree(root: payload.rootGroup)
-        ReviewPromptService.requestReviewIfAppropriate()
         scheduleMergeOfPendingUploadsAfterUnlock()
     }
 

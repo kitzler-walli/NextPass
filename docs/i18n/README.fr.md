@@ -26,7 +26,7 @@
 
 NextPass est un client KeePass natif pour iPhone, iPad et Mac, conçu pour celles et ceux qui veulent garder la maîtrise de leur coffre-fort. Ouvrez des bases de données `.kdbx` depuis des fichiers locaux, Nextcloud, WebDAV ou FTP sur toutes les plateformes, et depuis iCloud Drive et d’autres fournisseurs de l’app Fichiers sur iPhone et iPad ; déverrouillez avec un mot de passe maître, un fichier clé ou la biométrie ; puis parcourez, recherchez, modifiez, enregistrez et remplissez automatiquement, sans confier votre coffre-fort à un service de mots de passe hébergé.
 
-NextPass n’est pas encore sur l’App Store ; les versions sont distribuées aux testeurs via TestFlight.
+NextPass arrive bientôt sur l’App Store ; d’ici là, les versions sont distribuées aux testeurs via TestFlight. Le code source de chaque version publiée est étiqueté dans ce dépôt.
 
 > [!WARNING]
 > **Testez avec une copie de votre base de données, pas avec votre coffre-fort principal.** Les versions de test ouvrent vos vrais fichiers `.kdbx`.
@@ -51,7 +51,7 @@ NextPass n’est pas encore sur l’App Store ; les versions sont distribuées a
 
 ## Confidentialité
 
-NextPass n’intègre aucune analyse, aucune télémétrie en arrière-plan et aucun SDK de rapports de plantage. Les données du coffre-fort restent sur l’appareil et dans les emplacements de stockage que vous choisissez. L’accès réseau se limite aux serveurs que vous connectez, au téléchargement facultatif des icônes de sites via DuckDuckGo, aux achats facultatifs sur l’App Store pour les pourboires et au formulaire de commentaires de l’app lorsque vous envoyez explicitement un message. L’app Mac écoute aussi sur 127.0.0.1 pour son extension de navigateur, et seulement si vous l’activez ; rien en dehors de votre Mac ne peut l’atteindre.
+NextPass n’intègre aucune analyse, aucune télémétrie en arrière-plan et aucun SDK de rapports de plantage. Les données du coffre-fort restent sur l’appareil et dans les emplacements de stockage que vous choisissez. L’accès réseau se limite aux serveurs que vous connectez et au téléchargement facultatif des icônes de sites via DuckDuckGo. « Envoyer un commentaire » ouvre un e-mail dans votre propre app de messagerie ; NextPass n’envoie rien lui-même. L’app Mac écoute aussi sur 127.0.0.1 pour son extension de navigateur, et seulement si vous l’activez ; rien en dehors de votre Mac ne peut l’atteindre.
 
 Sur iPhone et iPad, les secrets copiés sont marqués comme locaux afin de ne pas transiter par le Presse-papiers universel. macOS n’offre pas cette exclusion : les secrets copiés peuvent donc suivre votre réglage du Presse-papiers universel ; NextPass les marque comme masqués et efface son entrée du presse-papiers après un court délai ou au verrouillage de la base. NextPass protège aussi les aperçus du sélecteur d’apps sur iPhone et iPad. Le blocage des captures d’écran sur Mac est fourni au mieux et peut ne pas empêcher toutes les captures ou tous les enregistrements.
 
@@ -109,7 +109,7 @@ Hormis ce README et [`CONTRIBUTING.fr.md`](CONTRIBUTING.fr.md), la documentation
 
 ## Support
 
-- Code source et tickets : [git.kw.at/stephan/nextpass](https://git.kw.at/stephan/nextpass)
+- Code source et tickets : [github.com/kitzler-walli/NextPass](https://github.com/kitzler-walli/NextPass)
 
 ## Contribuer
 

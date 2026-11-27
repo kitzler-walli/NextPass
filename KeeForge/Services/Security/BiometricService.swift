@@ -69,9 +69,11 @@ enum BiometricService {
         // reveal flow would hang. The boundary tests opt back in through the
         // stub below. Production builds (no `-ui-testing` launch argument) are
         // unaffected.
+        #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
             return isUITestAuthenticationPending
         }
+        #endif
         var error: NSError?
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
     }
@@ -82,8 +84,12 @@ enum BiometricService {
     /// requested and nothing was disclosed" without a system dialog XCUITest
     /// cannot drive.
     private static var isUITestAuthenticationPending: Bool {
+        #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-ui-testing")
             && ProcessInfo.processInfo.environment["UI_TEST_DEVICE_OWNER_AUTH_PENDING"] == "1"
+        #else
+        false
+        #endif
     }
 
     /// Authenticate with `.deviceOwnerAuthentication`, which allows biometrics

@@ -26,7 +26,7 @@
 
 NextPass 是適用於 iPhone、iPad 與 Mac 的原生 KeePass 用戶端，為想要完全掌握自己密碼庫的人打造。在所有平台上都能從本機檔案、Nextcloud、WebDAV 或 FTP 開啟 `.kdbx` 資料庫，在 iPhone 與 iPad 上也能從 iCloud 雲碟及其他「檔案」提供者開啟；以主密碼、密鑰檔案或生物辨識解鎖；接著瀏覽、搜尋、編輯、儲存與自動填寫，不必把密碼庫交給託管的密碼服務。
 
-NextPass 尚未上架 App Store；建置版本透過 TestFlight 發送給測試人員。
+NextPass 即將上架 App Store；在此之前，建置版本透過 TestFlight 發送給測試人員。每個已發佈版本的原始碼都在本儲存庫中以標籤形式保存。
 
 > [!WARNING]
 > **請用資料庫的副本測試，不要用你的主要密碼庫。** 測試版本會開啟你真實的 `.kdbx` 檔案。
@@ -51,7 +51,7 @@ NextPass 尚未上架 App Store；建置版本透過 TestFlight 發送給測試�
 
 ## 隱私權
 
-NextPass 沒有分析、沒有背景遙測，也沒有當機回報 SDK。密碼庫資料留在裝置上及你選擇的儲存位置。網路存取僅限於你連接的伺服器、透過 DuckDuckGo 取得網站圖像（選用）、用於小費的 App Store 購買（選用），以及你明確送出訊息時的 App 內意見回饋表單。Mac App 只有在你開啟後，才會在 127.0.0.1 上監聽其瀏覽器延伸功能；Mac 以外的任何裝置都無法連線。
+NextPass 沒有分析、沒有背景遙測，也沒有當機回報 SDK。密碼庫資料留在裝置上及你選擇的儲存位置。網路存取僅限於你連接的伺服器，以及透過 DuckDuckGo 取得網站圖像（選用）。「傳送意見回饋」會在你自己的郵件 App 中開啟一封郵件；NextPass 本身不傳送任何內容。Mac App 只有在你開啟後，才會在 127.0.0.1 上監聽其瀏覽器延伸功能；Mac 以外的任何裝置都無法連線。
 
 在 iPhone 與 iPad 上，拷貝的機密會標記為僅限本機，因此不會經過通用剪貼板。macOS 不提供這種排除方式，因此拷貝的機密可能會依循系統的通用剪貼板設定；NextPass 會將其標記為隱藏，並在短時間後或鎖定資料庫時清除其剪貼板內容。NextPass 也會在 iPhone 與 iPad 上保護 App 切換器中的預覽。Mac 上的螢幕錄製阻擋功能僅為盡力而為，可能無法阻止所有螢幕截圖或錄製。
 
@@ -109,7 +109,7 @@ scripts/              # 本機開發工具
 
 ## 支援
 
-- 原始碼與問題回報：[git.kw.at/stephan/nextpass](https://git.kw.at/stephan/nextpass)
+- 原始碼與問題回報：[github.com/kitzler-walli/NextPass](https://github.com/kitzler-walli/NextPass)
 
 ## 參與貢獻
 

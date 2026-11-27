@@ -1,14 +1,27 @@
 // NextPass browser extension popup. Talks to the running NextPass app on
 // 127.0.0.1 (the browser marks these requests with this extension's origin,
 // which NextPass checks); the app holds the vault and decides what this
-// extension may see. The extension stores only its own random pairing key.
+// extension may see.
+//
+// Protocol v2: pairing agrees on a secret with ECDH (P-256) and HKDF; the
+// secret never travels over the connection. Every request carries an
+// HMAC-SHA256 over its exact bytes and every answer one bound to the
+// request's random nonce, so neither side can be impersonated by a process
+// listening on the port. Mirrored in BrowserBridgeCrypto.swift.
+//
+// The secret is kept in chrome.storage.session (memory only, gone when the
+// browser quits), not on disk: after a browser restart the extension pairs
+// again. NextPass replaces the old pairing for the same browser.
 
 const ENDPOINT = "http://127.0.0.1:19735/";
+const PROTOCOL_VERSION = 2;
+const HKDF_INFO = "NextPass browser bridge v2";
 const content = document.getElementById("content");
 const databaseLabel = document.getElementById("database");
 const footer = document.getElementById("connection");
 
-let clientKey;
+/// { clientId, secret: CryptoKey (HMAC, not extractable) } or null.
+let pairing = null;
 let activeTab;
 let entries = [];
 /// Why the last fill could not reach the page, if the browser refused it.
@@ -17,23 +30,93 @@ let fillError;
 let frameReports = [];
 let selectedIndex = 0;
 
-async function send(message) {
+const encoder = new TextEncoder();
+const toBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const fromBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+const hex = (bytes) => [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+async function post(body) {
   const response = await fetch(ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...message, clientKey }),
+    body: JSON.stringify({ v: PROTOCOL_VERSION, ...body }),
   });
   if (!response.ok) throw new Error(`NextPass answered ${response.status}.`);
   return response.json();
 }
 
-async function loadClientKey() {
-  const stored = await chrome.storage.local.get("clientKey");
-  if (stored.clientKey) return stored.clientKey;
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const key = btoa(String.fromCharCode(...bytes));
-  await chrome.storage.local.set({ clientKey: key });
-  return key;
+async function hmac(key, label, message) {
+  return toBase64(await crypto.subtle.sign("HMAC", key, encoder.encode(`${label}|${message}`)));
+}
+
+async function hmacValid(key, label, message, mac) {
+  try {
+    return await crypto.subtle.verify("HMAC", key, fromBase64(mac), encoder.encode(`${label}|${message}`));
+  } catch {
+    return false;
+  }
+}
+
+function nonce() {
+  return toBase64(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+/// Sends an authenticated request and returns NextPass's answer once its
+/// signature checks out. Unpaired (or unverifiable) answers come back as
+/// `{ ok: false, error }` so callers handle them like any refusal.
+async function send(message) {
+  if (!pairing) return { ok: false, error: "unpaired" };
+  const requestNonce = nonce();
+  const payload = JSON.stringify({ ...message, nonce: requestNonce, ts: Date.now() });
+  const response = await post({
+    clientId: pairing.clientId,
+    payload,
+    mac: await hmac(pairing.secret, "req", payload),
+  });
+  if (typeof response.payload !== "string" || typeof response.mac !== "string") {
+    if (response.error === "unpaired") await forgetPairing();
+    return { ok: false, error: response.error ?? "badResponse" };
+  }
+  if (!(await hmacValid(pairing.secret, `res|${requestNonce}`, response.payload, response.mac))) {
+    return { ok: false, error: "badSignature" };
+  }
+  return JSON.parse(response.payload);
+}
+
+async function importSecret(rawSecret) {
+  return crypto.subtle.importKey("raw", rawSecret, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+
+async function loadPairing() {
+  // Version 1 kept a key in local storage and sent it with every request.
+  await chrome.storage.local.remove("clientKey");
+  const stored = await chrome.storage.session.get("pairing");
+  if (!stored.pairing) return null;
+  return { clientId: stored.pairing.clientId, secret: await importSecret(fromBase64(stored.pairing.secret)) };
+}
+
+async function forgetPairing() {
+  pairing = null;
+  await chrome.storage.session.remove("pairing");
+}
+
+/// ECDH with NextPass's key, then HKDF-SHA256 salted with both public keys.
+async function deriveSecret(privateKey, clientPublicRaw, serverPublicRaw) {
+  const serverKey = await crypto.subtle.importKey("raw", serverPublicRaw, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: serverKey }, privateKey, 256);
+  const hkdfKey = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
+  const salt = new Uint8Array(clientPublicRaw.byteLength + serverPublicRaw.byteLength);
+  salt.set(new Uint8Array(clientPublicRaw), 0);
+  salt.set(new Uint8Array(serverPublicRaw), clientPublicRaw.byteLength);
+  return crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info: encoder.encode(HKDF_INFO) }, hkdfKey, 256);
+}
+
+/// The 6-digit code NextPass shows in its approval dialog, derived from the
+/// shared secret: it only matches if both ends computed the same secret.
+async function pairingCode(key) {
+  const tag = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode("nextpass-pairing-code")));
+  const value = ((tag[0] << 24) >>> 0) + (tag[1] << 16) + (tag[2] << 8) + tag[3];
+  return String(value % 1000000).padStart(6, "0");
 }
 
 /// What NextPass lists this browser as, e.g. "Brave (Chromium 140)" or
@@ -49,9 +132,8 @@ function browserName() {
 
 /// The first four hex digits of the key's SHA-256, as NextPass shows them
 /// beside this browser in Settings.
-async function connectionID() {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientKey));
-  return [...new Uint8Array(digest).slice(0, 2)].map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+function connectionID() {
+  return pairing ? pairing.clientId.slice(0, 4).toUpperCase() : "";
 }
 
 function element(tag, props = {}, children = []) {
@@ -73,7 +155,8 @@ function showMessage(text, { warn = false, button, onClick } = {}) {
 async function refresh() {
   let status;
   try {
-    status = await send({ action: "status" });
+    status = pairing ? await send({ action: "status" }) : { ok: true, paired: false };
+    if (status.error === "unpaired") status = { ok: true, paired: false };
   } catch {
     showMessage("Open NextPass on this Mac, then try again.", { warn: true, button: "Try Again", onClick: refresh });
     return;
@@ -90,7 +173,7 @@ async function refresh() {
     return;
   }
   if (status.database) databaseLabel.textContent = status.database;
-  footer.textContent = `Connection ID ${await connectionID()} · ${browserName()}`;
+  footer.textContent = `Connection ID ${connectionID()} · ${browserName()}`;
   if (!status.unlocked) {
     showMessage("NextPass is locked.", { button: "Unlock in NextPass", onClick: unlock });
     return;
@@ -98,20 +181,55 @@ async function refresh() {
   showSearch();
 }
 
-// NextPass shows this code in its approval dialog; a prompt raised by
-// anything else has no matching code on the user's screen.
+// Pairing: exchange public keys, derive the shared secret, show the code
+// derived from it. NextPass shows the same code in its dialog only if it
+// derived the same secret; its signed answer proves the app is NextPass.
 async function pair() {
-  const digits = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
-  const code = String(digits).padStart(6, "0");
-  showMessage("In NextPass, allow this browser only if it shows this code:");
-  content.append(element("div", { className: "code", textContent: `${code.slice(0, 3)} ${code.slice(3)}` }));
-  const response = await send({ action: "pair", clientName: browserName(), pairingCode: code }).catch(() => null);
-  if (response?.ok) {
+  let keys;
+  let serverPublicRaw;
+  let start;
+  try {
+    keys = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    const clientPublicRaw = await crypto.subtle.exportKey("raw", keys.publicKey);
+    start = await post({ action: "pairStart", clientName: browserName(), clientPublicKey: toBase64(clientPublicRaw) });
+    if (!start.ok) return showPairingFailure(start);
+    serverPublicRaw = fromBase64(start.serverPublicKey);
+    const secretBits = await deriveSecret(keys.privateKey, clientPublicRaw, serverPublicRaw);
+    const secret = await importSecret(secretBits);
+    const clientId = hex(await crypto.subtle.digest("SHA-256", clientPublicRaw));
+    if (clientId !== start.clientId) return showPairingFailure({ error: "badSignature" });
+    const code = await pairingCode(secret);
+    showMessage("In NextPass, allow this browser only if it shows this code:");
+    content.append(element("div", { className: "code", textContent: `${code.slice(0, 3)} ${code.slice(3)}` }));
+
+    const confirmNonce = nonce();
+    const response = await post({
+      action: "pairConfirm",
+      clientId,
+      nonce: confirmNonce,
+      proof: await hmac(secret, "confirm", `${clientId}|${confirmNonce}`),
+    });
+    if (typeof response.payload !== "string"
+        || !(await hmacValid(secret, `res|${confirmNonce}`, response.payload, response.mac))) {
+      return showPairingFailure(response);
+    }
+    pairing = { clientId, secret };
+    await chrome.storage.session.set({ pairing: { clientId, secret: toBase64(secretBits) } });
     refresh();
-  } else if (response?.error === "busy") {
+  } catch {
+    showPairingFailure(null);
+  }
+}
+
+function showPairingFailure(response) {
+  if (response?.error === "busy") {
     showMessage("NextPass is already asking about a browser. Answer that first.", { warn: true, button: "Try Again", onClick: pair });
   } else if (response?.error === "tooManyAttempts") {
     showMessage("Too many connection attempts. Try again in a few minutes.", { warn: true });
+  } else if (response?.error === "upgradeRequired") {
+    showMessage("This extension and NextPass don't match. Update both.", { warn: true });
+  } else if (!response) {
+    showMessage("Open NextPass on this Mac, then try again.", { warn: true, button: "Try Again", onClick: pair });
   } else {
     showMessage("NextPass didn't allow this browser.", { warn: true, button: "Try Again", onClick: pair });
   }
@@ -408,7 +526,7 @@ function fillLogin(username, password, allowedSites) {
 }
 
 (async () => {
-  clientKey = await loadClientKey();
+  pairing = await loadPairing();
   [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
   refresh();
 })();

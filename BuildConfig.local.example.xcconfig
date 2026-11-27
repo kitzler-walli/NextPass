@@ -15,5 +15,5 @@
 // the URL literally would leave "https:" in the Info.plist. Splice the scheme
 // separator in through a variable instead.
 // SPARKLE_FEED_SLASH = /
-// SPARKLE_FEED_URL = https:$(SPARKLE_FEED_SLASH)$(SPARKLE_FEED_SLASH)example.com/keeforge/appcast.xml
+// SPARKLE_FEED_URL = https:$(SPARKLE_FEED_SLASH)$(SPARKLE_FEED_SLASH)example.com/nextpass/appcast.xml
 // SPARKLE_PUBLIC_ED_KEY = YOUR_SPARKLE_PUBLIC_ED_KEY

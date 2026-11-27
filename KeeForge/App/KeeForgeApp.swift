@@ -6,7 +6,6 @@ import UIKit
 import AppKit
 #endif
 #if os(macOS) && !KEEFORGE_DIRECT_DOWNLOAD
-import StoreKit
 #endif
 
 @main
@@ -32,6 +31,11 @@ struct KeeForgeApp: App {
 
     init() {
         AutoFillDiagnostics.migrateLegacyLogLocation()
+        // NextPass never asks for an App Store rating; drop the counters the
+        // review prompt inherited from KeeForge left behind.
+        for key in ["KeeForge.reviewPrompt.actionCount", "KeeForge.reviewPrompt.hasPrompted"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
         #if DEBUG
         UITestPendingUploadConflictSeed.applyIfRequested()
         #endif
@@ -344,8 +348,6 @@ private struct AppRootView: View {
     @Binding var activeDatabaseViewModel: DatabaseViewModel?
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #elseif !KEEFORGE_DIRECT_DOWNLOAD
-    @Environment(\.requestReview) private var requestReview
     #endif
     @Environment(\.scenePhase) private var scenePhase
     @State private var didResolveInitialRoute = false
@@ -396,12 +398,6 @@ private struct AppRootView: View {
                       databaseViewModel.databaseReference.id == databaseID else { return }
                 databaseViewModel.populateCredentialStoreIfUnlocked()
             }
-            #if os(macOS) && !KEEFORGE_DIRECT_DOWNLOAD
-            // macOS has no scene-based StoreKit review entry point; inject the
-            // SwiftUI RequestReviewAction so ReviewPromptService can present the
-            // modern prompt without a view dependency.
-            ReviewPromptService.requestReviewHandler = { requestReview() }
-            #endif
             await resolveInitialExperienceIfNeeded()
         }
         .onOpenURL { url in

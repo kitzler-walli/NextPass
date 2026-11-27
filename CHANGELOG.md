@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge) by crazytan (Jia Tan), miquno, ftorga and contributors. The sections for v1.16.0 and earlier describe KeeForge releases, kept for reference; NextPass's own changes start in the section below, which also covers the NextPass 1.17–1.19 test builds.
+
+## v1.20.0 (2026-11-27)
+
+### License and Source
+
+- Settings → About now shows that NextPass is a modified version of KeeForge, the GNU GPL v3 in full, the no-warranty notice, and a link to the source code; every released version is tagged at github.com/kitzler-walli/NextPass.
+- NextPass never asks you to rate it: the App Store review prompt inherited from KeeForge is gone.
+
+### Security
+
+- Mac browser extension: connecting a browser now uses a key agreement, so the shared secret never travels between the extension and NextPass, and every request and answer is signed with it. NextPass and the extension each prove who they are, and a captured request cannot be replayed. The extension keeps the secret only while the browser runs, so you connect again after restarting the browser. Update the extension to 2.0.0 and connect it again; older connections no longer work.
+- Testing hooks are no longer compiled into release builds.
 
 ### New Features
 
@@ -18,7 +30,7 @@
 - Merge two entries: right-click an entry (long-press on iPhone and iPad) and choose "Merge Into Another Entry…", then search or browse your folders for the entry to keep. It keeps its own title, username, password and website and gains what it lacks — a passkey, verification code, extra websites, fields, tags and notes. A preview shows what changes, and the merged entry goes to the Recycle Bin.
 - When you save a new passkey, choose where it goes: add it to the site's existing login entry (so password and passkey live in one entry, as in KeePassXC), or create a new entry in the group you pick. An existing entry with the same user name is suggested automatically.
 - Apple Watch app: tag entries "Apple Watch" and NextPass copies them — title, username, password, website, notes, and verification code — to your Apple Watch when you open the database on your iPhone. Verification codes are generated on the Watch itself, so they keep working when your iPhone is off, lost, or out of range. Synced entries are stored only on that Watch, are readable only while it is unlocked, and require a Watch passcode.
-- KeeForge now speaks Japanese: a full Japanese (日本語) localization across the app and the AutoFill extension, plus translated README and contributor docs.
+- NextPass now speaks Japanese: a full Japanese (日本語) localization across the app and the AutoFill extension, plus translated README and contributor docs.
 - Open, save, and create databases directly on an FTP server (#115). Add Database → FTP asks for the server address, username, and password. FTP is unencrypted, so connecting requires turning on "Allow Unencrypted FTP"; use it only on a network you trust. Encrypted FTPS and SFTP are not supported yet.
 
 ### Changes
@@ -49,11 +61,11 @@
 - Some text stayed English in every language: the group delete confirmation joined its entry and group counts with an English "and", and the cloud sync status read "Healthy", "Disconnected", or "Sync older than 24h" in Database Details and the database list. All of it is translated now.
 - Cloud sync warnings now follow the language you read the app in. A warning recorded before you switched languages kept showing up in the old one.
 - Deleting an entry from the search results works again. Tapping Delete in a search result's long-press menu did nothing, and swiping to delete there made the row disappear without actually deleting the entry.
-- On iPhone and iPad, the key icon in the AutoFill bar above the keyboard now opens KeeForge so you can search for and pick a credential (#129, #132). It used to fill the suggested one straight away, which left no way to reach another entry — for passwords, passkeys and verification codes alike. Tapping the suggestion itself still fills it directly.
+- On iPhone and iPad, the key icon in the AutoFill bar above the keyboard now opens NextPass so you can search for and pick a credential (#129, #132). It used to fill the suggested one straight away, which left no way to reach another entry — for passwords, passkeys and verification codes alike. Tapping the suggestion itself still fills it directly.
 - The verification code icon on a search result now appears or disappears as soon as you add or remove the entry's code (#111). Before, it kept its old state until you cleared the search and searched again.
 - Databases whose file name doesn't end in `.kdbx` can now be opened from Dropbox, OneDrive, WebDAV, and FTP (#113). Turn on "Show All Files" at the top of the file browser to see every file, not just `.kdbx` ones. Picking a file that isn't a KeePass database shows an error when you unlock it.
-- A database opened through the Files app can be reconnected when it becomes unavailable after a cloud app such as Nextcloud or iCloud Drive replaces the file during sync (#53). Tap Locate Database File on the error screen and pick the current file. The database keeps its name, key file, Face ID or Touch ID unlock, AutoFill setting, and backups, so you no longer have to remove and re-add it. Databases on a server that can't be reached still need the connection back; KeeForge doesn't open an offline copy of them.
-- On iOS 26.2 or later, saving a password from an app that isn't linked to a website now names the new entry after the app (#137). KeeForge used to store the app's internal ID as the entry's web address, which could make AutoFill treat the entry as a match for an unrelated website — for example, a bank app's password could be offered on `mybank.app`. Entries saved that way before this fix keep the app ID in their address field, but AutoFill no longer offers them for that website.
+- A database opened through the Files app can be reconnected when it becomes unavailable after a cloud app such as Nextcloud or iCloud Drive replaces the file during sync (#53). Tap Locate Database File on the error screen and pick the current file. The database keeps its name, key file, Face ID or Touch ID unlock, AutoFill setting, and backups, so you no longer have to remove and re-add it. Databases on a server that can't be reached still need the connection back; NextPass doesn't open an offline copy of them.
+- On iOS 26.2 or later, saving a password from an app that isn't linked to a website now names the new entry after the app (#137). NextPass used to store the app's internal ID as the entry's web address, which could make AutoFill treat the entry as a match for an unrelated website — for example, a bank app's password could be offered on `mybank.app`. Entries saved that way before this fix keep the app ID in their address field, but AutoFill no longer offers them for that website.
 
 ## v1.16.0 (2026-09-21)
 

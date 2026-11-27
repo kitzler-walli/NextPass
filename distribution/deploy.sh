@@ -1,5 +1,6 @@
 #!/bin/bash
-# Publishes the iOS Ad Hoc install (ipa, manifest.plist, index.html, icons) to https://cdn.kw.at/nextpass/.
+# Publishes the iOS Ad Hoc install (ipa, manifest.plist, index.html, icons) to NEXTPASS_OTA_DEST,
+# served at NEXTPASS_OTA_BASE_URL (both from the environment or distribution/config.local.sh).
 #
 #   distribution/deploy.sh        builds it (distribution/build-ota.sh into build/ota) and shows what an upload
 #                                 would change: a dry run, nothing on the server changes.
@@ -8,25 +9,35 @@
 #                                 project.yml names now.
 #
 # CURRENT_PROJECT_VERSION in project.yml must be higher than the build online; the dry run refuses otherwise.
-# The server's files belong to cdn-deploy:www-data, and cdn-deploy can't change files it doesn't own, so rsync
-# keeps no owner, group, permissions or directory times.
+# rsync keeps no owner, group, permissions or directory times, so a deploy user that doesn't own the
+# server's files can still update them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SRC="$PWD/build/ota/"
 STAMP="$PWD/build/ota.stamp"
 STAMP_MAX_AGE=3600
-DEST="cdn-kw:/var/www/cdn.kw.at/nextpass/"
+# Settings: environment, else distribution/config.local.sh (untracked; see config.example.sh).
+CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config.local.sh"
+if [[ -f "$CONFIG" ]]; then
+  _env_dest="${NEXTPASS_OTA_DEST:-}"; _env_url="${NEXTPASS_OTA_BASE_URL:-}"; _env_team="${NEXTPASS_TEAM_ID:-}"
+  # shellcheck source=/dev/null
+  source "$CONFIG"
+  NEXTPASS_OTA_DEST="${_env_dest:-$NEXTPASS_OTA_DEST}"; NEXTPASS_OTA_BASE_URL="${_env_url:-$NEXTPASS_OTA_BASE_URL}"; NEXTPASS_TEAM_ID="${_env_team:-$NEXTPASS_TEAM_ID}"
+fi
+: "${NEXTPASS_OTA_DEST:?set NEXTPASS_OTA_DEST (see distribution/config.example.sh)}"
+: "${NEXTPASS_OTA_BASE_URL:?set NEXTPASS_OTA_BASE_URL (see distribution/config.example.sh)}"
+DEST="$NEXTPASS_OTA_DEST"
 
 field() { sed -n "s/^ *$1: *\"\{0,1\}\([0-9][0-9.]*\)\"\{0,1\} *$/\1/p" project.yml | head -1; }
 version() { field MARKETING_VERSION; }
 build() { field CURRENT_PROJECT_VERSION; }
 # The build online, from the install page ("Version 1.16.0 (53)"); empty when there's none yet.
-online_build() { { curl -fsS https://cdn.kw.at/nextpass/index.html 2>/dev/null || true; } | sed -n 's/.*Version [0-9][0-9.]* (\([0-9]*\)).*/\1/p' | head -1; }
+online_build() { { curl -fsS "$NEXTPASS_OTA_BASE_URL/index.html" 2>/dev/null || true; } | sed -n 's/.*Version [0-9][0-9.]* (\([0-9]*\)).*/\1/p' | head -1; }
 checksum() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
-if [[ ! "$DEST" =~ ^cdn-kw:/var/www/cdn\.kw\.at/[A-Za-z0-9._-]+/$ ]] || [[ "$DEST" == *"/../"* ]] || [[ "$DEST" == *"/./"* ]]; then
-  echo "error: DEST must be a subfolder of /var/www/cdn.kw.at/, not the CDN root or anything else: $DEST" >&2
+if [[ ! "$DEST" =~ ^[A-Za-z0-9._-]+:/var/www/[A-Za-z0-9.-]+/[A-Za-z0-9._-]+/$ ]] || [[ "$DEST" == *"/../"* ]] || [[ "$DEST" == *"/./"* ]]; then
+  echo "error: NEXTPASS_OTA_DEST must be host:/var/www/<site>/<folder>/, never a site root or anything else: $DEST" >&2
   exit 1
 fi
 
@@ -78,5 +89,5 @@ if [[ "$MODE" == dry ]]; then
 else
   rsync "${OPTIONS[@]}" "$SRC" "$DEST"
   rm -f "$STAMP"
-  echo "--- deployed version $STAMP_VERSION ($STAMP_BUILD) to https://cdn.kw.at/nextpass/"
+  echo "--- deployed version $STAMP_VERSION ($STAMP_BUILD) to $NEXTPASS_OTA_BASE_URL/"
 fi

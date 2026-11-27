@@ -1,8 +1,8 @@
-# Contributing to KeeForge
+# Contributing to NextPass
 
 English | <a href="docs/i18n/CONTRIBUTING.de.md">Deutsch</a> | <a href="docs/i18n/CONTRIBUTING.fr.md">Français</a> | <a href="docs/i18n/CONTRIBUTING.es.md">Español</a> | <a href="docs/i18n/CONTRIBUTING.zh-Hans.md">简体中文</a> | <a href="docs/i18n/CONTRIBUTING.zh-Hant.md">繁體中文</a> | <a href="docs/i18n/CONTRIBUTING.ja.md">日本語</a>
 
-Thanks for helping improve KeeForge.
+Thanks for helping improve NextPass. NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge); changes that are not specific to NextPass are often better contributed upstream.
 
 ## Before You Start
 

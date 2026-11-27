@@ -1,0 +1,27 @@
+NextPass
+Copyright (C) 2026 Stephan Kitzler-Walli (changes)
+
+NextPass is a modified version of KeeForge
+(https://github.com/KeeForge/KeeForge),
+Copyright (C) crazytan (Jia Tan), miquno, ftorga and contributors.
+
+NextPass has been modified by Stephan Kitzler-Walli since August 2026. It
+contains KeeForge's history up to upstream commit 85dc120 (2026-09-25), the
+last one merged. The git history of
+https://github.com/kitzler-walli/NextPass records every change, its author
+and its date; each released version is tagged there (vX.Y.Z), and that tag
+is the complete corresponding source of the build.
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, version 3 of the License (see LICENSE).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for details.
+
+Third-party components and their licenses are listed in the app under
+Settings > About > Acknowledgments and in the Vendor/ and BrowserExtension/
+vendor/ folders.
+
+App icon: Created with Grok.

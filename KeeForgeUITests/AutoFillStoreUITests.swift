@@ -117,14 +117,11 @@ final class AutoFillStoreUITests: AppSettingsUITestCase {
     private static let refreshID = "autofill-inspector.refresh"
     private static let databaseTogglePrefix = "settings.autofill.database-toggle."
 
-    /// UserDefaults argument-domain overrides applied to every launch so
-    /// one-shot system/app overlays cannot land mid-flow on the long-lived
-    /// test device: the StoreKit review prompt (`hasPrompted` counts
-    /// unlocks in standard defaults, which persist across runs) and the
-    /// AutoFill tip banner (irrelevant while the provider is enabled, but the
-    /// dismissal flag keeps argument-free launches deterministic).
+    /// UserDefaults argument-domain overrides applied to every launch so a
+    /// one-shot overlay cannot land mid-flow on the long-lived test device:
+    /// the AutoFill tip banner (irrelevant while the provider is enabled, but
+    /// the dismissal flag keeps argument-free launches deterministic).
     private static let launchDefaultsOverrides = [
-        "-KeeForge.reviewPrompt.hasPrompted", "YES",
         "-KeeForge.autoFillTip.dismissed", "YES",
     ]
 

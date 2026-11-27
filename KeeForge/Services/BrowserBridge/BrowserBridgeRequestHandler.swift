@@ -19,9 +19,13 @@ protocol BrowserBridgeVault: AnyObject {
     func noteBridgeActivity()
 }
 
-/// Answers one browser-extension request. Every action except `status` and
-/// `pair` requires a paired client key, and secrets leave only through
-/// `credentials`, for one entry, while the vault is unlocked.
+/// Answers one browser-extension request (protocol v2, see
+/// `BrowserBridgeCrypto`). Unauthenticated are only the two pairing steps;
+/// every other request is an envelope `{v, clientId, payload, mac}` whose MAC
+/// proves the sender holds the pairing secret, and every answer to it is
+/// signed the same way so the extension can tell NextPass from a process
+/// squatting on the port. Secrets leave only through `credentials`, for one
+/// entry, while the vault is unlocked.
 @MainActor
 final class BrowserBridgeRequestHandler {
     struct Environment {
@@ -44,10 +48,25 @@ final class BrowserBridgeRequestHandler {
     /// be able to bury the user in dialogs until one is clicked through.
     static let maxPairingPrompts = 3
     static let pairingWindow: TimeInterval = 5 * 60
+    /// A started pairing must be confirmed within this time.
+    static let pendingPairingLifetime: TimeInterval = 2 * 60
+    static let maxPendingPairings = 4
+    /// How far a request's timestamp may be off; nonces are remembered at
+    /// least this long, so a captured request cannot be replayed.
+    static let requestFreshness: TimeInterval = 60
+
+    private struct PendingPairing {
+        let clientID: String
+        let secret: SymmetricKey
+        let browserName: String
+        let startedAt: Date
+    }
 
     private let environment: Environment
     private var isPairingPromptShown = false
     private var recentPairingPrompts: [Date] = []
+    private var pendingPairings: [PendingPairing] = []
+    private var seenNonces: [String: Date] = [:]
     /// When each paired client's use was last written to its Keychain item;
     /// throttled so a popup's status polls do not write on every request.
     private var lastRecordedUse: [String: Date] = [:]
@@ -68,19 +87,54 @@ final class BrowserBridgeRequestHandler {
     }
 
     private func handle(_ request: [String: Any]) async -> [String: Any] {
-        guard let action = request["action"] as? String,
-              let clientKey = request["clientKey"] as? String,
-              BrowserBridgePairingStore.isWellFormed(clientKey) else {
+        guard (request["v"] as? Int) == BrowserBridgeCrypto.protocolVersion else {
+            // Version 1 sent its pairing key with every request; it is no
+            // longer accepted. The extension must be updated and re-paired.
+            return Self.failure("upgradeRequired")
+        }
+        switch request["action"] as? String {
+        case "pairStart":
+            return pairStart(request)
+        case "pairConfirm":
+            return await pairConfirm(request)
+        default:
+            return authenticated(request)
+        }
+    }
+
+    // MARK: - Authenticated requests
+
+    private func authenticated(_ envelope: [String: Any]) -> [String: Any] {
+        guard let clientID = envelope["clientId"] as? String,
+              let payloadString = envelope["payload"] as? String,
+              let mac = envelope["mac"] as? String else {
             return Self.failure("badRequest")
         }
-        let isPaired = environment.pairings.isPaired(clientKey)
-        if isPaired { recordUse(of: clientKey) }
+        guard let secret = environment.pairings.secret(for: clientID) else {
+            return Self.failure("unpaired")
+        }
+        guard BrowserBridgeCrypto.isValid(mac, label: "req", message: payloadString, secret: secret),
+              let payload = (try? JSONSerialization.jsonObject(with: Data(payloadString.utf8))) as? [String: Any],
+              let nonce = payload["nonce"] as? String, (Data(base64Encoded: nonce)?.count ?? 0) >= 16,
+              let timestamp = payload["ts"] as? Double else {
+            return Self.failure("badSignature")
+        }
+        let now = environment.now()
+        seenNonces = seenNonces.filter { now.timeIntervalSince($0.value) <= 2 * Self.requestFreshness }
+        guard abs(now.timeIntervalSince1970 - timestamp / 1000) <= Self.requestFreshness,
+              seenNonces[nonce] == nil else {
+            return Self.failure("stale")
+        }
+        seenNonces[nonce] = now
+        recordUse(of: clientID)
 
-        switch action {
+        let result = serve(payload)
+        return Self.signed(result, nonce: nonce, secret: secret)
+    }
+
+    private func serve(_ request: [String: Any]) -> [String: Any] {
+        switch request["action"] as? String {
         case "status":
-            // Nothing about the vault — not even whether it is unlocked —
-            // until the caller is paired.
-            guard isPaired else { return ["ok": true, "paired": false] }
             let vault = environment.vault()
             var status: [String: Any] = [
                 "ok": true,
@@ -91,18 +145,13 @@ final class BrowserBridgeRequestHandler {
                 status["database"] = vault.bridgeDatabaseName
             }
             return status
-        case "pair":
-            if isPaired { return ["ok": true, "paired": true] }
-            return await pair(clientKey: clientKey, request: request)
-        default:
-            break
-        }
-
-        guard isPaired else { return Self.failure("unpaired") }
-
-        if action == "unlock" {
+        case "unlock":
             environment.presentForUnlock()
             return ["ok": true]
+        case "search", "credentials", "copyPassword":
+            break
+        default:
+            return Self.failure("badRequest")
         }
 
         guard let vault = environment.vault(), vault.isBridgeUnlocked else {
@@ -110,40 +159,86 @@ final class BrowserBridgeRequestHandler {
         }
         vault.noteBridgeActivity()
 
-        switch action {
-        case "search":
+        if request["action"] as? String == "search" {
             return ["ok": true, "entries": search(vault: vault, request: request)]
-        case "credentials", "copyPassword":
-            guard let rawID = request["entryId"] as? String,
-                  let entryID = UUID(uuidString: rawID),
-                  let entry = vault.bridgeEntries().first(where: { $0.id == entryID }) else {
-                return Self.failure("notFound")
-            }
-            if action == "copyPassword" {
-                environment.copyToClipboard(vault.bridgePassword(for: entry))
-                return ["ok": true]
-            }
-            return [
-                "ok": true,
-                "username": vault.bridgeUsername(for: entry),
-                "password": vault.bridgePassword(for: entry),
-            ]
-        default:
-            return Self.failure("badRequest")
         }
+        guard let rawID = request["entryId"] as? String,
+              let entryID = UUID(uuidString: rawID),
+              let entry = vault.bridgeEntries().first(where: { $0.id == entryID }) else {
+            return Self.failure("notFound")
+        }
+        if request["action"] as? String == "copyPassword" {
+            environment.copyToClipboard(vault.bridgePassword(for: entry))
+            return ["ok": true]
+        }
+        return [
+            "ok": true,
+            "username": vault.bridgeUsername(for: entry),
+            "password": vault.bridgePassword(for: entry),
+        ]
     }
 
-    /// The popup shows a random code and NextPass asks the user whether the
-    /// browser shows the same one, so a prompt raised by anything other than
-    /// the extension the user is looking at cannot be matched. One prompt at a
-    /// time, a few per window.
-    private func pair(clientKey: String, request: [String: Any]) async -> [String: Any] {
-        guard let code = request["pairingCode"] as? String,
-              code.count == 6, code.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+    /// `{payload, mac}`: the answer as a JSON string plus an HMAC over it,
+    /// bound to the request's nonce.
+    private static func signed(_ result: [String: Any], nonce: String, secret: SymmetricKey) -> [String: Any] {
+        let payload = (try? JSONSerialization.data(withJSONObject: result))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return [
+            "payload": payload,
+            "mac": BrowserBridgeCrypto.mac("res|" + nonce, payload, secret: secret),
+        ]
+    }
+
+    // MARK: - Pairing
+
+    /// Step 1: the extension sends its ephemeral P-256 public key; NextPass
+    /// answers with its own and keeps the derived secret pending. Nothing is
+    /// shown to the user yet.
+    private func pairStart(_ request: [String: Any]) -> [String: Any] {
+        guard let rawKey = (request["clientPublicKey"] as? String).flatMap({ Data(base64Encoded: $0) }),
+              let clientKey = try? P256.KeyAgreement.PublicKey(x963Representation: rawKey) else {
             return Self.failure("badRequest")
         }
-        guard isPairingPromptShown == false else { return Self.failure("busy") }
         let now = environment.now()
+        pendingPairings.removeAll { now.timeIntervalSince($0.startedAt) > Self.pendingPairingLifetime }
+        guard pendingPairings.count < Self.maxPendingPairings else { return Self.failure("busy") }
+
+        let serverKey = P256.KeyAgreement.PrivateKey()
+        guard let secret = try? BrowserBridgeCrypto.pairingSecret(privateKey: serverKey, clientPublicKey: clientKey) else {
+            return Self.failure("badRequest")
+        }
+        let clientID = BrowserBridgeCrypto.clientID(for: clientKey)
+        let browserName = (request["clientName"] as? String).map { String($0.prefix(40)) } ?? "Browser"
+        pendingPairings.removeAll { $0.clientID == clientID }
+        pendingPairings.append(PendingPairing(clientID: clientID, secret: secret, browserName: browserName, startedAt: now))
+        return [
+            "ok": true,
+            "clientId": clientID,
+            "serverPublicKey": serverKey.publicKey.x963Representation.base64EncodedString(),
+        ]
+    }
+
+    /// Step 2: the extension proves it derived the same secret; NextPass shows
+    /// the code derived from it, the user compares it with the popup and
+    /// allows the browser. The answer is signed, so the extension knows it
+    /// paired with NextPass. One prompt at a time, a few per window.
+    private func pairConfirm(_ request: [String: Any]) async -> [String: Any] {
+        guard let clientID = request["clientId"] as? String,
+              let proof = request["proof"] as? String,
+              let nonce = request["nonce"] as? String, (Data(base64Encoded: nonce)?.count ?? 0) >= 16 else {
+            return Self.failure("badRequest")
+        }
+        let now = environment.now()
+        guard let pending = pendingPairings.first(where: {
+            $0.clientID == clientID && now.timeIntervalSince($0.startedAt) <= Self.pendingPairingLifetime
+        }) else {
+            return Self.failure("badRequest")
+        }
+        guard BrowserBridgeCrypto.isValid(proof, label: "confirm", message: clientID + "|" + nonce, secret: pending.secret) else {
+            pendingPairings.removeAll { $0.clientID == clientID }
+            return Self.failure("badSignature")
+        }
+        guard isPairingPromptShown == false else { return Self.failure("busy") }
         recentPairingPrompts.removeAll { now.timeIntervalSince($0) > Self.pairingWindow }
         guard recentPairingPrompts.count < Self.maxPairingPrompts else {
             return Self.failure("tooManyAttempts")
@@ -152,12 +247,13 @@ final class BrowserBridgeRequestHandler {
         recentPairingPrompts.append(now)
         isPairingPromptShown = true
         defer { isPairingPromptShown = false }
-        let browserName = (request["clientName"] as? String).map { String($0.prefix(40)) } ?? "Browser"
-        guard await environment.approvePairing(browserName, code) else {
+        pendingPairings.removeAll { $0.clientID == clientID }
+        let code = BrowserBridgeCrypto.pairingCode(secret: pending.secret)
+        guard await environment.approvePairing(pending.browserName, code) else {
             return Self.failure("pairingDenied")
         }
-        environment.pairings.pair(clientKey, browserName: browserName)
-        return ["ok": true, "paired": true]
+        environment.pairings.pair(clientID: clientID, secret: pending.secret, browserName: pending.browserName)
+        return Self.signed(["ok": true, "paired": true], nonce: nonce, secret: pending.secret)
     }
 
     /// With no query, the entries matching the page; with one, every entry
@@ -212,11 +308,14 @@ final class BrowserBridgeRequestHandler {
     }
 }
 
-/// Browser extensions the user approved, remembered by a hash of the random
-/// key each extension generated for itself. In the Keychain, not the app's
-/// preferences: any process running as the user can edit the preferences
-/// file, but none outside this team can add items to NextPass's keychain
-/// access group, so nothing can approve itself behind the user's back.
+/// Browser extensions the user approved: one Keychain item per pairing,
+/// whose account is the client ID (hex SHA-256 of the extension's public key)
+/// and whose data is the 32-byte pairing secret from ECDH. In the Keychain,
+/// not the app's preferences: any process running as the user can edit the
+/// preferences file, but none outside this team can read or add items in
+/// NextPass's access group, so nothing can approve itself behind the user's
+/// back or learn a secret. Items from protocol v1 (a hashed key, no secret)
+/// are ignored and removed.
 final class BrowserBridgePairingStore: @unchecked Sendable {
     static let defaultService = "at.kw.nextpass.browser-pairing"
     static let didChangeNotification = Notification.Name("KeeForge.browserPairingsDidChange")
@@ -227,40 +326,50 @@ final class BrowserBridgePairingStore: @unchecked Sendable {
         self.service = service
     }
 
-    /// A base64 key of at least 32 bytes, so a guessable key can never pair.
-    static func isWellFormed(_ clientKey: String) -> Bool {
-        (Data(base64Encoded: clientKey)?.count ?? 0) >= 32
-    }
-
-    func isPaired(_ clientKey: String) -> Bool {
+    func secret(for clientID: String) -> SymmetricKey? {
+        guard Self.isWellFormed(clientID) else { return nil }
         var query = baseQuery
-        query[kSecAttrAccount as String] = Self.hash(clientKey)
-        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
+        query[kSecAttrAccount as String] = clientID
+        query[kSecReturnData as String] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let data = result as? Data, data.count == 32 else {
+            return nil
+        }
+        return SymmetricKey(data: data)
     }
 
-    func pair(_ clientKey: String, browserName: String) {
+    func isPaired(_ clientID: String) -> Bool {
+        secret(for: clientID) != nil
+    }
+
+    /// A browser re-pairs after every restart (its secret lives only in the
+    /// browser's session storage), so an older pairing under the same browser
+    /// name is replaced rather than piling up.
+    func pair(clientID: String, secret: SymmetricKey, browserName: String) {
+        for old in pairings where old.browserName == browserName { remove(old, notify: false) }
         var item = baseQuery
-        item[kSecAttrAccount as String] = Self.hash(clientKey)
+        item[kSecAttrAccount as String] = clientID
         item[kSecAttrLabel as String] = browserName
-        item[kSecValueData as String] = Data()
+        item[kSecValueData as String] = secret.withUnsafeBytes { Data($0) }
         item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         SecItemAdd(item as CFDictionary, nil)
         NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
     }
 
     struct Pairing: Identifiable, Equatable {
-        /// The hash of the extension's key, which is also the item's account.
+        /// The client ID, which is also the item's account.
         let id: String
         let browserName: String
         let pairedAt: Date
         let lastUsedAt: Date?
 
         /// Also shown at the bottom of the extension's popup, which hashes
-        /// its own key the same way, so the user can tell pairings apart.
+        /// its own public key the same way, so the user can tell pairings apart.
         var shortID: String { String(id.prefix(4)).uppercased() }
     }
 
-    /// Oldest first.
+    /// Oldest first. Leftover v1 items (no secret) are dropped on the way.
     var pairings: [Pairing] {
         var query = baseQuery
         query[kSecMatchLimit as String] = kSecMatchLimitAll
@@ -272,6 +381,12 @@ final class BrowserBridgePairingStore: @unchecked Sendable {
         }
         return items.compactMap { item -> Pairing? in
             guard let account = item[kSecAttrAccount as String] as? String else { return nil }
+            guard secret(for: account) != nil else {
+                var legacy = baseQuery
+                legacy[kSecAttrAccount as String] = account
+                SecItemDelete(legacy as CFDictionary)
+                return nil
+            }
             return Pairing(
                 id: account,
                 browserName: item[kSecAttrLabel as String] as? String ?? "",
@@ -285,23 +400,32 @@ final class BrowserBridgePairingStore: @unchecked Sendable {
         .sorted { $0.pairedAt < $1.pairedAt }
     }
 
-    func recordUse(of clientKey: String, at date: Date) {
+    func recordUse(of clientID: String, at date: Date) {
         var query = baseQuery
-        query[kSecAttrAccount as String] = Self.hash(clientKey)
+        query[kSecAttrAccount as String] = clientID
         let update = [kSecAttrGeneric as String: Data(String(date.timeIntervalSinceReferenceDate).utf8)]
         guard SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecSuccess else { return }
         NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
     }
 
     func remove(_ pairing: Pairing) {
+        remove(pairing, notify: true)
+    }
+
+    private func remove(_ pairing: Pairing, notify: Bool) {
         var query = baseQuery
         query[kSecAttrAccount as String] = pairing.id
         SecItemDelete(query as CFDictionary)
-        NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
+        if notify { NotificationCenter.default.post(name: Self.didChangeNotification, object: nil) }
     }
 
     func removeAll() {
         SecItemDelete(baseQuery as CFDictionary)
+    }
+
+    /// 64 lowercase hex digits.
+    static func isWellFormed(_ clientID: String) -> Bool {
+        clientID.count == 64 && clientID.allSatisfy { $0.isHexDigit && !$0.isUppercase }
     }
 
     private var baseQuery: [String: Any] {
@@ -310,10 +434,6 @@ final class BrowserBridgePairingStore: @unchecked Sendable {
             kSecAttrService as String: service,
             kSecUseDataProtectionKeychain as String: true,
         ]
-    }
-
-    private static func hash(_ clientKey: String) -> String {
-        SHA256.hash(data: Data(clientKey.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
 

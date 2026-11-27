@@ -46,9 +46,7 @@ never replace the symlink with a second copy. The docs below are read on demand:
 
 If you are a very powerful model like Fable/Opus/GPT 5.6 Sol, feel free to delegate implementation and test to sub-agents with appropriate models.
 
-Repo skills live in `.agents/skills/` (`release`, `spec-creator`, `publish-app-store-version`, `keeforge-github-issues`), symlinked under `.claude/skills/`; `release` defines the release-branch → TestFlight soak → App Store flow (`release/{major}.{minor}` branches, `rc/{version}-b{build}` candidate tags, `v{version}` as a record of the shipped build).
-
-Use `keeforge-github-issues` for every GitHub issue mutation.
+Repo skills live in `.agents/skills/` (`spec-creator`), symlinked under `.claude/skills/`. KeeForge's own release, App Store publishing and GitHub-issue skills were removed: they targeted KeeForge's App Store record, repository and machines. NextPass tags every released version as `v{version}` in github.com/kitzler-walli/NextPass; that tag is the complete corresponding source of the build (GPL-3.0 §6).
 
 ## Repo-Wide Rules
 

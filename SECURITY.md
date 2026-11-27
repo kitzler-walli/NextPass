@@ -1,6 +1,8 @@
 # Security Policy
 
-KeeForge is a password manager, so we take security reports seriously. Thank you for helping keep KeeForge users safe.
+NextPass is a password manager, so security reports are taken seriously. Thank you for helping keep NextPass users safe.
+
+NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge). If an issue also affects KeeForge, please report it there as well.
 
 ## Supported Versions
 
@@ -17,10 +19,10 @@ are also welcome when they could affect the next public release.
 
 **Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
-Instead, report them privately via GitHub's private vulnerability reporting:
+Instead, report them privately:
 
-1. Go to the [Security Advisories page](https://github.com/KeeForge/KeeForge/security/advisories/new).
-2. Click **Report a vulnerability** and fill in the details.
+1. Through GitHub's private vulnerability reporting: open the [Security Advisories page](https://github.com/kitzler-walli/NextPass/security/advisories/new) and click **Report a vulnerability**, or
+2. by email to support@app4that.at.
 
 Please include as much of the following as you can:
 
@@ -41,7 +43,8 @@ Please give us a reasonable amount of time to address the issue before any publi
 
 In scope:
 
-- The KeeForge apps for iPhone, iPad, and macOS
+- The NextPass apps for iPhone, iPad, macOS, and Apple Watch
+- The NextPass browser extension and the Mac app's loopback bridge
 - The iOS and macOS AutoFill extensions
 - KDBX parsing, writing, and cryptography
 - Keychain, App Group, and local storage handling
@@ -52,4 +55,4 @@ Out of scope:
 
 - Vulnerabilities in third-party services (e.g., cloud storage providers)
 - Issues requiring a jailbroken device or physical access to an unlocked device
-- Weaknesses in the KDBX format itself rather than KeeForge's implementation
+- Weaknesses in the KDBX format itself rather than NextPass's implementation

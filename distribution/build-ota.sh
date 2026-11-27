@@ -6,7 +6,17 @@
 # Only devices registered in the developer account can install the build.
 set -euo pipefail
 
-BASE_URL="https://cdn.kw.at/nextpass"
+# Settings: environment, else distribution/config.local.sh (untracked; see config.example.sh).
+CONFIG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config.local.sh"
+if [[ -f "$CONFIG" ]]; then
+  _env_dest="${NEXTPASS_OTA_DEST:-}"; _env_url="${NEXTPASS_OTA_BASE_URL:-}"; _env_team="${NEXTPASS_TEAM_ID:-}"
+  # shellcheck source=/dev/null
+  source "$CONFIG"
+  NEXTPASS_OTA_DEST="${_env_dest:-$NEXTPASS_OTA_DEST}"; NEXTPASS_OTA_BASE_URL="${_env_url:-$NEXTPASS_OTA_BASE_URL}"; NEXTPASS_TEAM_ID="${_env_team:-$NEXTPASS_TEAM_ID}"
+fi
+: "${NEXTPASS_OTA_BASE_URL:?set NEXTPASS_OTA_BASE_URL (see distribution/config.example.sh)}"
+: "${NEXTPASS_TEAM_ID:?set NEXTPASS_TEAM_ID (see distribution/config.example.sh)}"
+BASE_URL="$NEXTPASS_OTA_BASE_URL"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$HERE/.."
 OUT="${1:-$HOME/Downloads/nextpass-ota}"
@@ -24,8 +34,9 @@ xcodebuild archive -project "$ROOT/KeeForge.xcodeproj" -scheme KeeForge -configu
   -destination "generic/platform=iOS" -archivePath "$WORK/NextPass.xcarchive" \
   -allowProvisioningUpdates -quiet
 
+sed "s#__TEAM_ID__#$NEXTPASS_TEAM_ID#" "$HERE/ExportOptions-AdHoc.plist" > "$WORK/ExportOptions.plist"
 xcodebuild -exportArchive -archivePath "$WORK/NextPass.xcarchive" -exportPath "$WORK/export" \
-  -exportOptionsPlist "$HERE/ExportOptions-AdHoc.plist" -allowProvisioningUpdates -quiet
+  -exportOptionsPlist "$WORK/ExportOptions.plist" -allowProvisioningUpdates -quiet
 
 IPA=$(ls "$WORK"/export/*.ipa | head -1)
 CONTENTS=$(unzip -l "$IPA")

@@ -26,7 +26,7 @@
 
 NextPass 是一款适用于 iPhone、iPad 和 Mac 的原生 KeePass 客户端，为希望完全掌控自己密码库的人而打造。在所有平台上都可以从本地文件、Nextcloud、WebDAV 或 FTP 打开 `.kdbx` 数据库，在 iPhone 和 iPad 上还可以从 iCloud 云盘及其他“文件”提供方打开；使用主密码、密钥文件或生物识别解锁；然后浏览、搜索、编辑、保存和自动填充，无需把密码库交给托管的密码服务。
 
-NextPass 尚未上架 App Store；构建版本通过 TestFlight 分发给测试人员。
+NextPass 即将上架 App Store；在此之前，构建版本通过 TestFlight 分发给测试人员。每个已发布版本的源代码都在本仓库中以标签形式保存。
 
 > [!WARNING]
 > **请用数据库的副本测试，不要用你的主密码库。** 测试版本会打开你真实的 `.kdbx` 文件。
@@ -51,7 +51,7 @@ NextPass 尚未上架 App Store；构建版本通过 TestFlight 分发给测试�
 
 ## 隐私
 
-NextPass 没有分析、没有后台遥测，也没有崩溃报告 SDK。密码库数据留在设备上以及你选择的存储位置。网络访问仅限于你连接的服务器、通过 DuckDuckGo 获取网站图标（可选）、用于小费的 App Store 购买（可选），以及你明确发送消息时的 App 内反馈表单。Mac App 只有在你开启后，才会在 127.0.0.1 上监听其浏览器扩展；Mac 之外的任何设备都无法访问。
+NextPass 没有分析、没有后台遥测，也没有崩溃报告 SDK。密码库数据留在设备上以及你选择的存储位置。网络访问仅限于你连接的服务器，以及通过 DuckDuckGo 获取网站图标（可选）。“发送反馈”会在你自己的邮件 App 中打开一封邮件；NextPass 本身不发送任何内容。Mac App 只有在你开启后，才会在 127.0.0.1 上监听其浏览器扩展；Mac 之外的任何设备都无法访问。
 
 在 iPhone 和 iPad 上，复制的秘密会被标记为仅限本地，因此不会经过通用剪贴板。macOS 不提供这种排除方式，因此复制的秘密可能会遵循系统的通用剪贴板设置；NextPass 会将其标记为隐藏，并在短时间后或锁定数据库时清除其剪贴板内容。NextPass 还会在 iPhone 和 iPad 上保护 App 切换器中的预览。Mac 上的屏幕录制阻止功能是尽力而为的，可能无法阻止所有截图或录制。
 
@@ -109,7 +109,7 @@ scripts/              # 本地开发工具
 
 ## 支持
 
-- 源代码和问题反馈：[git.kw.at/stephan/nextpass](https://git.kw.at/stephan/nextpass)
+- 源代码和问题反馈：[github.com/kitzler-walli/NextPass](https://github.com/kitzler-walli/NextPass)
 
 ## 参与贡献
 

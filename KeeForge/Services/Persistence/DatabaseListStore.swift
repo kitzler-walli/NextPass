@@ -22,6 +22,7 @@ enum DatabaseListStore {
     private static let activeAutoFillDatabaseIDKey = "activeAutoFillDatabaseID"
     private static let migrationVersionKey = "databaseListMigrationVersion"
     private static let currentMigrationVersion = 1
+    #if DEBUG
     private static let uiTestingLaunchArg = "-ui-testing"
     private static let uiTestDBBase64Env = "UI_TEST_DB_BASE64"
     private static let uiTestDBFilenameEnv = "UI_TEST_DB_FILENAME"
@@ -32,6 +33,7 @@ enum DatabaseListStore {
     private static let uiTestLocalSaveConflictDivergesPoolEnv = "UI_TEST_LOCAL_SAVE_CONFLICT_DIVERGES_POOL"
     private static let uiTestDatabaseReadOnlyEnv = "UI_TEST_DATABASE_READ_ONLY"
     private static let uiTestEnableQuickLaunchEnv = "UI_TEST_ENABLE_QUICK_LAUNCH"
+    #endif
     private static let cloudAccountsStorageKey = "KeeForge.cloudAccounts"
 
     private static var sharedDefaults: UserDefaults {
@@ -74,6 +76,7 @@ enum DatabaseListStore {
         return try body()
     }
 
+    #if DEBUG
     private struct UITestDatabasePayload: Decodable {
         let filename: String
         let base64: String
@@ -107,6 +110,7 @@ enum DatabaseListStore {
         let modifiedDate: Date?
         let size: Int64?
     }
+    #endif
 
     static var databases: [DatabaseReference] {
         get { loadDatabases() }
@@ -749,6 +753,9 @@ enum DatabaseListStore {
     }
 
     static func consumeUITestLocalSaveConflictSequence() -> Int? {
+        #if !DEBUG
+        return nil
+        #else
         guard ProcessInfo.processInfo.arguments.contains(uiTestingLaunchArg) else {
             return nil
         }
@@ -765,14 +772,19 @@ enum DatabaseListStore {
         consumedUITestLocalSaveConflicts += 1
         self.remainingUITestLocalSaveConflicts = remainingUITestLocalSaveConflicts - 1
         return consumedUITestLocalSaveConflicts
+        #endif
     }
 
     /// UI-test seam: the injected conflicting file also grows an extra binary
     /// pool field, so a merge against it hits the attachment-pool divergence
     /// blocker.
     static var uiTestLocalSaveConflictDivergesPool: Bool {
+        #if DEBUG
         ProcessInfo.processInfo.arguments.contains(uiTestingLaunchArg)
             && ProcessInfo.processInfo.environment[uiTestLocalSaveConflictDivergesPoolEnv] == "1"
+        #else
+        false
+        #endif
     }
 
     static func pruneBackups(for reference: DatabaseReference, keeping count: Int) throws {
@@ -889,6 +901,7 @@ enum DatabaseListStore {
         applicationSupportURL.appendingPathComponent(backupsDirectoryName, isDirectory: true)
     }
 
+    #if DEBUG
     private static func bootstrapForUITestingIfNeeded() {
         guard didBootstrapUITesting == false else { return }
         guard ProcessInfo.processInfo.arguments.contains(uiTestingLaunchArg) else { return }
@@ -1067,6 +1080,10 @@ enum DatabaseListStore {
         }
     }
 
+    #else
+    private static func bootstrapForUITestingIfNeeded() {}
+    #endif
+
     private static func makeReference(from url: URL) throws -> DatabaseReference {
         let bookmarkData = try SecurityScopedBookmarkManager.makeBookmarkData(for: url)
 
@@ -1188,6 +1205,7 @@ enum DatabaseListStore {
         return .available(candidate)
     }
 
+    #if DEBUG
     private static func makeCloudReference(from payload: UITestCloudDatabasePayload) -> DatabaseReference {
         DatabaseReference(
             id: UUID(),
@@ -1215,12 +1233,15 @@ enum DatabaseListStore {
             )
         )
     }
+    #endif
 
+    #if DEBUG
     private static func uiTestJSONDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder
     }
+    #endif
 
     private static func migratedLegacyReference() -> DatabaseReference? {
         guard let bookmarkData = SharedVaultStore.legacyBookmarkData,

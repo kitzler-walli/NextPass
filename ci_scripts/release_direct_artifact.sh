@@ -404,7 +404,7 @@ XML
       notarizationSubmissionID: "fixture-notarization", sparkleSignature: "sparkle:edSignature=\"fixture-signature\" length=\"\($size)\"",
       sparkleSignatureAttributes: {"sparkle:edSignature": "fixture-signature", length: ($size|tostring)},
       archivePath: "fixture/archive.xcarchive", symbolsPath: "fixture/archive.xcarchive/dSYMs",
-      appPath: "fixture/KeeForge.app", feedURL: "https://keeforge.com/appcast.xml", minimumSystemVersion: "15.0"}' \
+      appPath: "fixture/KeeForge.app", feedURL: "https://example.com/nextpass/appcast.xml", minimumSystemVersion: "15.0"}' \
     >"$artifact"
   ARTIFACT_JSON="$artifact" OUTPUT_DIR="$dir/staged" INPUT_APPCAST="$old" NEW_FEED=0
   validate_artifact

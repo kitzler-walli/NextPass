@@ -283,7 +283,8 @@ struct KeeForgeCommands: Commands {
         let commit = (bundle.object(forInfoDictionaryKey: "GITCommitHash") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let credits = NSAttributedString(
-            string: String(localized: "Open-source components and their licenses are listed in Settings › About › Acknowledgments."),
+            string: ProjectNotice.summary + "\n\n"
+                + String(localized: "Open-source components and their licenses are listed in Settings › About › Acknowledgments."),
             attributes: [
                 .font: NSFont.preferredFont(forTextStyle: .callout),
                 .foregroundColor: NSColor.labelColor,

@@ -714,6 +714,7 @@ private struct AboutSectionContent: View {
         aboutSection
     }
 
+    @ViewBuilder
     private var aboutSection: some View {
         Section("About") {
             LabeledContent("App", value: "NextPass")
@@ -727,10 +728,23 @@ private struct AboutSectionContent: View {
             }
 
             NavigationLink {
+                LicenseAndSourceView()
+            } label: {
+                Label("License & Source Code", systemImage: "scroll")
+            }
+            .accessibilityIdentifier("settings.about.license")
+
+            NavigationLink {
                 AcknowledgmentsView()
             } label: {
                 Label("Acknowledgments", systemImage: "doc.text")
             }
+        }
+
+        Section {
+            Text(verbatim: ProjectNotice.summary)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 

@@ -26,7 +26,7 @@
 
 NextPass is a native KeePass client for iPhone, iPad, and Mac, built for people who want their vault to stay theirs. Open `.kdbx` databases from local files, Nextcloud, WebDAV, or FTP on every platform, and from iCloud Drive and other Files providers on iPhone and iPad; unlock with a master password, key file, or biometrics; then browse, search, edit, save, and AutoFill without handing your vault to a hosted password service.
 
-NextPass is not on the App Store yet; builds go to testers through TestFlight.
+NextPass is coming to the App Store; until then, builds go to testers through TestFlight. The source of every released version is tagged in this repository.
 
 > [!WARNING]
 > **Test with a copy of your database, not your primary vault.** Test builds open your real `.kdbx` files.
@@ -67,7 +67,9 @@ For the technically curious, the test suite is mapped in [`KeeForgeTests/AGENTS.
 
 ## Origins
 
-NextPass is a fork of [KeeForge](https://github.com/KeeForge/KeeForge), the open-source KeePass app by crazytan and contributors. The source folders, Xcode targets, and Swift types still carry that name.
+NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge), the open-source KeePass app by crazytan (Jia Tan), miquno, ftorga and contributors, licensed under the GNU GPL v3. Stephan Kitzler-Walli has modified it since August 2026; it contains KeeForge's history up to upstream commit `85dc120` (2026-09-25), the last one merged (changes © 2026 Stephan Kitzler-Walli). The git history records every change and its date; see also [`NOTICE`](NOTICE). The source folders, Xcode targets, and Swift types still carry the KeeForge name.
+
+NextPass is distributed under the same license, without any warranty. The app icon was created with Grok.
 
 ## Project Map
 
@@ -107,7 +109,8 @@ scripts/              # Local dev tooling
 
 ## Support
 
-- Source and issues: [git.kw.at/stephan/nextpass](https://git.kw.at/stephan/nextpass)
+- Source and issues: [github.com/kitzler-walli/NextPass](https://github.com/kitzler-walli/NextPass)
+- Website: [app4that.at](https://app4that.at/) · support@app4that.at
 
 ## Contributing
 

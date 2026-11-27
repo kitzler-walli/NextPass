@@ -26,7 +26,7 @@
 
 NextPass ist ein nativer KeePass-Client für iPhone, iPad und Mac für alle, deren Tresor ihnen gehören soll. Öffne `.kdbx`-Datenbanken aus lokalen Dateien, Nextcloud, WebDAV oder FTP auf jeder Plattform und auf iPhone und iPad zusätzlich aus iCloud Drive und anderen Dateien-Anbietern; entsperre mit Master-Passwort, Schlüsseldatei oder Biometrie; dann durchsuchen, bearbeiten, speichern und per AutoFill ausfüllen, ohne deinen Tresor einem gehosteten Passwortdienst zu überlassen.
 
-NextPass ist noch nicht im App Store; Builds gehen über TestFlight an Tester.
+NextPass kommt demnächst in den App Store; bis dahin gehen Builds über TestFlight an Tester. Der Quellcode jeder veröffentlichten Version ist in diesem Repository als Tag hinterlegt.
 
 > [!WARNING]
 > **Teste mit einer Kopie deiner Datenbank, nicht mit deinem Haupttresor.** Test-Builds öffnen deine echten `.kdbx`-Dateien.
@@ -51,7 +51,7 @@ NextPass ist noch nicht im App Store; Builds gehen über TestFlight an Tester.
 
 ## Datenschutz
 
-NextPass hat keine Analyse, keine Hintergrund-Telemetrie und keine Crash-Reporting-SDKs. Tresordaten bleiben auf dem Gerät und in den Speicherorten, die du wählst. Netzwerkzugriffe beschränken sich auf die Server, die du verbindest, das optionale Laden von Website-Icons über DuckDuckGo, optionale App-Store-Käufe für das Trinkgeld und das Feedback-Formular in der App, wenn du ausdrücklich eine Nachricht sendest. Die Mac-App lauscht außerdem auf 127.0.0.1 auf ihre Browser-Erweiterung, und nur wenn du das einschaltest; von außerhalb deines Macs ist das nicht erreichbar.
+NextPass hat keine Analyse, keine Hintergrund-Telemetrie und keine Crash-Reporting-SDKs. Tresordaten bleiben auf dem Gerät und in den Speicherorten, die du wählst. Netzwerkzugriffe beschränken sich auf die Server, die du verbindest, und das optionale Laden von Website-Icons über DuckDuckGo. „Feedback senden“ öffnet eine E-Mail in deiner eigenen Mail-App; NextPass selbst sendet nichts. Die Mac-App lauscht außerdem auf 127.0.0.1 auf ihre Browser-Erweiterung, und nur wenn du das einschaltest; von außerhalb deines Macs ist das nicht erreichbar.
 
 Auf iPhone und iPad werden kopierte Geheimnisse als nur lokal markiert, damit sie nicht über die universelle Zwischenablage wandern. macOS bietet diese Ausnahme nicht, daher können kopierte Geheimnisse deiner Einstellung für die universelle Zwischenablage folgen; NextPass markiert sie als verborgen und leert seinen Eintrag in der Zwischenablage nach kurzer Zeit oder beim Sperren der Datenbank. NextPass schützt außerdem die Vorschauen im App-Umschalter auf iPhone und iPad. Das Blockieren von Bildschirmaufnahmen auf dem Mac erfolgt nach bestem Bemühen und verhindert nicht jeden Screenshot oder jede Aufnahme.
 
@@ -67,7 +67,7 @@ Für technisch Interessierte: Die Test-Suite ist in [`KeeForgeTests/AGENTS.md`](
 
 ## Herkunft
 
-NextPass ist ein Fork von [KeeForge](https://github.com/KeeForge/KeeForge), der quelloffenen KeePass-App von crazytan und Mitwirkenden. Quellordner, Xcode-Targets und Swift-Typen tragen noch diesen Namen.
+NextPass ist eine veränderte Fassung von [KeeForge](https://github.com/KeeForge/KeeForge), der quelloffenen KeePass-App von crazytan (Jia Tan), miquno, ftorga und Mitwirkenden (GNU GPL v3). Enthält die KeeForge-Historie bis Upstream-Commit `85dc120` (25.09.2026, zuletzt übernommen); seit August 2026 von Stephan Kitzler-Walli verändert (Änderungen © 2026 Stephan Kitzler-Walli), jede Änderung mit Datum in der Git-Historie, siehe auch [`NOTICE`](../../NOTICE). Quellordner, Xcode-Targets und Swift-Typen tragen noch den Namen KeeForge. NextPass wird ohne jede Gewährleistung weitergegeben. Das App-Icon wurde mit Grok erstellt.
 
 ## Projektübersicht
 
@@ -109,7 +109,7 @@ Außer dieser README und [`CONTRIBUTING.de.md`](CONTRIBUTING.de.md) wird die Ent
 
 ## Support
 
-- Quellcode und Issues: [git.kw.at/stephan/nextpass](https://git.kw.at/stephan/nextpass)
+- Quellcode und Issues: [github.com/kitzler-walli/NextPass](https://github.com/kitzler-walli/NextPass)
 
 ## Mitwirken
 

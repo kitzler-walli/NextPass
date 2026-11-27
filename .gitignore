@@ -87,3 +87,6 @@ Secrets/
 !.claude/skills/**
 .claude/skills/**/.DS_Store
 scratch/
+
+# Distribution settings (SSH alias, server path, team ID)
+distribution/config.local.sh

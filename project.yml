@@ -110,7 +110,7 @@ targets:
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForge
         MARKETING_VERSION: "1.20.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
         CLOUD_KEYCHAIN_ACCESS_GROUP: $(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
@@ -176,7 +176,7 @@ targets:
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForge
         MARKETING_VERSION: "1.20.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
         CLOUD_KEYCHAIN_ACCESS_GROUP: $(AppIdentifierPrefix)at.kw.nextpass.sharedkeychain
         GENERATE_INFOPLIST_FILE: false
         # Sparkle authenticates the direct-download channel only. Both values
@@ -260,7 +260,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: AutoFillExtension/AutoFillExtension.entitlements
         MARKETING_VERSION: "1.20.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
@@ -326,7 +326,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: AutoFillExtension/AutoFillExtensionMac.entitlements
         MARKETING_VERSION: "1.20.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
         GENERATE_INFOPLIST_FILE: false
         SWIFT_EMIT_LOC_STRINGS: "YES"
         LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
@@ -393,12 +393,12 @@ targets:
         PRODUCT_NAME: NextPass
         PRODUCT_MODULE_NAME: KeeForgeWatch
         MARKETING_VERSION: "1.20.0"
-        CURRENT_PROJECT_VERSION: "71"
+        CURRENT_PROJECT_VERSION: "72"
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_CFBundleDisplayName: NextPass
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: at.kw.nextpass
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: false
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: "YES"

@@ -67,7 +67,7 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<string>$(SPARKLE_INSTALLER_LAUNCHER_SERVICE)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<false/>
 	<key>NSHumanReadableCopyright</key>
 	<string>NextPass, a modified version of KeeForge (GPL-3.0). Changes © 2026 Stephan Kitzler-Walli.</string>
 	<key>LSApplicationCategoryType</key>

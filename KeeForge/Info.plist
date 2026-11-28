@@ -60,7 +60,7 @@
 	<key>GITCommitHash</key>
 	<string>$(GIT_COMMIT_HASH)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<false/>
 	<key>NSHumanReadableCopyright</key>
 	<string>NextPass, a modified version of KeeForge (GPL-3.0). Changes © 2026 Stephan Kitzler-Walli.</string>
 	<key>LSRequiresIPhoneOS</key>

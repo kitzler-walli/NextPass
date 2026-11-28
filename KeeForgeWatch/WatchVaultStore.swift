@@ -48,6 +48,15 @@ final class WatchVaultStore: NSObject {
 
     func load() {
         isInForeground = true
+        #if DEBUG
+        // App Store screenshots: the simulator drops `transferUserInfo`, so
+        // show the fictional vault from TestFixtures/screenshots.kdbx instead.
+        if ProcessInfo.processInfo.arguments.contains("-screenshot-demo") {
+            availability = .available
+            snapshots = [Self.screenshotDemo]
+            return
+        }
+        #endif
         guard Self.hasPasscode() else {
             availability = .needsPasscode
             snapshots = []
@@ -99,6 +108,49 @@ final class WatchVaultStore: NSObject {
             Self.logger.error("Could not store synced entries: \(String(describing: error), privacy: .public)")
         }
     }
+
+    #if DEBUG
+    private nonisolated static let screenshotDemo: WatchVaultSnapshot = {
+        func entry(_ title: String, _ user: String, _ password: String, _ url: String,
+                   notes: String = "", secret: String? = nil) -> WatchVaultSnapshot.Entry {
+            WatchVaultSnapshot.Entry(
+                id: UUID(), title: title, username: user, password: password, url: url, notes: notes,
+                totp: secret.flatMap { base32($0) }.map { .init(secret: $0, algorithm: .sha1, digits: 6, period: 30) }
+            )
+        }
+        return WatchVaultSnapshot(
+            databaseID: UUID(), databaseName: "Personal",
+            entries: [
+                entry("Garden Club", "alex.morgan", "Tulip-Rain-48!", "https://garden-club.example.com",
+                      notes: "Member since spring. Next meeting: first Saturday of the month.",
+                      secret: "JBSWY3DPEHPK3PXP"),
+                entry("Bank (Demo)", "AT00 1234 5678", "Vault-Key-8821!", "https://bank.example.com",
+                      secret: "GEZDGNBVGY3TQOJQ"),
+                entry("Photo Gallery", "alexmorgan", "Lens#Sunset91", "https://photos.example.net",
+                      secret: "KRSXG5CTMVRXEZLU"),
+                entry("Project Board", "a.morgan", "Sprint-Board-44", "https://board.example.org",
+                      secret: "MFRGGZDFMZTWQ2LK"),
+                entry("Home Router", "admin", "Wifi-Castle-9341", "http://router.example.local",
+                      notes: "Guest network: Morgan-Guest"),
+            ]
+        )
+    }()
+
+    private nonisolated static func base32(_ string: String) -> Data? {
+        let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")
+        var bits = 0, value = 0, out = Data()
+        for char in string {
+            guard let index = alphabet.firstIndex(of: char) else { return nil }
+            value = ((value << 5) | index) & 0xFFFF
+            bits += 5
+            if bits >= 8 {
+                out.append(UInt8((value >> (bits - 8)) & 0xFF))
+                bits -= 8
+            }
+        }
+        return out
+    }
+    #endif
 
     private static func hasPasscode() -> Bool {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)

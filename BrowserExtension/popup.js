@@ -9,9 +9,8 @@
 // request's random nonce, so neither side can be impersonated by a process
 // listening on the port. Mirrored in BrowserBridgeCrypto.swift.
 //
-// The secret is kept in chrome.storage.session (memory only, gone when the
-// browser quits), not on disk: after a browser restart the extension pairs
-// again. NextPass replaces the old pairing for the same browser.
+// The secret is a non-extractable CryptoKey kept in IndexedDB, so a pairing
+// survives browser restarts and no script can read the key's bytes.
 
 const ENDPOINT = "http://127.0.0.1:19735/";
 const PROTOCOL_VERSION = 2;
@@ -83,32 +82,55 @@ async function send(message) {
   return JSON.parse(response.payload);
 }
 
-async function importSecret(rawSecret) {
-  return crypto.subtle.importKey("raw", rawSecret, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+/// Runs one request on the IndexedDB store holding the pairing.
+function pairingStore(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("nextpass", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("pairing");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const database = open.result;
+      const transaction = database.transaction("pairing", mode);
+      const request = run(transaction.objectStore("pairing"));
+      transaction.oncomplete = () => {
+        database.close();
+        resolve(request.result);
+      };
+      transaction.onabort = () => {
+        database.close();
+        reject(transaction.error);
+      };
+    };
+  });
 }
 
 async function loadPairing() {
   // Version 1 kept a key in local storage and sent it with every request.
   await chrome.storage.local.remove("clientKey");
-  const stored = await chrome.storage.session.get("pairing");
-  if (!stored.pairing) return null;
-  return { clientId: stored.pairing.clientId, secret: await importSecret(fromBase64(stored.pairing.secret)) };
+  return (await pairingStore("readonly", (store) => store.get("current"))) ?? null;
 }
 
 async function forgetPairing() {
   pairing = null;
-  await chrome.storage.session.remove("pairing");
+  await pairingStore("readwrite", (store) => store.delete("current"));
 }
 
 /// ECDH with NextPass's key, then HKDF-SHA256 salted with both public keys.
+/// The result is an HMAC key that cannot be exported.
 async function deriveSecret(privateKey, clientPublicRaw, serverPublicRaw) {
   const serverKey = await crypto.subtle.importKey("raw", serverPublicRaw, { name: "ECDH", namedCurve: "P-256" }, false, []);
   const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: serverKey }, privateKey, 256);
-  const hkdfKey = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
+  const hkdfKey = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
   const salt = new Uint8Array(clientPublicRaw.byteLength + serverPublicRaw.byteLength);
   salt.set(new Uint8Array(clientPublicRaw), 0);
   salt.set(new Uint8Array(serverPublicRaw), clientPublicRaw.byteLength);
-  return crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info: encoder.encode(HKDF_INFO) }, hkdfKey, 256);
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt, info: encoder.encode(HKDF_INFO) },
+    hkdfKey,
+    { name: "HMAC", hash: "SHA-256", length: 256 },
+    false,
+    ["sign", "verify"],
+  );
 }
 
 /// The 6-digit code NextPass shows in its approval dialog, derived from the
@@ -194,8 +216,7 @@ async function pair() {
     start = await post({ action: "pairStart", clientName: browserName(), clientPublicKey: toBase64(clientPublicRaw) });
     if (!start.ok) return showPairingFailure(start);
     serverPublicRaw = fromBase64(start.serverPublicKey);
-    const secretBits = await deriveSecret(keys.privateKey, clientPublicRaw, serverPublicRaw);
-    const secret = await importSecret(secretBits);
+    const secret = await deriveSecret(keys.privateKey, clientPublicRaw, serverPublicRaw);
     const clientId = hex(await crypto.subtle.digest("SHA-256", clientPublicRaw));
     if (clientId !== start.clientId) return showPairingFailure({ error: "badSignature" });
     const code = await pairingCode(secret);
@@ -214,7 +235,7 @@ async function pair() {
       return showPairingFailure(response);
     }
     pairing = { clientId, secret };
-    await chrome.storage.session.set({ pairing: { clientId, secret: toBase64(secretBits) } });
+    await pairingStore("readwrite", (store) => store.put(pairing, "current"));
     refresh();
   } catch {
     showPairingFailure(null);

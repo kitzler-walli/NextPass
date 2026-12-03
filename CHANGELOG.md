@@ -2,6 +2,12 @@
 
 NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge) by crazytan (Jia Tan), miquno, ftorga and contributors. The sections for v1.16.0 and earlier describe KeeForge releases, kept for reference; NextPass's own changes start in the section below, which also covers the NextPass 1.17–1.19 test builds.
 
+## Unreleased
+
+### Improvements
+
+- Mac browser extension: a connected browser now stays connected after it restarts, so NextPass no longer asks you to confirm it again. Update the extension to 2.1.0 and connect it once more.
+
 ## v1.20.0 (2026-11-27)
 
 ### License and Source

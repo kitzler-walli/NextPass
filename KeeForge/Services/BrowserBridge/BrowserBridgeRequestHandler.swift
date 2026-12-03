@@ -343,9 +343,8 @@ final class BrowserBridgePairingStore: @unchecked Sendable {
         secret(for: clientID) != nil
     }
 
-    /// A browser re-pairs after every restart (its secret lives only in the
-    /// browser's session storage), so an older pairing under the same browser
-    /// name is replaced rather than piling up.
+    /// An older pairing under the same browser name is replaced rather than
+    /// piling up when a browser pairs again.
     func pair(clientID: String, secret: SymmetricKey, browserName: String) {
         for old in pairings where old.browserName == browserName { remove(old, notify: false) }
         var item = baseQuery

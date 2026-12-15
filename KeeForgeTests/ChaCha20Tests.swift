@@ -172,6 +172,43 @@ final class ChaCha20Tests: XCTestCase {
     /// Serializer-side encryption and parser-side decryption now share one
     /// implementation; this pins that they still agree end to end, including
     /// values that straddle 64-byte block boundaries.
+    func test_protectedValueWrappedAcrossLines_keepsLaterValuesReadable() throws {
+        let xml = try XCTUnwrap(String(data: Self.serializeProtectedValueEntry(sessionKey: sessionKey), encoding: .utf8))
+        let wrapped = try NSRegularExpression(pattern: #"(<Value Protected="True">)([^<]{2})([^<]*</Value>)"#)
+            .stringByReplacingMatches(in: xml, range: NSRange(xml.startIndex..., in: xml), withTemplate: "$1\n  $2\n  $3")
+        XCTAssertNotEqual(wrapped, xml)
+
+        let parsed = try KDBXXMLParser(
+            data: Data(wrapped.utf8),
+            innerStreamKey: Self.innerStreamKey,
+            innerStreamID: KDBXParser.innerStreamChaCha20,
+            sessionKey: sessionKey
+        ).parse()
+
+        let entry = try XCTUnwrap(parsed.rootGroup.allEntries.first)
+        for value in Self.protectedValues {
+            XCTAssertEqual(entry.customFields[value.key], value.plaintext, "protected value \(value.key)")
+        }
+    }
+
+    func test_undecodableProtectedValue_isReportedInsteadOfOpeningWithWrongValues() throws {
+        let xml = try XCTUnwrap(String(data: Self.serializeProtectedValueEntry(sessionKey: sessionKey), encoding: .utf8))
+        let broken = try NSRegularExpression(pattern: #"(<Value Protected="True">)[^<]+(</Value>)"#)
+            .stringByReplacingMatches(
+                in: xml,
+                range: NSRange(xml.startIndex..., in: xml),
+                withTemplate: "$1***$2"
+            )
+        XCTAssertThrowsError(try KDBXXMLParser(
+            data: Data(broken.utf8),
+            innerStreamKey: Self.innerStreamKey,
+            innerStreamID: KDBXParser.innerStreamChaCha20,
+            sessionKey: sessionKey
+        ).parse()) { error in
+            XCTAssertEqual(error as? KDBXParser.ParseError, .xmlParsingFailed)
+        }
+    }
+
     func test_serializerProtectedValues_decryptBackThroughParser() throws {
         let xml = try Self.serializeProtectedValueEntry(sessionKey: sessionKey)
         let parsed = try KDBXXMLParser(

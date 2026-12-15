@@ -1236,6 +1236,9 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         )
     }
 
+    /// `<KeePassFile>` counts as 1.
+    static let maxElementDepth = 256
+
     func parse() throws -> (rootGroup: KPGroup, meta: KPMeta) {
         let parser = XMLParser(data: data)
         parser.delegate = self
@@ -1262,6 +1265,12 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 attributes: [String: String] = [:]) {
         currentText = ""
         captureStack.append(XMLCaptureElement(name: elementName, attributes: attributes))
+        // Building, copying, writing and releasing the tree recurse once per
+        // level, so a much deeper file would overflow the stack.
+        guard captureStack.count <= Self.maxElementDepth else {
+            parser.abortParsing()
+            return
+        }
 
         switch elementName {
         case "Meta":
@@ -1507,12 +1516,16 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 // base64 ciphertext of a protected value needs trimming before
                 // decoding.
                 if isProtected {
-                    let base64 = currentText.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if let decoded = Data(base64Encoded: base64) {
-                        currentValue = decryptProtectedValue(decoded)
-                    } else {
-                        currentValue = currentText
+                    // Other writers wrap the base64 across lines. A value that
+                    // still does not decode would leave the keystream behind
+                    // and garble every protected value after it.
+                    guard let decoded = Data(base64Encoded: currentText, options: .ignoreUnknownCharacters),
+                          decoded.isEmpty == false
+                            || currentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                        parser.abortParsing()
+                        return
                     }
+                    currentValue = decryptProtectedValue(decoded)
                 } else {
                     currentValue = currentText
                 }
@@ -1552,7 +1565,8 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
         case "Times":
             break // handled by sub-elements
 
-        case "CreationTime":
+        // KDBX 4.1 custom data items carry a `<LastModificationTime>` of their own.
+        case "CreationTime" where parentName == "Times":
             let date = parseKPDate(currentText.trimmingCharacters(in: .whitespacesAndNewlines))
             if let currentEntry {
                 currentEntry.creationTime = date
@@ -1560,7 +1574,7 @@ final class KDBXXMLParser: NSObject, XMLParserDelegate {
                 groupStack[index].creationTime = date
             }
 
-        case "LastModificationTime":
+        case "LastModificationTime" where parentName == "Times":
             let date = parseKPDate(currentText.trimmingCharacters(in: .whitespacesAndNewlines))
             if let currentEntry {
                 currentEntry.lastModificationTime = date

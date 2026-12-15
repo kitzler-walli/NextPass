@@ -1848,4 +1848,48 @@ private extension Data {
         var v = value.littleEndian
         append(Data(bytes: &v, count: 2))
     }
+    func testXMLNestedPastTheDepthLimitIsRefusedInsteadOfOverflowingTheStack() {
+        func parse(groupDepth: Int) throws {
+            let xml = "<KeePassFile><Root>"
+                + String(repeating: "<Group><Name>G</Name>", count: groupDepth)
+                + String(repeating: "</Group>", count: groupDepth)
+                + "</Root></KeePassFile>"
+            _ = try KDBXXMLParser(
+                data: Data(xml.utf8),
+                innerStreamKey: Data(repeating: 1, count: 64),
+                innerStreamID: KDBXParser.innerStreamChaCha20,
+                sessionKey: SymmetricKey(size: .bits256)
+            ).parse()
+        }
+
+        // `<Name>` is the deepest element: two levels above it, plus the groups.
+        XCTAssertNoThrow(try parse(groupDepth: KDBXXMLParser.maxElementDepth - 3))
+        for depth in [KDBXXMLParser.maxElementDepth - 2, 100_000] {
+            XCTAssertThrowsError(try parse(groupDepth: depth)) { error in
+                XCTAssertEqual(error as? KDBXParser.ParseError, .xmlParsingFailed)
+            }
+        }
+    }
+
+    func testCustomDataItemTimestampDoesNotReplaceTheEntrysModificationTime() throws {
+        let xml = """
+        <KeePassFile><Root><Group><Name>G</Name><Entry>
+        <Times><LastModificationTime>2024-01-02T03:04:05Z</LastModificationTime><CreationTime>2023-01-02T03:04:05Z</CreationTime></Times>
+        <String><Key>Title</Key><Value>E</Value></String>
+        <CustomData><Item><Key>KeePassXC-Browser</Key><Value>x</Value><LastModificationTime>2025-06-07T08:09:10Z</LastModificationTime></Item></CustomData>
+        </Entry></Group></Root></KeePassFile>
+        """
+        let parsed = try KDBXXMLParser(
+            data: Data(xml.utf8),
+            innerStreamKey: Data(repeating: 1, count: 64),
+            innerStreamID: KDBXParser.innerStreamChaCha20,
+            sessionKey: SymmetricKey(size: .bits256)
+        ).parse()
+
+        let entry = try XCTUnwrap(parsed.rootGroup.allEntries.first)
+        let formatter = ISO8601DateFormatter()
+        XCTAssertEqual(entry.lastModificationTime, formatter.date(from: "2024-01-02T03:04:05Z"))
+        XCTAssertEqual(entry.creationTime, formatter.date(from: "2023-01-02T03:04:05Z"))
+    }
+
 }

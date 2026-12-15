@@ -29,7 +29,10 @@ enum WatchSnapshotBuilder {
         visit(root, inheritedTags: [])
 
         entries.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        return WatchVaultSnapshot(databaseID: databaseID, databaseName: databaseName, entries: entries)
+        // The parser wraps the file's single root `<Group>` in a synthetic
+        // root whose UUID is the same for every database.
+        let fileID = root.entries.isEmpty && root.groups.count == 1 ? root.groups[0].id : nil
+        return WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: databaseName, entries: entries)
     }
 
     private static func watchEntry(for entry: KPEntry, sessionKey: SymmetricKey) -> WatchVaultSnapshot.Entry {

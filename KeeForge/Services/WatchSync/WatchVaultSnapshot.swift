@@ -23,9 +23,26 @@ struct WatchVaultSnapshot: Codable, Sendable, Equatable {
         let period: Int
     }
 
+    /// The iPhone's own ID for the database. A new or restored iPhone, or a
+    /// database added again, gets a new one.
     let databaseID: UUID
+    /// The KDBX root group's UUID: the same on every iPhone that opens the file.
+    var fileID: UUID?
     let databaseName: String
     let entries: [Entry]
+    /// Set by the Watch when it stores the snapshot.
+    var receivedAt: Date?
+
+    /// Whether `other` is an earlier copy of this database sent under another
+    /// `databaseID`, which only the iPhone that sent it could have cleared.
+    /// Entry UUIDs come from the file too, and identify copies stored before
+    /// `fileID` existed.
+    func supersedes(_ other: WatchVaultSnapshot) -> Bool {
+        guard other.databaseID != databaseID else { return false }
+        if let fileID, fileID == other.fileID { return true }
+        let ownEntryIDs = Set(entries.map(\.id))
+        return other.entries.contains { ownEntryIDs.contains($0.id) }
+    }
 
     static func isWatchTag(_ tag: String) -> Bool {
         tag.compare(Self.tag, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame

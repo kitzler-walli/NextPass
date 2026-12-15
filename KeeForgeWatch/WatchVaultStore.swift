@@ -82,6 +82,18 @@ final class WatchVaultStore: NSObject {
         snapshots = []
     }
 
+    /// The only way entries leave the Watch without the iPhone: nothing
+    /// expires, and an unreachable iPhone removes nothing.
+    func remove(_ snapshot: WatchVaultSnapshot) {
+        messagesAwaitingUnlock[snapshot.databaseID] = nil
+        do {
+            try WatchVaultKeychain.delete(databaseID: snapshot.databaseID)
+        } catch {
+            Self.logger.error("Could not remove synced entries: \(String(describing: error), privacy: .public)")
+        }
+        load()
+    }
+
     private func receive(_ message: WatchSyncMessage) {
         apply(message)
         if isInForeground {
@@ -92,10 +104,16 @@ final class WatchVaultStore: NSObject {
     private func apply(_ message: WatchSyncMessage) {
         do {
             switch message {
-            case .snapshot(let snapshot) where snapshot.entries.isEmpty:
-                try WatchVaultKeychain.delete(databaseID: snapshot.databaseID)
-            case .snapshot(let snapshot):
-                try WatchVaultKeychain.save(snapshot)
+            case .snapshot(var snapshot):
+                for stored in try WatchVaultKeychain.loadAll() where snapshot.supersedes(stored) {
+                    try WatchVaultKeychain.delete(databaseID: stored.databaseID)
+                }
+                if snapshot.entries.isEmpty {
+                    try WatchVaultKeychain.delete(databaseID: snapshot.databaseID)
+                } else {
+                    snapshot.receivedAt = .now
+                    try WatchVaultKeychain.save(snapshot)
+                }
             case .removed(let databaseID):
                 try WatchVaultKeychain.delete(databaseID: databaseID)
             }
@@ -119,7 +137,7 @@ final class WatchVaultStore: NSObject {
             )
         }
         return WatchVaultSnapshot(
-            databaseID: UUID(), databaseName: "Personal",
+            databaseID: UUID(), fileID: nil, databaseName: "Personal",
             entries: [
                 entry("Garden Club", "alex.morgan", "Tulip-Rain-48!", "https://garden-club.example.com",
                       notes: "Member since spring. Next meeting: first Saturday of the month.",

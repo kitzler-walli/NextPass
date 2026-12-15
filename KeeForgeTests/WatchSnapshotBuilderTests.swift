@@ -85,6 +85,42 @@ final class WatchSnapshotBuilderTests: XCTestCase {
         KPEntry(title: title, tags: tags)
     }
 
+    func testFileIDIsTheRootGroupInsideTheParsersWrapper() {
+        let fileRoot = KPGroup(name: "Personal", entries: [entry("Own", tags: ["Apple Watch"])])
+        XCTAssertEqual(build(KPGroup(name: "Root", groups: [fileRoot])).fileID, fileRoot.id)
+        XCTAssertNil(build(KPGroup(name: "Root", entries: [entry("Own", tags: ["Apple Watch"])])).fileID)
+    }
+
+    func testSnapshotSupersedesEarlierCopiesOfTheSameDatabaseOnly() {
+        let shared = watchEntry("Bank")
+        let fileID = UUID()
+        func stored(fileID: UUID? = nil, entries: [WatchVaultSnapshot.Entry]) -> WatchVaultSnapshot {
+            WatchVaultSnapshot(databaseID: UUID(), fileID: fileID, databaseName: "Old", entries: entries)
+        }
+        let incoming = WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: "Personal", entries: [shared])
+
+        XCTAssertTrue(incoming.supersedes(stored(fileID: fileID, entries: [watchEntry("Retagged")])), "same file")
+        XCTAssertTrue(incoming.supersedes(stored(entries: [shared, watchEntry("Untagged Since")])), "stored before fileID existed")
+        XCTAssertFalse(incoming.supersedes(stored(fileID: UUID(), entries: [watchEntry("Other")])), "another database")
+        XCTAssertFalse(incoming.supersedes(stored(entries: [watchEntry("Other")])))
+        XCTAssertFalse(incoming.supersedes(incoming), "its own item is replaced by saving, not by cleanup")
+
+        let emptied = WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: "Personal", entries: [])
+        XCTAssertTrue(emptied.supersedes(stored(fileID: fileID, entries: [shared])))
+        XCTAssertFalse(emptied.supersedes(stored(entries: [shared])))
+    }
+
+    func testStoredSnapshotsFromBeforeFileIDStillDecode() throws {
+        let legacy = Data(#"{"databaseID":"\#(databaseID.uuidString)","databaseName":"Personal","entries":[]}"#.utf8)
+        let decoded = try JSONDecoder().decode(WatchVaultSnapshot.self, from: legacy)
+        XCTAssertNil(decoded.fileID)
+        XCTAssertNil(decoded.receivedAt)
+    }
+
+    private func watchEntry(_ title: String) -> WatchVaultSnapshot.Entry {
+        WatchVaultSnapshot.Entry(id: UUID(), title: title, username: "", password: "", url: "", notes: "", totp: nil)
+    }
+
     private func build(_ root: KPGroup) -> WatchVaultSnapshot {
         WatchSnapshotBuilder.snapshot(root: root, databaseID: databaseID, databaseName: "Personal", sessionKey: sessionKey)
     }

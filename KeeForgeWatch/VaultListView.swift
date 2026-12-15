@@ -2,6 +2,7 @@ import SwiftUI
 
 struct VaultListView: View {
     let store: WatchVaultStore
+    @State private var snapshotPendingRemoval: WatchVaultSnapshot?
 
     var body: some View {
         NavigationStack {
@@ -37,12 +38,37 @@ struct VaultListView: View {
                             }
                             .accessibilityIdentifier("watch.entry.row")
                         }
+                        Button("Remove from Watch", role: .destructive) {
+                            snapshotPendingRemoval = snapshot
+                        }
+                        .accessibilityIdentifier("watch.database.remove")
                     } header: {
                         if store.snapshots.count > 1 {
                             Text(snapshot.databaseName)
                         }
+                    } footer: {
+                        if let receivedAt = snapshot.receivedAt {
+                            Text("Synced \(receivedAt.formatted(date: .abbreviated, time: .shortened))")
+                        }
                     }
                 }
+            }
+            .confirmationDialog(
+                "Remove “\(snapshotPendingRemoval?.databaseName ?? "")” from this Apple Watch?",
+                isPresented: Binding(
+                    get: { snapshotPendingRemoval != nil },
+                    set: { if $0 == false { snapshotPendingRemoval = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Remove", role: .destructive) {
+                    if let snapshotPendingRemoval {
+                        store.remove(snapshotPendingRemoval)
+                    }
+                    snapshotPendingRemoval = nil
+                }
+            } message: {
+                Text("The entries return the next time you open this database in NextPass on your iPhone.")
             }
         }
     }

@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.20.2 (2026-12-15)
+
 ### Fixes
 
 - Apple Watch: a new or restored iPhone, or a database added again, no longer leaves a second copy of the same entries on the Watch. The Watch replaces the earlier copy the next time you open the database on the iPhone, and existing duplicates are cleared the same way. Entries still stay on the Watch when the iPhone is out of reach.

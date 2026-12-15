@@ -514,7 +514,10 @@ final class DatabaseViewModel {
     private(set) var databaseReference: DatabaseReference
 
     var sortAscending: Bool {
-        didSet { Self.persistSortAscending(sortAscending) }
+        didSet {
+            Self.persistSortAscending(sortAscending)
+            updateSearchResults()
+        }
     }
 
     private(set) var state: State = .locked
@@ -600,7 +603,10 @@ final class DatabaseViewModel {
     /// workspace observes it and raises the shared delete confirmation.
     private(set) var deleteSelectionRequestID = 0
     var sortOrder: SortOrder {
-        didSet { Self.persistSortOrder(sortOrder) }
+        didSet {
+            Self.persistSortOrder(sortOrder)
+            updateSearchResults()
+        }
     }
 
     private(set) var failedAttempts = 0
@@ -3130,7 +3136,11 @@ final class DatabaseViewModel {
         lockoutUntil = nil
         state = .unlocked
         synchronizeSelections()
-        startInactivityTimer()
+        // Backgrounded mid-reload: the deadline from before stands, and
+        // returning to the app checks it.
+        if backgroundEnteredAt == nil {
+            startInactivityTimer()
+        }
     }
 
     /// Adopts a save another process made to this database — the AutoFill
@@ -3252,7 +3262,7 @@ final class DatabaseViewModel {
     }
 
     func handleSceneDidBecomeActive() {
-        guard case .unlocked = state else { return }
+        guard isSessionOpen else { return }
 
         guard backgroundEnteredAt != nil else {
             resetInactivityTimer()
@@ -3442,7 +3452,10 @@ final class DatabaseViewModel {
         switch sortOrder {
         case .title:
             return entries.sorted {
-                let result = $0.title.localizedCaseInsensitiveCompare($1.title)
+                var result = $0.title.localizedCaseInsensitiveCompare($1.title)
+                if result == .orderedSame {
+                    result = $0.username.localizedCaseInsensitiveCompare($1.username)
+                }
                 return asc ? result == .orderedAscending : result == .orderedDescending
             }
         case .createdDate:
@@ -3664,9 +3677,9 @@ final class DatabaseViewModel {
             return
         }
 
-        searchResults = searchableEntries.filter { entry in
+        searchResults = sortedEntries(searchableEntries.filter { entry in
             searchableEntryText[entry.id].map { query.matches(normalizedText: $0) } == true
-        }
+        })
     }
 
     private func synchronizeSelections() {
@@ -3926,7 +3939,7 @@ final class DatabaseViewModel {
 
     private static func searchText(for entry: KPEntry, tags: [String]) -> String {
         SearchQuery.normalize(
-            ([entry.title, entry.username, entry.url, entry.notes] + tags)
+            ([entry.title, entry.username, entry.url, entry.notes] + entry.additionalURLs + tags)
                 .joined(separator: "\n")
         )
     }

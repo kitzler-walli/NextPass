@@ -3606,6 +3606,48 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertNil(vm.draft)
     }
 
+    func testReturningPastTheDeadlineDuringReloadLocks() async throws {
+        let savedAutoLockTimeout = SettingsService.autoLockTimeout
+        let savedLockOnBackground = SettingsService.lockOnBackground
+        SettingsService.autoLockTimeout = .thirtySeconds
+        SettingsService.lockOnBackground = false
+        defer {
+            SettingsService.autoLockTimeout = savedAutoLockTimeout
+            SettingsService.lockOnBackground = savedLockOnBackground
+        }
+
+        for reloadFails in [false, true] {
+            let clock = MutableNowProvider(now: Date(timeIntervalSince1970: 1_000))
+            let gate = InFlightSaveGate()
+            let vm = try makeViewModel(
+                reloadOperation: { reference, _ in
+                    await gate.parkFirstCall()
+                    if reloadFails { throw SaveError.databaseLocationUnavailable }
+                    return Self.makeReloadedDatabase(reference: reference)
+                },
+                nowProvider: { clock.now }
+            )
+            await vm.unlock(password: fixturePassword)
+
+            let reload = Task { try await vm.reloadDiscardingDraft() }
+            await gate.firstCallStarted()
+            #if os(iOS)
+            vm.handleSceneDidEnterBackground()
+            XCTAssertState(vm.state, is: .unlocking)
+            clock.advance(by: 31)
+            vm.handleSceneDidBecomeActive()
+            #else
+            vm.handleSceneDidEnterBackground()
+            #endif
+
+            XCTAssertState(vm.state, is: .locked)
+            await gate.releaseFirstCall()
+            _ = try? await reload.value
+            XCTAssertState(vm.state, is: .locked)
+            XCTAssertNil(vm.rootGroup)
+        }
+    }
+
     func testFailedReloadReopensTheSessionWithItsDraft() async throws {
         let vm = try makeViewModel(reloadOperation: { _, _ in
             throw SaveError.databaseLocationUnavailable

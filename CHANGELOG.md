@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.20.1 (2026-12-15)
+
 ### Improvements
 
 - Mac browser extension: a connected browser now stays connected after it restarts, so NextPass no longer asks you to confirm it again. Update the extension to 2.1.0 and connect it once more.

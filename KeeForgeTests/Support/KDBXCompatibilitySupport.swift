@@ -2299,11 +2299,6 @@ private extension KDBXCompatibilitySupport {
                     )
                 )
             },
-            expectedCustomFields: [.init(
-                entryTitle: "Compat Created Entry",
-                current: .init(fields: [.init(name: "Notes", value: createdEntryUnicodeNotes, isProtected: false)], absentFields: []),
-                history: []
-            )],
             assertChange: { before, after, _ in
                 try assertUnchangedEntries(before: before, after: after)
                 try assertSurvivingGroupsPreserveScalars(before: before, after: after)

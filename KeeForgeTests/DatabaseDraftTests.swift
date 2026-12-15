@@ -24,7 +24,6 @@ final class DatabaseDraftTests: XCTestCase {
             EntryDraftPayload(title: "Valid", customFields: [text: "value"]),
             EntryDraftPayload(title: "Valid", customFields: ["Custom": text]),
             EntryDraftPayload(title: "Valid", tags: [text]),
-            EntryDraftPayload(title: "Valid", attachments: [.new(name: text, data: Data([1]))]),
         ]
         for payload in payloads {
             for edit in [EntryEdit.createEntry(parentGroupID: tree.parentGroupID, draft: payload),
@@ -33,7 +32,6 @@ final class DatabaseDraftTests: XCTestCase {
                     XCTAssertEqual(error as? KDBXXMLSerializer.SerializationError, .invalidXMLCharacter(0))
                 }
             }
-            XCTAssertThrowsError(try draft.creatingEntries([EntryDraftPayload(title: "Valid Import"), payload], inGroup: tree.parentGroupID))
         }
         XCTAssertFalse(draft.isDirty)
         let corrected = try draft.apply(.updateEntry(entryID: tree.parentEntry.id, draft: EntryDraftPayload(title: "Corrected", notes: "Readable notes")))

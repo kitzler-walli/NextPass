@@ -1039,7 +1039,7 @@ struct URLFieldRow: View {
                 Text(url)
                     .textSelection(.enabled)
                 Spacer()
-                if let link = URL(string: url) {
+                if let link = WebsiteLink.openableURL(url) {
                     Button {
                         HapticService.tap()
                         openURL(link)

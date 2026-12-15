@@ -97,15 +97,27 @@ final class WatchSnapshotBuilderTests: XCTestCase {
         func stored(fileID: UUID? = nil, entries: [WatchVaultSnapshot.Entry]) -> WatchVaultSnapshot {
             WatchVaultSnapshot(databaseID: UUID(), fileID: fileID, databaseName: "Old", entries: entries)
         }
-        let incoming = WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: "Personal", entries: [shared])
+        func incoming(entries: [WatchVaultSnapshot.Entry], listed: [UUID]?) -> WatchVaultSnapshot {
+            WatchVaultSnapshot(
+                databaseID: databaseID, fileID: fileID, databaseName: "Personal", entries: entries, listedDatabaseIDs: listed
+            )
+        }
+        let current = incoming(entries: [shared], listed: [databaseID])
 
-        XCTAssertTrue(incoming.supersedes(stored(fileID: fileID, entries: [watchEntry("Retagged")])), "same file")
-        XCTAssertTrue(incoming.supersedes(stored(entries: [shared, watchEntry("Untagged Since")])), "stored before fileID existed")
-        XCTAssertFalse(incoming.supersedes(stored(fileID: UUID(), entries: [watchEntry("Other")])), "another database")
-        XCTAssertFalse(incoming.supersedes(stored(entries: [watchEntry("Other")])))
-        XCTAssertFalse(incoming.supersedes(incoming), "its own item is replaced by saving, not by cleanup")
+        XCTAssertTrue(current.supersedes(stored(fileID: fileID, entries: [watchEntry("Retagged")])), "same file")
+        XCTAssertTrue(current.supersedes(stored(entries: [shared, watchEntry("Untagged Since")])), "stored before fileID existed")
+        XCTAssertFalse(current.supersedes(stored(fileID: UUID(), entries: [shared])), "two known files never match")
+        XCTAssertFalse(current.supersedes(stored(entries: [watchEntry("Other")])))
+        XCTAssertFalse(current.supersedes(current), "its own item is replaced by saving, not by cleanup")
 
-        let emptied = WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: "Personal", entries: [])
+        let copy = stored(fileID: fileID, entries: [shared])
+        XCTAssertFalse(
+            incoming(entries: [shared], listed: [databaseID, copy.databaseID]).supersedes(copy),
+            "a copy the iPhone still lists stays"
+        )
+        XCTAssertFalse(incoming(entries: [shared], listed: nil).supersedes(copy), "an older iPhone app clears nothing")
+
+        let emptied = incoming(entries: [], listed: [databaseID])
         XCTAssertTrue(emptied.supersedes(stored(fileID: fileID, entries: [shared])))
         XCTAssertFalse(emptied.supersedes(stored(entries: [shared])))
     }

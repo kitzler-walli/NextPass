@@ -38,12 +38,14 @@ final class WatchSyncService: NSObject {
     /// tagged entry is secret handling.
     func publish(root: KPGroup, databaseID: UUID, databaseName: String, sessionKey: SymmetricKey) {
         guard session != nil else { return }
+        let listedDatabaseIDs = DatabaseListStore.databases.map(\.id)
         Task {
             let snapshot = await Task.detached(priority: .utility) {
                 WatchSnapshotBuilder.snapshot(
                     root: root,
                     databaseID: databaseID,
                     databaseName: databaseName,
+                    listedDatabaseIDs: listedDatabaseIDs,
                     sessionKey: sessionKey
                 )
             }.value

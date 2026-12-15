@@ -105,14 +105,16 @@ final class WatchVaultStore: NSObject {
         do {
             switch message {
             case .snapshot(var snapshot):
-                for stored in try WatchVaultKeychain.loadAll() where snapshot.supersedes(stored) {
-                    try WatchVaultKeychain.delete(databaseID: stored.databaseID)
-                }
+                // The database's own item first: clearing earlier copies
+                // must never keep an emptied or reduced set in place.
                 if snapshot.entries.isEmpty {
                     try WatchVaultKeychain.delete(databaseID: snapshot.databaseID)
                 } else {
                     snapshot.receivedAt = .now
                     try WatchVaultKeychain.save(snapshot)
+                }
+                for stored in try WatchVaultKeychain.loadAll() where snapshot.supersedes(stored) {
+                    try WatchVaultKeychain.delete(databaseID: stored.databaseID)
                 }
             case .removed(let databaseID):
                 try WatchVaultKeychain.delete(databaseID: databaseID)

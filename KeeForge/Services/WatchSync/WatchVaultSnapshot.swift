@@ -30,16 +30,20 @@ struct WatchVaultSnapshot: Codable, Sendable, Equatable {
     var fileID: UUID?
     let databaseName: String
     let entries: [Entry]
+    /// Every database the sending iPhone lists. A copy of a file kept beside
+    /// its original shares `fileID` and entry UUIDs with it, and must survive.
+    var listedDatabaseIDs: [UUID]?
     /// Set by the Watch when it stores the snapshot.
     var receivedAt: Date?
 
     /// Whether `other` is an earlier copy of this database sent under another
     /// `databaseID`, which only the iPhone that sent it could have cleared.
     /// Entry UUIDs come from the file too, and identify copies stored before
-    /// `fileID` existed.
+    /// `fileID` existed; two known, different files never match.
     func supersedes(_ other: WatchVaultSnapshot) -> Bool {
-        guard other.databaseID != databaseID else { return false }
-        if let fileID, fileID == other.fileID { return true }
+        guard other.databaseID != databaseID,
+              let listedDatabaseIDs, listedDatabaseIDs.contains(other.databaseID) == false else { return false }
+        if let fileID, let otherFileID = other.fileID { return fileID == otherFileID }
         let ownEntryIDs = Set(entries.map(\.id))
         return other.entries.contains { ownEntryIDs.contains($0.id) }
     }

@@ -10,6 +10,7 @@ enum WatchSnapshotBuilder {
         root: KPGroup,
         databaseID: UUID,
         databaseName: String,
+        listedDatabaseIDs: [UUID]? = nil,
         sessionKey: SymmetricKey
     ) -> WatchVaultSnapshot {
         var entries: [WatchVaultSnapshot.Entry] = []
@@ -32,7 +33,13 @@ enum WatchSnapshotBuilder {
         // The parser wraps the file's single root `<Group>` in a synthetic
         // root whose UUID is the same for every database.
         let fileID = root.entries.isEmpty && root.groups.count == 1 ? root.groups[0].id : nil
-        return WatchVaultSnapshot(databaseID: databaseID, fileID: fileID, databaseName: databaseName, entries: entries)
+        return WatchVaultSnapshot(
+            databaseID: databaseID,
+            fileID: fileID,
+            databaseName: databaseName,
+            entries: entries,
+            listedDatabaseIDs: listedDatabaseIDs
+        )
     }
 
     private static func watchEntry(for entry: KPEntry, sessionKey: SymmetricKey) -> WatchVaultSnapshot.Entry {

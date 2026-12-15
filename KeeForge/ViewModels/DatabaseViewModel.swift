@@ -993,9 +993,9 @@ final class DatabaseViewModel {
 
     var biometricLabel: String {
         switch BiometricService.availableType {
-        case .faceID: "Unlock with Face ID"
-        case .touchID: "Unlock with Touch ID"
-        case .none: "Biometrics unavailable"
+        case .faceID: String(localized: "Unlock with Face ID")
+        case .touchID: String(localized: "Unlock with Touch ID")
+        case .none: String(localized: "Biometric unlock")
         }
     }
 

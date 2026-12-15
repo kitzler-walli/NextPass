@@ -196,6 +196,11 @@ struct KeeForgeApp: App {
                 activeViewModel.wrappedValue?.resetInactivityTimer()
             }
         }
+        #else
+        // A quit locks no session and the clear timer dies with the process.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            ClipboardService.clearOwnedContents()
+        }
         #endif
     }
 

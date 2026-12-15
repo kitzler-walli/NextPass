@@ -53,8 +53,10 @@ struct GroupListView: View {
         resolvedGroup?.entries ?? []
     }
 
+    /// The bin itself or a group inside it.
     private var isRecycleBin: Bool {
         viewModel.currentRootGroup?.recycleBinUUID == groupID
+            || viewModel.isGroupInRecycleBin(groupID: groupID)
     }
 
     /// Whether this level is the database root, where the Tags row belongs.

@@ -155,7 +155,7 @@ final class FTPSession {
             }
             return entry
         }
-        guard mlst.code == 550 || Self.isNotImplemented(mlst) else { throw FTPClientError.unexpectedReply(mlst) }
+        guard Self.isUnavailable(mlst) || Self.isNotImplemented(mlst) else { throw FTPClientError.unexpectedReply(mlst) }
 
         let size = try await command("SIZE", path)
         if size.code == 213 {
@@ -169,9 +169,9 @@ final class FTPSession {
                 modifiedStamp: try await modificationStamp(of: path)
             )
         }
-        guard size.code == 550 || Self.isNotImplemented(size) else { throw FTPClientError.unexpectedReply(size) }
+        guard Self.isUnavailable(size) || Self.isNotImplemented(size) else { throw FTPClientError.unexpectedReply(size) }
 
-        return try await entryInParentListing(of: path, refusal: size.code == 550 ? size : mlst)
+        return try await entryInParentListing(of: path, refusal: Self.isUnavailable(size) ? size : mlst)
     }
 
     private func modificationStamp(of path: String) async throws -> String? {
@@ -180,8 +180,13 @@ final class FTPSession {
             let value = mdtm.message.trimmingCharacters(in: .whitespaces)
             return FTPListingParser.isTimeVal(value) ? value : nil
         }
-        guard mdtm.code == 550 || Self.isNotImplemented(mdtm) else { throw FTPClientError.unexpectedReply(mdtm) }
+        guard Self.isUnavailable(mdtm) || Self.isNotImplemented(mdtm) else { throw FTPClientError.unexpectedReply(mdtm) }
         return nil
+    }
+
+    /// rclone's server answers 450 for a missing file where others send 550.
+    private static func isUnavailable(_ reply: FTPReply) -> Bool {
+        reply.code == 550 || reply.code == 450
     }
 
     private func entryInParentListing(of path: String, refusal: FTPReply) async throws -> FTPListEntry? {

@@ -649,6 +649,10 @@ final class DatabaseViewModel {
     private var unsavedEditorIDs: Set<UUID> = []
     private(set) var cloudSyncProgress: Double?
     private(set) var cloudSyncBannerText: String?
+    /// A conflict reload is replacing the open tree. `state` reads
+    /// `.unlocking` so the workspace is torn down, but the session is still
+    /// open and lock triggers must still reach it.
+    private var isReplacingOpenDatabase = false
     private(set) var unlockStatusMessage: String
     private var entryIndex: [UUID: KPEntry] = [:]
     /// Built on first use over `currentRootGroup` + `sessionKey`; dropped with
@@ -2076,6 +2080,7 @@ final class DatabaseViewModel {
             ClipboardService.clearOwnedContents()
         }
         beginNewLockCycle()
+        isReplacingOpenDatabase = false
         canRemoveMissingDocumentsFile = false
         state = .locked
         rootGroup = nil
@@ -2117,7 +2122,7 @@ final class DatabaseViewModel {
         manuallyTriggered: Bool = false,
         preservingClipboard: Bool = false
     ) {
-        guard case .unlocked = state else {
+        guard isSessionOpen else {
             if force {
                 lock(manuallyTriggered: manuallyTriggered, preservingClipboard: preservingClipboard)
             }
@@ -2136,7 +2141,8 @@ final class DatabaseViewModel {
             return
         }
 
-        if isDirty == false {
+        // A reload in flight is already discarding the draft.
+        if isDirty == false || isReplacingOpenDatabase {
             discardDraft()
             lock(manuallyTriggered: manuallyTriggered, preservingClipboard: preservingClipboard)
             return
@@ -2150,6 +2156,11 @@ final class DatabaseViewModel {
 
     var hasUnsavedEditor: Bool {
         unsavedEditorIDs.isEmpty == false
+    }
+
+    private var isSessionOpen: Bool {
+        if case .unlocked = state { return true }
+        return isReplacingOpenDatabase
     }
 
     /// Called by editors as their form dirties and again as they go away.
@@ -3083,13 +3094,26 @@ final class DatabaseViewModel {
         selectedGroupID = nil
         selectedTag = nil
         selectedEntryID = nil
+        let expectedLockCycleID = lockCycleID
         state = .unlocking
+        isReplacingOpenDatabase = true
         cloudSyncProgress = nil
         unlockStatusMessage = databaseReference.isCloudBacked
             ? Self.syncStatusMessage(for: databaseReference)
             : Self.decryptingStatusMessage
 
-        let reloaded = try await reloadOperation(databaseReference, compositeKey)
+        let reloaded: ReloadedDatabase
+        do {
+            reloaded = try await reloadOperation(databaseReference, compositeKey)
+        } catch {
+            guard lockCycleID == expectedLockCycleID else { return }
+            isReplacingOpenDatabase = false
+            state = .unlocked
+            throw error
+        }
+        guard lockCycleID == expectedLockCycleID else { return }
+
+        isReplacingOpenDatabase = false
         rootGroup = reloaded.rootGroup
         databaseReference = reloaded.reference
         openedFormatVersion = reloaded.formatVersion
@@ -3202,7 +3226,7 @@ final class DatabaseViewModel {
     }
 
     func handleSceneDidEnterBackground() {
-        guard case .unlocked = state else { return }
+        guard isSessionOpen else { return }
 
         #if os(iOS)
         if SettingsService.lockOnBackground {

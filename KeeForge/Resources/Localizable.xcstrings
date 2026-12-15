@@ -15854,22 +15854,10 @@
             "value" : "Nom du fichier : %@"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nome del file: %@"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイル名：%@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Имя файла: %@"
           }
         },
         "zh-Hans" : {
@@ -38268,22 +38256,10 @@
             "value" : "Les caractères non pris en charge dans le nom du fichier sont remplacés par _."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I caratteri non supportati nel nome del file vengono sostituiti con _."
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイル名で使用できない文字は _ に置き換えられます。"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недопустимые символы в имени файла заменяются на _."
           }
         },
         "zh-Hans" : {

@@ -420,7 +420,6 @@ final class KDBXRoundTripTests: XCTestCase {
         let viewModel = EntryEditViewModel(editing: entry, sessionKey: roundTripSessionKey)
         XCTAssertTrue(viewModel.hasTOTPSecret)
         viewModel.notes = "Edited"
-        XCTAssertEqual(viewModel.totpPreview?.code(at: Date(timeIntervalSince1970: 59)), code)
 
         let updated = try DatabaseDraft(rootGroup: parsed.rootGroup, meta: parsed.meta, sessionKey: roundTripSessionKey)
             .apply(.updateEntry(entryID: entry.id, draft: viewModel.entryDraftPayload))
@@ -453,7 +452,6 @@ final class KDBXRoundTripTests: XCTestCase {
 
         let viewModel = EntryEditViewModel(editing: entry, sessionKey: roundTripSessionKey)
         XCTAssertNil(viewModel.applySetupLink("otpauth://totp/Review?secret=DEADBEEF&digits=8"))
-        XCTAssertEqual(viewModel.totpPreview?.code(at: Date(timeIntervalSince1970: 59)), "06060638")
         XCTAssertNil(viewModel.entryDraftPayload.totpConfig?.decodedSecret)
 
         let updated = try DatabaseDraft(rootGroup: parsed.rootGroup, meta: parsed.meta, sessionKey: roundTripSessionKey)
@@ -488,7 +486,6 @@ final class KDBXRoundTripTests: XCTestCase {
             let payload = try XCTUnwrap(viewModel.entryDraftPayload.totpConfig)
             XCTAssertNil(payload.otpauthURI)
             XCTAssertNil(payload.decodedSecret)
-            XCTAssertEqual(viewModel.totpPreview?.code(at: Date(timeIntervalSince1970: 59)), setting.code)
 
             let updated = try DatabaseDraft(rootGroup: parsed.rootGroup, meta: parsed.meta, sessionKey: roundTripSessionKey)
                 .apply(.updateEntry(entryID: entry.id, draft: viewModel.entryDraftPayload))

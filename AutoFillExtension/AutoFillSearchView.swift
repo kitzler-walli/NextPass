@@ -211,7 +211,7 @@ struct AutoFillSearchView: View {
             VStack(spacing: 8) {
                 Text("No credentials match this search.")
                 if let sharedCopyDate {
-                    Text("Searched KeeForge’s copy of this database from \(sharedCopyDate.formatted(date: .abbreviated, time: .shortened)). To find credentials added since then, open KeeForge to refresh it.")
+                    Text("Searched NextPass’s copy of this database from \(sharedCopyDate.formatted(date: .abbreviated, time: .shortened)). To find credentials added since then, open NextPass to refresh it.")
                         .accessibilityIdentifier("autofill.shared-copy-notice")
                 }
             }

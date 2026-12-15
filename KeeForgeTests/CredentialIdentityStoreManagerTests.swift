@@ -220,7 +220,7 @@ final class CredentialIdentityStoreManagerTests: XCTestCase {
         let sameSuffix = makeEntry(title: "Bank", url: "https://bank.co.uk", username: "user", hasPassword: true)
         let identities = CredentialIdentityStoreManager.passwordIdentities(for: entry, in: someDatabaseID)
 
-        XCTAssertEqual(identities.map(\.serviceIdentifier.identifier), ["https://www.co.uk"])
+        XCTAssertEqual(identities.map(\.serviceIdentifier.identifier), ["www.co.uk"])
         XCTAssertEqual(
             CredentialMatcher.strictMatchedEntries(from: [entry, sameSuffix], for: identities.map(\.serviceIdentifier)).map(\.id),
             [entry.id]

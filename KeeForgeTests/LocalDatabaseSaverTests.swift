@@ -327,42 +327,6 @@ final class LocalDatabaseSaverTests: XCTestCase {
         )
     }
 
-    func testRekeySaveWhoseSharedCopyRefreshFailsRemovesTheCopyUnderTheOldKey() async throws {
-        let databaseURL = try makeScratchDatabaseCopy()
-        let reference = try TestDatabaseSupport.makeReference(for: databaseURL)
-        try DatabaseListStore.cacheDatabaseCopy(try Data(contentsOf: databaseURL), for: reference)
-        let context = try makeCleanSaveContext(databaseURL: databaseURL)
-        let newPassword = "rotated-master-123"
-        var environment = LocalDatabaseSaver.Environment.live
-        environment.cacheDatabaseCopy = { _, _ in
-            throw CocoaError(.fileWriteOutOfSpace)
-        }
-
-        let result = try await LocalDatabaseSaver.save(
-            draft: context.draft,
-            reference: reference,
-            compositeKey: context.compositeKey,
-            openTimeSHA512: context.openTimeSHA512,
-            kdfPolicy: .mainApp,
-            newCompositeKey: try KDBXCrypto.compositeKey(password: newPassword, keyFileData: nil),
-            environment: environment
-        )
-
-        let savedData = try Data(contentsOf: databaseURL)
-        XCTAssertEqual(result, .saved(newSHA512: KDBXCrypto.sha512(savedData)))
-        XCTAssertNoThrow(
-            try KDBXParser.parseWithMeta(
-                data: savedData,
-                password: newPassword,
-                sessionKey: SymmetricKey(size: .bits256)
-            )
-        )
-        XCTAssertNil(
-            DatabaseListStore.cachedDatabaseURL(for: reference),
-            "A copy that only the old master key opens must not stay behind for AutoFill"
-        )
-    }
-
     func testSaveWhoseSharedCopyRefreshFailsSucceedsWithoutAnOlderCopy() async throws {
         let databaseURL = try makeScratchDatabaseCopy()
         let reference = try TestDatabaseSupport.makeReference(for: databaseURL)

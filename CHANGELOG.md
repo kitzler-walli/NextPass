@@ -7,6 +7,41 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 ### Improvements
 
 - Mac browser extension: a connected browser now stays connected after it restarts, so NextPass no longer asks you to confirm it again. Update the extension to 2.1.0 and connect it once more.
+- Search finds an entry by any of its URLs, not only the first one, and results follow the chosen sort order. Entries with the same title are ordered by user name.
+- When AutoFill saves a new login, the entry's URL is now the site's address (such as `https://accounts.example.com`) instead of the full page URL with its path and query.
+- AutoFill on iPhone and iPad now searches a database opened from the Files app in its current state, so credentials another app or device added since NextPass last opened it are found. Other databases search the copy NextPass last saved; when a search there finds nothing, AutoFill says when that copy was last updated.
+
+### Security
+
+- AutoFill no longer saves a login or passkey whose username or password from the website contains a KeePass field reference (`{REF:…}`), and never takes one into a new entry's title or URL. A website could otherwise have made a later fill send it values from your other entries.
+- An entry's website opens only when it is an `http` or `https` address, or a bare address such as `example.com`. Any other value, such as a `file:` or `javascript:` link, is shown as text you can copy, with no open button.
+- A database whose groups nest more than 256 levels deep now reports that it can't be opened instead of closing NextPass or AutoFill.
+- Mac: quitting NextPass now clears a password or other value it copied, instead of leaving it on the clipboard.
+
+### Fixes
+
+These fixes come from KeeForge 1.18 to 1.23.
+
+- Prevents database corruption when notes or other text contain unsupported characters such as NUL. Saving stops with an error and keeps the previous database readable.
+- A protected value whose stored text is wrapped across lines no longer garbles every protected value after it. A database whose protected value cannot be decoded now reports that instead of opening with wrong values.
+- Opening a database written by KeePassXC with extension data on an entry (browser integration, for example) no longer replaces the entry's modification time with that data's own timestamp, which also affected which side won a merge.
+- Protected fields from other KeePass apps stay protected when saving, and notes keep their original line endings.
+- Verification codes that KeePass stores in its own fields with SHA-256 or SHA-512, or with a UTF-8, hexadecimal, or Base64 secret, now show the correct code, and saving keeps them.
+- AutoFill no longer keeps an outdated copy of a database when a save could not update that copy.
+- Restoring an earlier entry version keeps that version's expiration settings.
+- iPhone and iPad: typing, scrolling, and tapping now restart the auto-lock timeout, so a database stays unlocked while you use it.
+- Locking a database while it reloads after a save conflict now keeps it locked. Before, the finished reload could reopen it.
+- Mac: with Lock Automatically set to "When NextPass Is Not the Active App", the Touch ID or password prompt for viewing or copying a password no longer locks the database.
+- Mac: locked or read-only key files can now be linked and remembered for a database.
+- iPhone and iPad: an entry in a group inside the Recycle Bin offers Delete Permanently, as entries directly in the Recycle Bin do.
+- New database names preserve percent characters, and WebDAV folders with sequences such as "%20" in their names open correctly.
+- Creating a database on an FTP server that answers a missing file with a temporary error (such as `rclone serve ftp`) no longer fails.
+- A database import through Files that fails now shows an error instead of failing silently.
+- Search results stay responsive in large databases, and database context menus open without delay.
+- The Face ID and Touch ID unlock buttons now use the selected app language.
+- Entries and groups with matching names or dates keep a stable order when sorted descending.
+- Restoring an earlier version of an entry no longer warns that the current contents will be lost when the database keeps history.
+- The Delete and Remove swipe actions stay red when a custom accent color is selected.
 
 ## v1.20.0 (2026-11-27)
 

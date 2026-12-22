@@ -39,3 +39,4 @@ Observable app state lives here. Keep business rules here and keep views thin.
 - If you change sort, search, or navigation/selection state, verify the matching unit tests and the targeted UI test class.
 - Search for `CloudFileBrowserViewModelTests` before changing the cloud browser flow.
 - Relevant tests usually live in `../../KeeForgeTests/DatabaseListViewModelTests.swift`, `../../KeeForgeTests/DatabaseViewModelTests.swift`, `../../KeeForgeTests/PendingUploadDrainerTests.swift`, `../../KeeForgeTests/EntryEditViewModelTests.swift`, `../../KeeForgeTests/GroupEditViewModelTests.swift`, `../../KeeForgeTests/TOTPViewModelTests.swift`, `../../KeeForgeTests/AutoLockTests.swift`, and `../../KeeForgeTests/SortOrderTests.swift`.
+- `EntryEditViewModel.additionalURLs` owns writable `KP2A_URL_<n>` rows. Empty or protected fields remain custom fields; a new row takes the first unused name, and `customFieldsOutsideURLRows(of:)` keeps the detail screen from listing a URL twice.

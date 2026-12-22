@@ -16,7 +16,7 @@ final class AutoFillStatusServiceTests: XCTestCase {
     override func tearDown() {
         AutoFillStatusService.resetForTesting()
         AutoFillStatusService.defaults = .standard
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        AppDefaults.standard.removePersistentDomain(forName: suiteName)
         super.tearDown()
     }
 

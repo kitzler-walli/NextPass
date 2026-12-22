@@ -26,7 +26,7 @@ struct KeeForgeApp: App {
     #else
     @State private var isShowingAppSettings = false
     #endif
-    @AppStorage(SettingsService.appearanceModeDefaultsKey) private var appearanceModeRaw = SettingsService.AppearanceMode.system.rawValue
+    @AppStorage(SettingsService.appearanceModeDefaultsKey, store: AppDefaults.standard) private var appearanceModeRaw = SettingsService.AppearanceMode.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -34,7 +34,7 @@ struct KeeForgeApp: App {
         // NextPass never asks for an App Store rating; drop the counters the
         // review prompt inherited from KeeForge left behind.
         for key in ["KeeForge.reviewPrompt.actionCount", "KeeForge.reviewPrompt.hasPrompted"] {
-            UserDefaults.standard.removeObject(forKey: key)
+            AppDefaults.standard.removeObject(forKey: key)
         }
         #if DEBUG
         UITestPendingUploadConflictSeed.applyIfRequested()

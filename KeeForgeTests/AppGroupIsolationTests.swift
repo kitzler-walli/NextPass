@@ -51,6 +51,20 @@ final class AppGroupIsolationTests: XCTestCase {
         )
     }
 
+    /// `KeeForgeMacTests` runs inside the real Mac app, so anything a test
+    /// wrote to the standard defaults would change the installed app's
+    /// settings. This reads the real store and never writes to it.
+    func testAppSettingsResolveToATemporarySuiteUnderTest() {
+        let key = "KeeForge.appDefaultsIsolationProbe.\(UUID().uuidString)"
+        AppDefaults.standard.set(true, forKey: key)
+        defer { AppDefaults.standard.removeObject(forKey: key) }
+
+        XCTAssertNil(
+            UserDefaults.standard.object(forKey: key),
+            "Settings writes are landing in the installed app's preferences"
+        )
+    }
+
     func testEveryGroupContainerWriterResolvesInsideTheRedirectedContainer() throws {
         let container = AppGroupContainer.url.resolvingSymlinksInPath().path
         let url = try makeTemporaryFileURL(name: "isolation.kdbx")

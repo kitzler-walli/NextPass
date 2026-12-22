@@ -25,7 +25,7 @@ final class DatabaseListViewModelTests: XCTestCase {
         SettingsService.showDatabaseUsageStats = true
         AutoFillStatusService.resetForTesting()
         AutoFillStatusService.defaults = .standard
-        UserDefaults.standard.removePersistentDomain(forName: autoFillSuiteName)
+        AppDefaults.standard.removePersistentDomain(forName: autoFillSuiteName)
         await resetCredentialIdentityStoreState()
         try await super.tearDown()
     }

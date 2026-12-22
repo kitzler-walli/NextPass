@@ -3691,23 +3691,23 @@ final class DatabaseViewModel {
     }
 
     static func savedSortOrder() -> SortOrder {
-        guard let raw = UserDefaults.standard.string(forKey: sortOrderKey) else { return .title }
+        guard let raw = AppDefaults.standard.string(forKey: sortOrderKey) else { return .title }
         return SortOrder(rawValue: raw) ?? .title
     }
 
     static func persistSortOrder(_ order: SortOrder) {
-        UserDefaults.standard.set(order.rawValue, forKey: sortOrderKey)
+        AppDefaults.standard.set(order.rawValue, forKey: sortOrderKey)
     }
 
     static func savedSortAscending() -> Bool {
-        if UserDefaults.standard.object(forKey: sortAscendingKey) == nil {
+        if AppDefaults.standard.object(forKey: sortAscendingKey) == nil {
             return true
         }
-        return UserDefaults.standard.bool(forKey: sortAscendingKey)
+        return AppDefaults.standard.bool(forKey: sortAscendingKey)
     }
 
     static func persistSortAscending(_ ascending: Bool) {
-        UserDefaults.standard.set(ascending, forKey: sortAscendingKey)
+        AppDefaults.standard.set(ascending, forKey: sortAscendingKey)
     }
 
     // MARK: - Private

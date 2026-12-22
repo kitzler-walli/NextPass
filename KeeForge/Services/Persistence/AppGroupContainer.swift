@@ -68,3 +68,26 @@ enum AppGroupContainer {
         return defaults
     }()
 }
+
+/// The app's own preferences. Under an injected unit-test bundle they are a
+/// throwaway suite: `KeeForgeMacTests` is hosted by the real Mac app, whose
+/// `UserDefaults.standard` is the installed app's, so a test that sets or
+/// removes a setting would change the developer's own.
+///
+/// App code reads and writes settings through here, never through
+/// `UserDefaults.standard`.
+enum AppDefaults {
+    static var standard: UserDefaults {
+        AppGroupContainer.isRedirectedForTesting ? testDefaults : .standard
+    }
+
+    private static let testSuiteName = "at.kw.nextpass.unit-tests"
+
+    private nonisolated(unsafe) static let testDefaults: UserDefaults = {
+        guard let defaults = UserDefaults(suiteName: testSuiteName) else {
+            preconditionFailure("Unit tests must not fall back to the installed app's preferences")
+        }
+        defaults.removePersistentDomain(forName: testSuiteName)
+        return defaults
+    }()
+}

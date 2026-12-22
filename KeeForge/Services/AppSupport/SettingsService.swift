@@ -107,13 +107,13 @@ enum SettingsService {
 
     static var macLockPolicy: MacLockPolicy {
         get {
-            guard let raw = UserDefaults.standard.string(forKey: Key.macLockPolicy) else {
+            guard let raw = AppDefaults.standard.string(forKey: Key.macLockPolicy) else {
                 return .screenLockOrSleep
             }
             return MacLockPolicy(rawValue: raw) ?? .screenLockOrSleep
         }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Key.macLockPolicy)
+            AppDefaults.standard.set(newValue.rawValue, forKey: Key.macLockPolicy)
         }
     }
 
@@ -140,25 +140,25 @@ enum SettingsService {
 
     static var appearanceMode: AppearanceMode {
         get {
-            guard let raw = UserDefaults.standard.string(forKey: Key.appearanceMode) else {
+            guard let raw = AppDefaults.standard.string(forKey: Key.appearanceMode) else {
                 return .system
             }
             return AppearanceMode(rawValue: raw) ?? .system
         }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Key.appearanceMode)
+            AppDefaults.standard.set(newValue.rawValue, forKey: Key.appearanceMode)
         }
     }
 
     static var autoLockTimeout: AutoLockTimeout {
         get {
-            guard let raw = UserDefaults.standard.string(forKey: Key.autoLockTimeout) else {
+            guard let raw = AppDefaults.standard.string(forKey: Key.autoLockTimeout) else {
                 return .immediately
             }
             return AutoLockTimeout(rawValue: raw) ?? .immediately
         }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Key.autoLockTimeout)
+            AppDefaults.standard.set(newValue.rawValue, forKey: Key.autoLockTimeout)
         }
     }
 
@@ -172,7 +172,7 @@ enum SettingsService {
             if let raw = sharedDefaults.string(forKey: Key.clipboardTimeout) {
                 return ClipboardTimeout(rawValue: raw) ?? .thirtySeconds
             }
-            guard let legacyRaw = UserDefaults.standard.string(forKey: Key.clipboardTimeout) else {
+            guard let legacyRaw = AppDefaults.standard.string(forKey: Key.clipboardTimeout) else {
                 return .thirtySeconds
             }
             sharedDefaults.set(legacyRaw, forKey: Key.clipboardTimeout)
@@ -198,22 +198,22 @@ enum SettingsService {
 
     static var lockOnBackground: Bool {
         get {
-            if UserDefaults.standard.object(forKey: Key.lockOnBackground) == nil {
+            if AppDefaults.standard.object(forKey: Key.lockOnBackground) == nil {
                 return true
             }
-            return UserDefaults.standard.bool(forKey: Key.lockOnBackground)
+            return AppDefaults.standard.bool(forKey: Key.lockOnBackground)
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.lockOnBackground)
+            AppDefaults.standard.set(newValue, forKey: Key.lockOnBackground)
         }
     }
 
     static var reopenLastEntryAfterUnlock: Bool {
         get {
-            UserDefaults.standard.bool(forKey: Key.reopenLastEntryAfterUnlock)
+            AppDefaults.standard.bool(forKey: Key.reopenLastEntryAfterUnlock)
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.reopenLastEntryAfterUnlock)
+            AppDefaults.standard.set(newValue, forKey: Key.reopenLastEntryAfterUnlock)
         }
     }
 
@@ -237,13 +237,13 @@ enum SettingsService {
 
     static var showDatabaseUsageStats: Bool {
         get {
-            if UserDefaults.standard.object(forKey: Key.showDatabaseUsageStats) == nil {
+            if AppDefaults.standard.object(forKey: Key.showDatabaseUsageStats) == nil {
                 return true
             }
-            return UserDefaults.standard.bool(forKey: Key.showDatabaseUsageStats)
+            return AppDefaults.standard.bool(forKey: Key.showDatabaseUsageStats)
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.showDatabaseUsageStats)
+            AppDefaults.standard.set(newValue, forKey: Key.showDatabaseUsageStats)
         }
     }
 
@@ -289,13 +289,13 @@ enum SettingsService {
 
     static var blockScreenCapture: Bool {
         get {
-            if UserDefaults.standard.object(forKey: Key.blockScreenCapture) == nil {
+            if AppDefaults.standard.object(forKey: Key.blockScreenCapture) == nil {
                 return true
             }
-            return UserDefaults.standard.bool(forKey: Key.blockScreenCapture)
+            return AppDefaults.standard.bool(forKey: Key.blockScreenCapture)
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.blockScreenCapture)
+            AppDefaults.standard.set(newValue, forKey: Key.blockScreenCapture)
         }
     }
 
@@ -305,8 +305,8 @@ enum SettingsService {
     // default, so a Mac that never installed the extension exposes nothing.
 
     static var browserExtensionEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: Key.browserExtensionEnabled) }
-        set { UserDefaults.standard.set(newValue, forKey: Key.browserExtensionEnabled) }
+        get { AppDefaults.standard.bool(forKey: Key.browserExtensionEnabled) }
+        set { AppDefaults.standard.set(newValue, forKey: Key.browserExtensionEnabled) }
     }
 
     // MARK: - Blur When Inactive (macOS)
@@ -315,13 +315,13 @@ enum SettingsService {
 
     static var blurWhenInactive: Bool {
         get {
-            if UserDefaults.standard.object(forKey: Key.blurWhenInactive) == nil {
+            if AppDefaults.standard.object(forKey: Key.blurWhenInactive) == nil {
                 return true
             }
-            return UserDefaults.standard.bool(forKey: Key.blurWhenInactive)
+            return AppDefaults.standard.bool(forKey: Key.blurWhenInactive)
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.blurWhenInactive)
+            AppDefaults.standard.set(newValue, forKey: Key.blurWhenInactive)
         }
     }
 
@@ -333,10 +333,10 @@ enum SettingsService {
 
     static var requireAuthenticationToCopyPasswords: Bool {
         get {
-            UserDefaults.standard.object(forKey: Key.requireAuthenticationToCopyPasswords) as? Bool ?? true
+            AppDefaults.standard.object(forKey: Key.requireAuthenticationToCopyPasswords) as? Bool ?? true
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: Key.requireAuthenticationToCopyPasswords)
+            AppDefaults.standard.set(newValue, forKey: Key.requireAuthenticationToCopyPasswords)
         }
     }
 
@@ -347,7 +347,7 @@ enum SettingsService {
     // KeyboardShortcuts' own storage.
 
     static var autoTypeAlwaysAsk: Bool {
-        get { UserDefaults.standard.object(forKey: Key.autoTypeAlwaysAsk) as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: Key.autoTypeAlwaysAsk) }
+        get { AppDefaults.standard.object(forKey: Key.autoTypeAlwaysAsk) as? Bool ?? true }
+        set { AppDefaults.standard.set(newValue, forKey: Key.autoTypeAlwaysAsk) }
     }
 }

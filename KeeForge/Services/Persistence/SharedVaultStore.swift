@@ -25,7 +25,7 @@ enum SharedVaultStore {
     ///   it. (The AutoFill extensions do not read this key today; iOS
     ///   behavior is simply left unchanged.)
     /// - macOS keeps them in the app's *own* sandbox defaults
-    ///   (`UserDefaults.standard`) because the extension does not use them;
+    ///   (`AppDefaults.standard`) because the extension does not use them;
     ///   account emails and server paths do not belong in shared storage.
     ///
     /// Lives here (not on `CloudAccountStore`) because `DatabaseListStore`'s

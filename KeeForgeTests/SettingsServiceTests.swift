@@ -27,22 +27,22 @@ final class SettingsServiceTests: XCTestCase {
         // `clipboardTimeout` now reads the App Group suite first and lazily
         // migrates the legacy standard-defaults value into it, so both stores
         // have to start clean or an earlier test's value decides this one.
-        UserDefaults.standard.removeObject(forKey: clipboardKey)
+        AppDefaults.standard.removeObject(forKey: clipboardKey)
         sharedDefaults.removeObject(forKey: clipboardKey)
         sharedDefaults.removeObject(forKey: autoFillCopyTOTPKey)
         sharedDefaults.removeObject(forKey: passwordGeneratorOptionsKey)
     }
 
     override func tearDown() {
-        UserDefaults.standard.removeObject(forKey: autoLockKey)
-        UserDefaults.standard.removeObject(forKey: lockOnBackgroundKey)
-        UserDefaults.standard.removeObject(forKey: clipboardKey)
-        UserDefaults.standard.removeObject(forKey: autoUnlockWithFaceIDKey)
-        UserDefaults.standard.removeObject(forKey: showDatabaseUsageStatsKey)
-        UserDefaults.standard.removeObject(forKey: appearanceModeKey)
-        UserDefaults.standard.removeObject(forKey: macLockPolicyKey)
-        UserDefaults.standard.removeObject(forKey: blockScreenCaptureKey)
-        UserDefaults.standard.removeObject(forKey: blurWhenInactiveKey)
+        AppDefaults.standard.removeObject(forKey: autoLockKey)
+        AppDefaults.standard.removeObject(forKey: lockOnBackgroundKey)
+        AppDefaults.standard.removeObject(forKey: clipboardKey)
+        AppDefaults.standard.removeObject(forKey: autoUnlockWithFaceIDKey)
+        AppDefaults.standard.removeObject(forKey: showDatabaseUsageStatsKey)
+        AppDefaults.standard.removeObject(forKey: appearanceModeKey)
+        AppDefaults.standard.removeObject(forKey: macLockPolicyKey)
+        AppDefaults.standard.removeObject(forKey: blockScreenCaptureKey)
+        AppDefaults.standard.removeObject(forKey: blurWhenInactiveKey)
         sharedDefaults.removeObject(forKey: autoUnlockWithFaceIDKey)
         sharedDefaults.removeObject(forKey: quickAutoFillEnabledKey)
         sharedDefaults.removeObject(forKey: clipboardKey)
@@ -54,17 +54,17 @@ final class SettingsServiceTests: XCTestCase {
     // MARK: - Defaults
 
     func testAutoLockTimeoutDefaultsToImmediately() {
-        UserDefaults.standard.removeObject(forKey: autoLockKey)
+        AppDefaults.standard.removeObject(forKey: autoLockKey)
         XCTAssertEqual(SettingsService.autoLockTimeout, .immediately)
     }
 
     func testClipboardTimeoutDefaultsToThirtySeconds() {
-        UserDefaults.standard.removeObject(forKey: clipboardKey)
+        AppDefaults.standard.removeObject(forKey: clipboardKey)
         XCTAssertEqual(SettingsService.clipboardTimeout, .thirtySeconds)
     }
 
     func testLockOnBackgroundDefaultsToOn() {
-        UserDefaults.standard.removeObject(forKey: lockOnBackgroundKey)
+        AppDefaults.standard.removeObject(forKey: lockOnBackgroundKey)
         XCTAssertTrue(SettingsService.lockOnBackground)
     }
 
@@ -74,12 +74,12 @@ final class SettingsServiceTests: XCTestCase {
     }
 
     func testShowDatabaseUsageStatsDefaultsToOn() {
-        UserDefaults.standard.removeObject(forKey: showDatabaseUsageStatsKey)
+        AppDefaults.standard.removeObject(forKey: showDatabaseUsageStatsKey)
         XCTAssertTrue(SettingsService.showDatabaseUsageStats)
     }
 
     func testAppearanceModeDefaultsToSystem() {
-        UserDefaults.standard.removeObject(forKey: appearanceModeKey)
+        AppDefaults.standard.removeObject(forKey: appearanceModeKey)
         XCTAssertEqual(SettingsService.appearanceMode, .system)
     }
 
@@ -149,24 +149,24 @@ final class SettingsServiceTests: XCTestCase {
     // MARK: - Invalid raw value fallback
 
     func testAutoLockTimeoutFallsBackOnInvalidValue() {
-        UserDefaults.standard.set("bogus", forKey: autoLockKey)
+        AppDefaults.standard.set("bogus", forKey: autoLockKey)
         XCTAssertEqual(SettingsService.autoLockTimeout, .immediately)
     }
 
     func testClipboardTimeoutFallsBackOnInvalidValue() {
-        UserDefaults.standard.set("bogus", forKey: clipboardKey)
+        AppDefaults.standard.set("bogus", forKey: clipboardKey)
         XCTAssertEqual(SettingsService.clipboardTimeout, .thirtySeconds)
     }
 
     func testAppearanceModeFallsBackOnInvalidValue() {
-        UserDefaults.standard.set("bogus", forKey: appearanceModeKey)
+        AppDefaults.standard.set("bogus", forKey: appearanceModeKey)
         XCTAssertEqual(SettingsService.appearanceMode, .system)
     }
 
     // MARK: - macOS Lock Policy
 
     func testMacLockPolicyDefaultsToScreenLockOrSleep() {
-        UserDefaults.standard.removeObject(forKey: macLockPolicyKey)
+        AppDefaults.standard.removeObject(forKey: macLockPolicyKey)
         XCTAssertEqual(SettingsService.macLockPolicy, .screenLockOrSleep)
     }
 
@@ -178,7 +178,7 @@ final class SettingsServiceTests: XCTestCase {
     }
 
     func testMacLockPolicyFallsBackOnInvalidValue() {
-        UserDefaults.standard.set("bogus", forKey: macLockPolicyKey)
+        AppDefaults.standard.set("bogus", forKey: macLockPolicyKey)
         XCTAssertEqual(SettingsService.macLockPolicy, .screenLockOrSleep)
     }
 
@@ -224,7 +224,7 @@ final class SettingsServiceTests: XCTestCase {
         // The AutoFill extension reads this, so it must live in the App Group.
         SettingsService.autoFillCopyTOTP = true
         XCTAssertTrue(sharedDefaults.bool(forKey: autoFillCopyTOTPKey))
-        XCTAssertNil(UserDefaults.standard.object(forKey: autoFillCopyTOTPKey))
+        XCTAssertNil(AppDefaults.standard.object(forKey: autoFillCopyTOTPKey))
 
         SettingsService.autoFillCopyTOTP = false
         XCTAssertFalse(sharedDefaults.bool(forKey: autoFillCopyTOTPKey))
@@ -243,7 +243,7 @@ final class SettingsServiceTests: XCTestCase {
     func testClipboardTimeoutMigratesLegacyStandardValue() {
         // Pre-migration installs stored this app-locally; the first read must
         // honor it and copy it into the App Group so AutoFill sees it too.
-        UserDefaults.standard.set(
+        AppDefaults.standard.set(
             SettingsService.ClipboardTimeout.tenSeconds.rawValue,
             forKey: clipboardKey
         )
@@ -258,7 +258,7 @@ final class SettingsServiceTests: XCTestCase {
     }
 
     func testClipboardTimeoutSharedValueWinsOverLegacyValue() {
-        UserDefaults.standard.set(
+        AppDefaults.standard.set(
             SettingsService.ClipboardTimeout.tenSeconds.rawValue,
             forKey: clipboardKey
         )
@@ -278,7 +278,7 @@ final class SettingsServiceTests: XCTestCase {
     // MARK: - Block Screen Capture
 
     func testBlockScreenCaptureDefaultsToOn() {
-        UserDefaults.standard.removeObject(forKey: blockScreenCaptureKey)
+        AppDefaults.standard.removeObject(forKey: blockScreenCaptureKey)
         XCTAssertTrue(SettingsService.blockScreenCapture)
     }
 
@@ -299,7 +299,7 @@ final class SettingsServiceTests: XCTestCase {
     // MARK: - Blur When Inactive
 
     func testBlurWhenInactiveDefaultsToOn() {
-        UserDefaults.standard.removeObject(forKey: blurWhenInactiveKey)
+        AppDefaults.standard.removeObject(forKey: blurWhenInactiveKey)
         XCTAssertTrue(SettingsService.blurWhenInactive)
     }
 
@@ -315,8 +315,8 @@ final class SettingsServiceTests: XCTestCase {
     // MARK: - Browser Extension
 
     func testCopyingPasswordsRequiresAuthenticationByDefaultAndCanBeTurnedOff() {
-        UserDefaults.standard.removeObject(forKey: "KeeForge.requireAuthenticationToCopyPasswords")
-        defer { UserDefaults.standard.removeObject(forKey: "KeeForge.requireAuthenticationToCopyPasswords") }
+        AppDefaults.standard.removeObject(forKey: "KeeForge.requireAuthenticationToCopyPasswords")
+        defer { AppDefaults.standard.removeObject(forKey: "KeeForge.requireAuthenticationToCopyPasswords") }
         XCTAssertTrue(SettingsService.requireAuthenticationToCopyPasswords)
 
         SettingsService.requireAuthenticationToCopyPasswords = false
@@ -324,7 +324,7 @@ final class SettingsServiceTests: XCTestCase {
     }
 
     func testBrowserExtensionIsOffByDefault() {
-        UserDefaults.standard.removeObject(forKey: "KeeForge.browserExtensionEnabled")
+        AppDefaults.standard.removeObject(forKey: "KeeForge.browserExtensionEnabled")
         XCTAssertFalse(SettingsService.browserExtensionEnabled)
     }
 
@@ -360,7 +360,7 @@ final class SettingsServiceTests: XCTestCase {
         SettingsService.passwordGeneratorOptions = PasswordGenerator.Options(length: 31)
 
         XCTAssertNotNil(sharedDefaults.object(forKey: passwordGeneratorOptionsKey))
-        XCTAssertNil(UserDefaults.standard.object(forKey: passwordGeneratorOptionsKey))
+        XCTAssertNil(AppDefaults.standard.object(forKey: passwordGeneratorOptionsKey))
     }
 
     func testPasswordGeneratorOptionsFallBackToDefaultsWhenStoredValueIsUnreadable() {

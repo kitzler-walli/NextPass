@@ -11,7 +11,7 @@ final class SortOrderTests: XCTestCase {
         try await super.setUp()
         // The app's UI tests share these defaults when hosted on the same simulator.
         savedSortDefaults = Self.sortDefaultsKeys.reduce(into: [:]) { saved, key in
-            saved[key] = UserDefaults.standard.object(forKey: key)
+            saved[key] = AppDefaults.standard.object(forKey: key)
         }
         DatabaseListStore.clearAll()
         SharedVaultStore.clearBookmark()
@@ -21,7 +21,7 @@ final class SortOrderTests: XCTestCase {
 
     override func tearDown() async throws {
         for key in Self.sortDefaultsKeys {
-            UserDefaults.standard.set(savedSortDefaults[key], forKey: key)
+            AppDefaults.standard.set(savedSortDefaults[key], forKey: key)
         }
         DatabaseListStore.clearAll()
         SharedVaultStore.clearBookmark()
@@ -242,7 +242,7 @@ final class SortOrderTests: XCTestCase {
     func testSortOrderPersistsToUserDefaults() {
         let key = "KeeForge.sortOrder"
         // Clean slate
-        UserDefaults.standard.removeObject(forKey: key)
+        AppDefaults.standard.removeObject(forKey: key)
 
         let vm1 = try! DatabaseViewModel(databaseReference: TestDatabaseSupport.makeReference(for: fixtureURL()))
         vm1.sortOrder = .modifiedDate
@@ -251,7 +251,7 @@ final class SortOrderTests: XCTestCase {
         XCTAssertEqual(vm2.sortOrder, .modifiedDate)
 
         // Clean up
-        UserDefaults.standard.removeObject(forKey: key)
+        AppDefaults.standard.removeObject(forKey: key)
     }
 
     // MARK: - Empty Input

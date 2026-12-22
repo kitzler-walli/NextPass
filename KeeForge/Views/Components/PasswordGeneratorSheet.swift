@@ -97,6 +97,27 @@ struct PasswordGeneratorSheet: View {
                         }
                         .accessibilityIdentifier("password-generator.charset-toggle")
                     }
+
+                    Section {
+                        LabeledContent("Exclude") {
+                            TextField("Exclude", text: $options.excludedCharacters, prompt: Text("None"))
+                                .font(.body.monospaced())
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                                .macFormFieldStyle()
+                                .macLabelsHidden()
+                                .multilineTextAlignment(.trailing)
+                                .accessibilityIdentifier("password-generator.excluded-characters")
+                        }
+                    } footer: {
+                        if PasswordGenerator.hasCharacters(options: options) {
+                            Text("Excluded characters never appear in a password.")
+                        } else {
+                            Text("Every character is excluded. Remove some excluded characters to generate a password.")
+                                .foregroundStyle(.red)
+                                .accessibilityIdentifier("password-generator.no-characters")
+                        }
+                    }
                 }
             }
             .macGroupedForm()
@@ -120,6 +141,7 @@ struct PasswordGeneratorSheet: View {
                             onUse(generatedPassword)
                             dismiss()
                         }
+                        .disabled(generatedPassword.isEmpty)
                         .accessibilityIdentifier("password-generator.use")
                     }
                 }

@@ -15406,6 +15406,46 @@
         }
       }
     },
+    "Every character is excluded. Remove some excluded characters to generate a password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Zeichen sind ausgeschlossen. Entfernen Sie einige ausgeschlossene Zeichen, um ein Passwort zu generieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los caracteres están excluidos. Quita algunos caracteres excluidos para generar una contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les caractères sont exclus. Retirez certains caractères exclus pour générer un mot de passe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての文字が除外されています。パスワードを生成するには、除外する文字を減らしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有字符均已排除。请移除部分排除的字符以生成密码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有字元均已排除。請移除部分排除的字元以產生密碼。"
+          }
+        }
+      }
+    },
     "Exact matches for a site are listed apart from possible matches on related subdomains. A possible match is never filled unless you pick it. Thanks to @ftorga." : {
       "localizations" : {
         "de" : {
@@ -15486,6 +15526,46 @@
         }
       }
     },
+    "Exclude" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclure"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除外"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排除"
+          }
+        }
+      }
+    },
     "Exclude Ambiguous Characters" : {
       "localizations" : {
         "de" : {
@@ -15522,6 +15602,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "排除易混淆字元"
+          }
+        }
+      }
+    },
+    "Excluded characters never appear in a password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeschlossene Zeichen kommen in keinem Passwort vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los caracteres excluidos nunca aparecen en una contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les caractères exclus n'apparaissent jamais dans un mot de passe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除外する文字はパスワードに使われません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排除的字符不会出现在密码中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排除的字元不會出現在密碼中。"
           }
         }
       }

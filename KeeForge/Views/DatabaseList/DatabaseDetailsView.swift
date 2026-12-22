@@ -336,6 +336,26 @@ struct DatabaseDetailsView: View {
                 }
 
                 LabeledContent("Status", value: cloudState.warningText ?? String(localized: "Healthy"))
+
+                if let sessionViewModel {
+                    Button {
+                        Task {
+                            await sessionViewModel.syncCloudNow()
+                            listViewModel.reload()
+                        }
+                    } label: {
+                        HStack {
+                            Text("Sync Now")
+                            if sessionViewModel.isSyncingCloud {
+                                Spacer()
+                                ProgressView()
+                                    .controlSize(.small)
+                            }
+                        }
+                    }
+                    .disabled(sessionViewModel.canSyncCloudNow == false)
+                    .accessibilityIdentifier("database-details.sync-now")
+                }
             } header: {
                 Text("Cloud Sync")
             } footer: {

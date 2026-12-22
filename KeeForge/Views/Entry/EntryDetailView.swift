@@ -322,7 +322,9 @@ struct EntryDetailView: View {
                             }
 
                             if let warningText = viewModel.cloudSyncBannerText {
-                                CloudSyncWarningButton(message: warningText)
+                                CloudSyncWarningButton(message: warningText) {
+                                    Task { await viewModel.syncCloudNow() }
+                                }
                             }
 
                             #if os(macOS) && KEEFORGE_AUTO_TYPE

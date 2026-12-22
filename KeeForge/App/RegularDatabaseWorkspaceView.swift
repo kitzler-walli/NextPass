@@ -642,7 +642,9 @@ struct RegularDatabaseWorkspaceView: View {
 
         ToolbarItemGroup(placement: .navigation) {
             if let warningText = viewModel.cloudSyncBannerText {
-                CloudSyncWarningButton(message: warningText)
+                CloudSyncWarningButton(message: warningText) {
+                    Task { await viewModel.syncCloudNow() }
+                }
             }
 
             if viewModel.isReadOnly {

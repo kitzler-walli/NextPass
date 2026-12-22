@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Cloud databases: Sync Now checks the cloud copy while the database is open. Pull down on the entry list on iPhone and iPad, use Sync Now in Database Details, or tap the yellow warning triangle and choose Sync Now. Changes saved through AutoFill are uploaded first, and unsaved changes are never overwritten.
 - Password generator: a Passphrase mode makes passphrases from 4 to 12 random words with a separator you choose.
 - iPhone and iPad: NextPass appears under AutoFill > Passwords when you long-press a text field, and inserts a verification code from your database.
 

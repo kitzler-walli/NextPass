@@ -659,6 +659,10 @@ final class DatabaseViewModel {
     private var unsavedEditorIDs: Set<UUID> = []
     private(set) var cloudSyncProgress: Double?
     private(set) var cloudSyncBannerText: String?
+    private(set) var isSyncingCloud = false
+    /// Uploads this database's queued AutoFill saves through the app's one
+    /// drainer, so Sync Now does not download over them.
+    @ObservationIgnored var pendingUploadPush: (@MainActor (DatabaseReference) async -> Void)?
     /// A conflict reload is replacing the open tree. `state` reads
     /// `.unlocking` so the workspace is torn down, but the session is still
     /// open and lock triggers must still reach it.
@@ -3152,15 +3156,19 @@ final class DatabaseViewModel {
     /// session shows it without a relaunch. Skipped while anything here is
     /// unsaved; the next save's conflict check then offers the merge.
     func refreshAfterExternalSave() async {
-        guard case .unlocked = state, isSaving == false, isMergingPendingUploads == false, isDirty == false,
-              let compositeKey, let sessionKey else { return }
         refreshDatabaseReference()
         let reference = databaseReference
+        await adoptDatabaseData { try Self.readStoredDatabaseData(for: reference) }
+    }
+
+    private func adoptDatabaseData(_ read: @escaping @Sendable () throws -> Data) async {
+        guard case .unlocked = state, isSaving == false, isMergingPendingUploads == false, isDirty == false,
+              let compositeKey, let sessionKey else { return }
         let expectedLockCycleID = lockCycleID
         let knownSHA512 = openTimeSHA512
 
         let refreshed = try? await Task.detached(priority: .utility) { () -> (parsed: (rootGroup: KPGroup, meta: KPMeta, header: KDBXParser.Header), sha512: Data)? in
-            let data = try Self.readStoredDatabaseData(for: reference)
+            let data = try read()
             let sha512 = KDBXCrypto.sha512(data)
             guard sha512 != knownSHA512 else { return nil }
             let parsed = try KDBXParser.parseWithMetaAndHeader(
@@ -3185,6 +3193,50 @@ final class DatabaseViewModel {
         binaryPool = BinaryPool(rawFields: refreshed.parsed.header.innerHeaderBinaryFields)
         synchronizeSelections()
         publishUnlockedTree(root: refreshed.parsed.rootGroup)
+    }
+
+    var canSyncCloudNow: Bool {
+        guard databaseReference.isCloudBacked, case .unlocked = state else { return false }
+        return isSyncingCloud == false && isSaving == false && isMergingPendingUploads == false && isDirty == false
+    }
+
+    /// Checks the provider now and shows its copy in the open session.
+    /// Queued AutoFill saves go up first. A conflicted one is merged instead
+    /// of downloading over it; that merge fetches the provider's copy itself.
+    func syncCloudNow() async {
+        guard canSyncCloudNow else { return }
+        isSyncingCloud = true
+        defer { isSyncingCloud = false }
+        let expectedLockCycleID = lockCycleID
+
+        await pendingUploadPush?(databaseReference)
+        guard expectedLockCycleID == lockCycleID, case .unlocked = state,
+              isSaving == false, isMergingPendingUploads == false, isDirty == false else { return }
+        if unattemptedConflictedPendingUploadIDs().isEmpty == false {
+            await resolvePendingUploadConflicts(trigger: .openSession)
+            return
+        }
+
+        let resolution: CloudSyncResolution
+        do {
+            resolution = try await cloudSyncOperation(databaseReference) { _ in }
+        } catch {
+            guard expectedLockCycleID == lockCycleID else { return }
+            cloudSyncBannerText = CloudProviderError.message(for: error)
+            return
+        }
+        guard expectedLockCycleID == lockCycleID, case .unlocked = state else { return }
+
+        DatabaseListStore.update(resolution.reference)
+        databaseReference = resolution.reference
+        cloudSyncBannerText = resolution.bannerMessage
+        guard resolution.status == .current || resolution.status == .downloaded else { return }
+
+        let data = resolution.data
+        await adoptDatabaseData { data }
+        if expectedLockCycleID == lockCycleID, openTimeSHA512 == KDBXCrypto.sha512(resolution.data) {
+            openedCloudSyncStatus = resolution.status
+        }
     }
 
     func selectGroup(_ groupID: UUID?) {

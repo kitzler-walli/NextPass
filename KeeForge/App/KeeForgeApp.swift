@@ -99,6 +99,11 @@ struct KeeForgeApp: App {
             }
             #endif
             .preferredColorScheme(appearanceMode.preferredColorScheme)
+            .onChange(of: activeDatabaseViewModel.map(ObjectIdentifier.init), initial: true) {
+                activeDatabaseViewModel?.pendingUploadPush = { reference in
+                    await listViewModel.pushPendingChanges(for: reference)
+                }
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 switch newPhase {
                 case .active:
@@ -1261,8 +1266,24 @@ struct CloudReauthBanner: View {
     }
 }
 
+/// Pull down on a cloud database's list to check its provider now.
+struct CloudPullToSync: ViewModifier {
+    let viewModel: DatabaseViewModel
+
+    func body(content: Content) -> some View {
+        if viewModel.databaseReference.isCloudBacked {
+            content.refreshable {
+                await viewModel.syncCloudNow()
+            }
+        } else {
+            content
+        }
+    }
+}
+
 struct CloudSyncWarningButton: View {
     let message: String
+    var onSyncNow: (() -> Void)?
     @State private var isShowingDetails = false
 
     private var explanation: String {
@@ -1285,6 +1306,9 @@ struct CloudSyncWarningButton: View {
         .accessibilityHint("Shows why this database needs attention")
         .accessibilityIdentifier("database.cloud-sync-warning")
         .alert("Cloud Sync Needs Attention", isPresented: $isShowingDetails) {
+            if let onSyncNow {
+                Button("Sync Now", action: onSyncNow)
+            }
             Button("OK", role: .cancel) {}
         } message: {
             Text(explanation)

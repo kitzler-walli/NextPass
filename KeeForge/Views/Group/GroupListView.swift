@@ -115,6 +115,7 @@ struct GroupListView: View {
                             )
                         }
                     }
+                    .modifier(CloudPullToSync(viewModel: viewModel))
                     .id(viewModel.contentRevision)
                     .navigationTitle(isVisibleRoot ? viewModel.databaseDisplayName : resolvedGroup.name)
                     .navigationBarTitleDisplayMode(.large)
@@ -139,7 +140,9 @@ struct GroupListView: View {
                                 .accessibilityIdentifier("lock.button")
 
                                 if let warningText = viewModel.cloudSyncBannerText {
-                                    CloudSyncWarningButton(message: warningText)
+                                    CloudSyncWarningButton(message: warningText) {
+                                        Task { await viewModel.syncCloudNow() }
+                                    }
                                 }
 
                                 if viewModel.isReadOnly {

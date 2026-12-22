@@ -2772,6 +2772,87 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.cloudSyncBannerText, CloudSyncResolution.offlineCachedBannerMessage)
     }
 
+    func testSyncCloudNowShowsTheNewerCloudCopyAfterUploadingQueuedChanges() async throws {
+        let reference = makeCloudReference()
+        let opened = try Data(contentsOf: fixtureURL())
+        let newer = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Added Elsewhere")) }
+        let log = SyncCallLog()
+        let vm = DatabaseViewModel(
+            databaseReference: reference,
+            cloudSyncOperation: { reference, _ in
+                let isOpen = log.record("sync") == 1
+                return CloudSyncResolution(
+                    reference: reference,
+                    localURL: DatabaseListStore.cacheLocation(for: reference),
+                    data: isOpen ? opened : newer,
+                    status: isOpen ? .current : .downloaded
+                )
+            }
+        )
+        vm.pendingUploadPush = { _ in _ = log.record("push") }
+        await vm.unlock(password: fixturePassword)
+        XCTAssertTrue(vm.canSyncCloudNow)
+
+        await vm.syncCloudNow()
+
+        XCTAssertEqual(log.calls, ["sync", "push", "sync"])
+        XCTAssertState(vm.state, is: .unlocked)
+        XCTAssertTrue(vm.visibleRootGroup?.entries.contains { $0.title == "Added Elsewhere" } == true)
+        XCTAssertEqual(vm.openTimeSHA512, KDBXCrypto.sha512(newer))
+        XCTAssertNil(vm.cloudSyncBannerText)
+        XCTAssertFalse(vm.isSyncingCloud)
+    }
+
+    func testSyncCloudNowKeepsTheOpenCopyAndWarnsWhenTheProviderIsUnreachable() async throws {
+        let reference = makeCloudReference()
+        let opened = try Data(contentsOf: fixtureURL())
+        let log = SyncCallLog()
+        let vm = DatabaseViewModel(
+            databaseReference: reference,
+            cloudSyncOperation: { reference, _ in
+                CloudSyncResolution(
+                    reference: reference,
+                    localURL: DatabaseListStore.cacheLocation(for: reference),
+                    data: opened,
+                    status: log.record("sync") == 1 ? .current : .offlineCached
+                )
+            }
+        )
+        await vm.unlock(password: fixturePassword)
+
+        await vm.syncCloudNow()
+
+        XCTAssertEqual(vm.cloudSyncBannerText, CloudSyncResolution.offlineCachedBannerMessage)
+        XCTAssertEqual(vm.openTimeSHA512, KDBXCrypto.sha512(opened))
+        XCTAssertState(vm.state, is: .unlocked)
+    }
+
+    func testSyncCloudNowLeavesUnsavedChangesAlone() async throws {
+        let reference = makeCloudReference()
+        let opened = try Data(contentsOf: fixtureURL())
+        let log = SyncCallLog()
+        let vm = DatabaseViewModel(
+            databaseReference: reference,
+            cloudSyncOperation: { reference, _ in
+                _ = log.record("sync")
+                return CloudSyncResolution(
+                    reference: reference,
+                    localURL: DatabaseListStore.cacheLocation(for: reference),
+                    data: opened,
+                    status: .current
+                )
+            }
+        )
+        await vm.unlock(password: fixturePassword)
+        try vm.createGroup(named: "Unsaved Here", in: try XCTUnwrap(vm.visibleRootGroupID))
+
+        XCTAssertFalse(vm.canSyncCloudNow)
+        await vm.syncCloudNow()
+
+        XCTAssertEqual(log.calls, ["sync"])
+        XCTAssertTrue(vm.isDirty)
+    }
+
     func testCloudUnlockTransitionsToErrorWhenSyncFails() async {
         let vm = DatabaseViewModel(
             databaseReference: makeCloudReference(),
@@ -6770,6 +6851,21 @@ private final class PendingMergeSaveRecorder: @unchecked Sendable {
         rootGroups.append(draft.rootGroup)
         lock.unlock()
         return .saved(newSHA512: KDBXCrypto.sha512(written))
+    }
+}
+
+private final class SyncCallLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String] = []
+
+    var calls: [String] { lock.withLock { storage } }
+
+    /// Returns how often `call` has now been recorded.
+    func record(_ call: String) -> Int {
+        lock.withLock {
+            storage.append(call)
+            return storage.filter { $0 == call }.count
+        }
     }
 }
 

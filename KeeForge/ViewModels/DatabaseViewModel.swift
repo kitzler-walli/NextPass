@@ -352,6 +352,10 @@ final class DatabaseViewModel {
         let username: String
         /// The entry's folder as a path from the database's top-level group.
         let groupPath: String
+
+        var normalizedSearchText: String {
+            SearchQuery.normalize("\(title)\n\(username)\n\(groupPath)")
+        }
     }
 
     struct MoveDestinationOption: Identifiable, Equatable, Sendable {

@@ -12,6 +12,18 @@ final class SearchQueryTests: XCTestCase {
         XCTAssertFalse(matches("mail stephan", "Gmail\nanna@example.com"))
     }
 
+    func testMergeTargetMatchesWordsAcrossTitleUsernameAndGroup() {
+        let option = DatabaseViewModel.MergeTargetOption(
+            id: UUID(),
+            title: "IONOS Email",
+            username: "stephan@example.com",
+            groupPath: "Database › Work"
+        )
+        XCTAssertTrue(SearchQuery("email work").matches(normalizedText: option.normalizedSearchText))
+        XCTAssertTrue(SearchQuery("ionos stephan").matches(normalizedText: option.normalizedSearchText))
+        XCTAssertFalse(SearchQuery("ionos private").matches(normalizedText: option.normalizedSearchText))
+    }
+
     func testUnquotedWordsMatchInsideLongerWords() {
         XCTAssertTrue(matches("mail", "Gmail"))
     }

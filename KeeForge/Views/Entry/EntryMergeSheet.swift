@@ -98,12 +98,9 @@ struct EntryMergeSheet: View {
     }
 
     private var filteredSections: [(path: String, options: [DatabaseViewModel.MergeTargetOption])] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = SearchQuery(searchText)
         let options = viewModel.mergeTargetOptions(forEntryID: sourceEntryID).filter { option in
-            query.isEmpty
-                || option.title.localizedCaseInsensitiveContains(query)
-                || option.username.localizedCaseInsensitiveContains(query)
-                || option.groupPath.localizedCaseInsensitiveContains(query)
+            query.isEmpty || query.matches(normalizedText: option.normalizedSearchText)
         }
         var sections: [(path: String, options: [DatabaseViewModel.MergeTargetOption])] = []
         for option in options {

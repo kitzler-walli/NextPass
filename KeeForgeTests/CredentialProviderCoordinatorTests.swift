@@ -566,6 +566,45 @@ final class CredentialProviderCoordinatorTests: XCTestCase {
     /// specific one won and its lone host match was completed outright. A list
     /// request offers every host match under the requested domain instead, and
     /// the choice between them is the user's (#132).
+    func test_textInsertion_offersEveryCodeEntryAndInsertsTheSelectedCode() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let withCode = try makeTOTPEntry(title: "GitHub", sessionKey: sessionKey)
+        let withoutCode = KPEntry(title: "No Code", username: "user")
+
+        coordinator.prepareTextInsertion()
+        XCTAssertTrue(coordinator.hasPendingTextInsertion)
+        XCTAssertTrue(coordinator.serviceIdentifiers.isEmpty)
+        seedUnlockedVaultState(coordinator, entries: [withCode, withoutCode], sessionKey: sessionKey)
+
+        coordinator.presentTextInsertionPicker()
+
+        let searchView = try XCTUnwrap(presenter.searchView)
+        XCTAssertEqual(searchView.entries.map(\.title), ["GitHub"])
+        searchView.onSelect(withCode)
+
+        XCTAssertEqual(presenter.insertedText?.count, 6)
+        XCTAssertNotEqual(presenter.insertedText, "------")
+        XCTAssertNil(presenter.completedOneTimeCode)
+        assertCleanedUp(coordinator)
+    }
+
+    func test_textInsertion_cancellingThePickerInsertsNothing() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let withCode = try makeTOTPEntry(title: "GitHub", sessionKey: sessionKey)
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [withCode], sessionKey: sessionKey)
+        coordinator.presentTextInsertionPicker()
+
+        try XCTUnwrap(presenter.searchView).onCancel()
+
+        XCTAssertNil(presenter.insertedText)
+        XCTAssertEqual(presenter.cancelledErrorCodes, [.userCanceled])
+        assertCleanedUp(coordinator)
+    }
+
     func test_otcList_nestedSubdomainIdentifiers_offerBothHostMatchesWithoutFilling() throws {
         guard #available(iOS 18.0, macOS 15.0, *) else {
             throw XCTSkip("One-time-code requests require iOS 18 / macOS 15")
@@ -2827,6 +2866,7 @@ final class CredentialProviderCoordinatorTests: XCTestCase {
         XCTAssertNil(coordinator.pendingPasskeyRegistrationFailureMessage, "pending passkey registration failure must be cleared", file: file, line: line)
         XCTAssertFalse(coordinator.hasPendingOTCRequest, "pending OTC flag must be cleared", file: file, line: line)
         XCTAssertFalse(coordinator.hasPendingOTCListRequest, "pending OTC list flag must be cleared", file: file, line: line)
+        XCTAssertFalse(coordinator.hasPendingTextInsertion, "pending text insertion must be cleared", file: file, line: line)
         XCTAssertNil(coordinator.pendingReadOnlyCancellationMessage, "pending read-only message must be cleared", file: file, line: line)
         XCTAssertNil(coordinator.pendingSavePasswordRequestStorage, "pending save request must be cleared", file: file, line: line)
         XCTAssertNil(coordinator.pendingGeneratePasswordsRequestStorage, "pending generate request must be cleared", file: file, line: line)

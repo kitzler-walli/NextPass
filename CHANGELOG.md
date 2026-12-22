@@ -4,6 +4,16 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+### New Features
+
+- iPhone and iPad: NextPass appears under AutoFill > Passwords when you long-press a text field, and inserts a verification code from your database.
+
+### Fixes
+
+- Merge Into: searching for the entry to keep now accepts several words and quoted terms, like the main search.
+- iPhone: a database's custom name is shown as the title of its entry list.
+- iPhone and iPad: the app's content is covered in the app switcher.
+
 ## v1.20.2 (2026-12-15)
 
 ### Fixes

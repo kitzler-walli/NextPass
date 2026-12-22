@@ -5,27 +5,35 @@ import UIKit
 final class ScreenProtectionService {
     private weak var windowScene: UIWindowScene?
     private var shieldWindow: UIWindow?
-    private var capturedObservation: NSObjectProtocol?
+    private var observations: [NSObjectProtocol] = []
 
     init(windowScene: UIWindowScene? = nil) {
         self.windowScene = windowScene
-        startMonitoringScreenCapture()
+        observe(UIScreen.capturedDidChangeNotification) { $0.handleScreenCaptureChange() }
+        observe(UIScene.willDeactivateNotification) { $0.armShield() }
     }
 
     func updateScene(_ scene: UIWindowScene?) {
         windowScene = scene
     }
 
-    private func startMonitoringScreenCapture() {
-        capturedObservation = NotificationCenter.default.addObserver(
-            forName: UIScreen.capturedDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
+    var isShieldVisible: Bool {
+        guard let shieldWindow else { return false }
+        return shieldWindow.isHidden == false && shieldWindow.alpha > 0
+    }
+
+    private func observe(
+        _ name: Notification.Name,
+        handler: @escaping @MainActor (ScreenProtectionService) -> Void
+    ) {
+        // Synchronous: deactivation must arm the window before the scene moves on.
+        let token = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.handleScreenCaptureChange()
+                guard let self else { return }
+                handler(self)
             }
         }
+        observations.append(token)
     }
 
     private func handleScreenCaptureChange() {
@@ -36,26 +44,42 @@ final class ScreenProtectionService {
         }
     }
 
+    /// A window that only appears once the scene is in the background is
+    /// missing from the app switcher snapshot, so deactivating puts it on
+    /// screen transparent and entering the background only makes it opaque.
+    func armShield() {
+        guard let window = attachedShieldWindow(), window.isHidden else { return }
+        window.alpha = 0
+        window.isHidden = false
+    }
+
     func showShield() {
-        guard let scene = windowScene ?? UIApplication.shared.connectedScenes
-            .first(where: { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }) as? UIWindowScene else {
-            return
-        }
-
-        if shieldWindow == nil {
-            let window = UIWindow(windowScene: scene)
-            window.windowLevel = .alert + 1
-            window.isUserInteractionEnabled = false
-            window.backgroundColor = .clear
-            window.rootViewController = ScreenProtectionViewController()
-            shieldWindow = window
-        }
-
-        shieldWindow?.isHidden = false
+        guard let window = attachedShieldWindow() else { return }
+        window.alpha = 1
+        window.isHidden = false
     }
 
     func hideShield() {
         shieldWindow?.isHidden = true
+    }
+
+    private func attachedShieldWindow() -> UIWindow? {
+        if let shieldWindow { return shieldWindow }
+        // The scene is already `.background` when the shield goes up for the
+        // app switcher, so any attached window scene qualifies.
+        guard let scene = windowScene ?? UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .filter({ $0.activationState != .unattached })
+            .min(by: { $0.activationState.rawValue < $1.activationState.rawValue }) else {
+            return nil
+        }
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 1
+        window.isUserInteractionEnabled = false
+        window.backgroundColor = .clear
+        window.rootViewController = ScreenProtectionViewController()
+        shieldWindow = window
+        return window
     }
 }
 

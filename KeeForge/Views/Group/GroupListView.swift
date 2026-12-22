@@ -116,7 +116,7 @@ struct GroupListView: View {
                         }
                     }
                     .id(viewModel.contentRevision)
-                    .navigationTitle(resolvedGroup.name)
+                    .navigationTitle(isVisibleRoot ? viewModel.databaseDisplayName : resolvedGroup.name)
                     .navigationBarTitleDisplayMode(.large)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {

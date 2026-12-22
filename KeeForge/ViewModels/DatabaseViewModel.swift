@@ -3217,6 +3217,8 @@ final class DatabaseViewModel {
             return
         }
 
+        refreshDatabaseReference()
+        guard let observedMetadata = databaseReference.cloudSyncMetadata else { return }
         let resolution: CloudSyncResolution
         do {
             resolution = try await cloudSyncOperation(databaseReference) { _ in }
@@ -3227,10 +3229,22 @@ final class DatabaseViewModel {
         }
         guard expectedLockCycleID == lockCycleID, case .unlocked = state else { return }
 
-        DatabaseListStore.update(resolution.reference)
-        databaseReference = resolution.reference
         cloudSyncBannerText = resolution.bannerMessage
-        guard resolution.status == .current || resolution.status == .downloaded else { return }
+        guard resolution.status == .current || resolution.status == .downloaded,
+              let syncedMetadata = resolution.reference.cloudSyncMetadata else { return }
+
+        // Only the cloud metadata goes back to the store: the reference was
+        // read before the sync, and writing it whole would undo a setting
+        // (read-only, AutoFill) changed while the sync ran.
+        guard let stored = DatabaseListStore.updateCloudSyncMetadata(
+            for: databaseReference.id,
+            ifUnchangedFrom: observedMetadata,
+            mutate: { $0 = syncedMetadata }
+        ) else { return }
+        databaseReference = stored
+        // A save or drain finished during the sync: its copy is the newer one.
+        guard stored.cloudSyncMetadata?.remoteRev == syncedMetadata.remoteRev,
+              stored.cloudSyncMetadata?.remoteContentHash == syncedMetadata.remoteContentHash else { return }
 
         let data = resolution.data
         await adoptDatabaseData { data }

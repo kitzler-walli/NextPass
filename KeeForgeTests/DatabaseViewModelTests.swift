@@ -2827,6 +2827,39 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertState(vm.state, is: .unlocked)
     }
 
+    func testSyncCloudNowKeepsSettingsChangedBeforeAndDuringTheSync() async throws {
+        let reference = makeCloudReference()
+        let opened = try Data(contentsOf: fixtureURL())
+        let newer = try makeRemoteVariantData { $0.entries.append(KPEntry(title: "Added Elsewhere")) }
+        let log = SyncCallLog()
+        let vm = DatabaseViewModel(
+            databaseReference: reference,
+            cloudSyncOperation: { reference, _ in
+                let isOpen = log.record("sync") == 1
+                if isOpen == false {
+                    DatabaseListStore.setReadOnly(true, for: reference)
+                }
+                return CloudSyncResolution(
+                    reference: reference,
+                    localURL: DatabaseListStore.cacheLocation(for: reference),
+                    data: isOpen ? opened : newer,
+                    status: isOpen ? .current : .downloaded
+                )
+            }
+        )
+        await vm.unlock(password: fixturePassword)
+        DatabaseListStore.setAutoFillEnabled(false, for: reference)
+
+        await vm.syncCloudNow()
+
+        let stored = try XCTUnwrap(DatabaseListStore.databases.first { $0.id == reference.id })
+        XCTAssertTrue(stored.isReadOnly)
+        XCTAssertFalse(stored.autoFillEnabled)
+        XCTAssertTrue(vm.databaseReference.isReadOnly)
+        XCTAssertFalse(vm.databaseReference.autoFillEnabled)
+        XCTAssertTrue(vm.visibleRootGroup?.entries.contains { $0.title == "Added Elsewhere" } == true)
+    }
+
     func testSyncCloudNowLeavesUnsavedChangesAlone() async throws {
         let reference = makeCloudReference()
         let opened = try Data(contentsOf: fixtureURL())

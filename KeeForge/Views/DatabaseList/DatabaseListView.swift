@@ -394,6 +394,10 @@ struct DatabaseListView: View {
                     for: reference,
                     showsUsageStats: showDatabaseUsageStats
                 ),
+                lastSyncedDescription: viewModel.lastSyncedDescription(
+                    for: reference,
+                    showsUsageStats: showDatabaseUsageStats
+                ),
                 filenameSubtitle: viewModel.detailSubtitle(for: reference)
             )
         }

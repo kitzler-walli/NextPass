@@ -228,6 +228,17 @@ final class DatabaseListViewModel {
         return String(localized: "Last opened \(relative)")
     }
 
+    /// When a cloud database last reached its provider. Hidden with the
+    /// other row metadata.
+    func lastSyncedDescription(
+        for reference: DatabaseReference,
+        showsUsageStats: Bool = SettingsService.showDatabaseUsageStats
+    ) -> String? {
+        guard showsUsageStats, let lastSyncedAt = reference.cloudSyncMetadata?.lastSyncedAt else { return nil }
+        let relative = Self.relativeDateFormatter.localizedString(for: lastSyncedAt, relativeTo: .now)
+        return String(localized: "Last synced \(relative)")
+    }
+
     func detailSubtitle(for reference: DatabaseReference) -> String? {
         if reference.showsFilenameSubtitle {
             return reference.filename

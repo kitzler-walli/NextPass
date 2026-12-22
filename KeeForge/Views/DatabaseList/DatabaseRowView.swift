@@ -4,6 +4,7 @@ struct DatabaseRowView: View {
     let reference: DatabaseReference
     let status: DatabaseRowStatus
     let lastOpenedDescription: String?
+    let lastSyncedDescription: String?
     let filenameSubtitle: String?
 
     var body: some View {
@@ -65,6 +66,13 @@ struct DatabaseRowView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("database-row.last-opened")
+                }
+
+                if let lastSyncedDescription {
+                    Text(lastSyncedDescription)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("database-row.last-synced")
                 }
 
                 HStack(spacing: 10) {

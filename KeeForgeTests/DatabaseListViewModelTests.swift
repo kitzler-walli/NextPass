@@ -381,6 +381,29 @@ final class DatabaseListViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.lastOpenedDescription(for: reference))
     }
 
+    func testLastSyncedDescriptionShowsOnlyForASyncedCloudDatabaseAndHidesWithUsageStats() throws {
+        let local = try DatabaseListStore.add(url: makeTemporaryFileURL(name: "local.kdbx"))
+        var cloud = local
+        cloud.source = .cloud(
+            CloudSyncMetadata(
+                provider: CloudProviderKind.dropbox.rawValue,
+                accountId: "acct-1",
+                fileId: "/vault.kdbx",
+                displayPath: "/vault.kdbx",
+                remoteContentHash: nil,
+                remoteModifiedAt: nil,
+                remoteRev: nil,
+                lastSyncedAt: Date().addingTimeInterval(-3_600),
+                lastSyncIssue: nil
+            )
+        )
+        let viewModel = DatabaseListViewModel()
+
+        XCTAssertNil(viewModel.lastSyncedDescription(for: local, showsUsageStats: true))
+        XCTAssertNotNil(viewModel.lastSyncedDescription(for: cloud, showsUsageStats: true))
+        XCTAssertNil(viewModel.lastSyncedDescription(for: cloud, showsUsageStats: false))
+    }
+
     // MARK: - AutoFill enablement tip
 
     func testAutoFillTipHiddenBeforeStatusCheck() throws {

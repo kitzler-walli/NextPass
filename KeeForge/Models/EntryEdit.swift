@@ -48,6 +48,10 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
     /// `nil` leaves the entry's `<AutoType>` as it is — including a copy the
     /// parser kept opaque; a value replaces it.
     var autoType: EntryAutoTypePayload?
+    /// `nil` leaves the entry's stored expiration exactly as it is, so a
+    /// payload rebuilt from an entry without the editor (the AutoFill URL
+    /// addition) cannot clear or rewrite it.
+    var expiry: EntryExpiry?
     var lastModificationTime: Date?
     /// The entry's attachments as the editor leaves them, in order. `nil`
     /// keeps an updated entry's attachments as they are and gives a new entry
@@ -65,6 +69,7 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         tags: [String] = [],
         totpConfig: TOTPConfiguration? = nil,
         autoType: EntryAutoTypePayload? = nil,
+        expiry: EntryExpiry? = nil,
         lastModificationTime: Date? = nil,
         attachments: [EntryAttachmentPayload]? = nil
     ) {
@@ -78,9 +83,16 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         self.tags = tags
         self.totpConfig = totpConfig
         self.autoType = autoType
+        self.expiry = expiry
         self.lastModificationTime = lastModificationTime
         self.attachments = attachments
     }
+}
+
+/// When an entry expires, as the entry editor sets it.
+enum EntryExpiry: Codable, Sendable, Equatable {
+    case never
+    case at(Date)
 }
 
 /// One attachment in `EntryDraftPayload.attachments`.

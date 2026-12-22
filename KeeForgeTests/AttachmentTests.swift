@@ -237,6 +237,18 @@ final class AttachmentTests: XCTestCase {
         XCTAssertEqual(saved.customFields, updated.customFields)
     }
 
+    func test_addingAttachment_refusesANameTheFileCouldNotStore() throws {
+        let fixture = try makeEditableFixture()
+        let entry = try fixture.entry(titled: "Bare")
+
+        XCTAssertThrowsError(
+            try fixture.draft().apply(.updateEntry(
+                entryID: entry.id,
+                draft: payload(for: entry, attachments: [.new(name: "bad\u{01}name.bin", data: Data("x".utf8))])
+            ))
+        )
+    }
+
     func test_creatingEntryWithAttachment_storesItAndRoundTrips() throws {
         let fixture = try makeEditableFixture()
 

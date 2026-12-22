@@ -49,6 +49,10 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
     /// parser kept opaque; a value replaces it.
     var autoType: EntryAutoTypePayload?
     var lastModificationTime: Date?
+    /// The entry's attachments as the editor leaves them, in order. `nil`
+    /// keeps an updated entry's attachments as they are and gives a new entry
+    /// none, so callers that never show attachments cannot drop them.
+    var attachments: [EntryAttachmentPayload]?
 
     init(
         title: String = "",
@@ -61,7 +65,8 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         tags: [String] = [],
         totpConfig: TOTPConfiguration? = nil,
         autoType: EntryAutoTypePayload? = nil,
-        lastModificationTime: Date? = nil
+        lastModificationTime: Date? = nil,
+        attachments: [EntryAttachmentPayload]? = nil
     ) {
         self.title = title
         self.username = username
@@ -74,7 +79,16 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         self.totpConfig = totpConfig
         self.autoType = autoType
         self.lastModificationTime = lastModificationTime
+        self.attachments = attachments
     }
+}
+
+/// One attachment in `EntryDraftPayload.attachments`.
+enum EntryAttachmentPayload: Codable, Sendable, Equatable {
+    /// An attachment the entry already has, matched by name and pool ref.
+    case existing(name: String, ref: Int)
+    /// A file to store. Bytes the database already holds are reused.
+    case new(name: String, data: Data)
 }
 
 /// Codable mirror of `KPInheritableBool`, kept separate so the KDBX model type

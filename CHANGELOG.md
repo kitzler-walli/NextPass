@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Database Details: Change Encryption Settings lets you choose the cipher, key derivation and compression a database is saved with. The master key stays the same, and earlier backups keep their previous settings.
 - Password generator: an Exclude field lists characters that never appear in a generated password.
 - Entry editor: add more URLs to an entry with Add Another URL, and remove them again. They are stored the way KeePass2Android and KeePassXC read them, AutoFill matches them like the main URL, and an entry no longer lists them twice.
 - Entry editor: set, change, or remove an entry's expiration date.

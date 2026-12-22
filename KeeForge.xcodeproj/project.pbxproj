@@ -357,6 +357,7 @@
 		6DE387340081F5DE5068B4CD /* FTPModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C84F58EE09F0725331BDBA /* FTPModels.swift */; };
 		6E2C78C32B89A142CDF81739 /* WebsiteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6E6CEAF7F4574F0D5AC5AB /* WebsiteLink.swift */; };
 		6F6C9C0529AD4D0154E1E799 /* EntryRowMoveAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C71D4D96F2A13F178F7A8B2 /* EntryRowMoveAction.swift */; };
+		6F71A0DA1EC80D90E0110925 /* eff_large_wordlist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 811DB03990C74732FD046CBE /* eff_large_wordlist.txt */; };
 		7088E67D3FBF351954CD70F2 /* AutoFillPasskeyCreatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C412174AA21900D65A646A54 /* AutoFillPasskeyCreatorView.swift */; };
 		70B5DFF94CC20D6BD049C9AB /* ChaCha20Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B37308F603CF890C96ED80 /* ChaCha20Tests.swift */; };
 		70D57A837BE4C4564F8546C6 /* NextcloudSignInCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFD076EF5CDCCDB986E5E53 /* NextcloudSignInCoordinator.swift */; };
@@ -391,6 +392,7 @@
 		7A3C52457D6302918DCC64A8 /* SearchQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04D4243C3887A284FA2E85F /* SearchQueryTests.swift */; };
 		7A5C27794B1D72F7456DF67D /* AutoTypeSequenceParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1332E763A51AB4F8A8EA2A /* AutoTypeSequenceParser.swift */; };
 		7AA65543BE3ED502FF8BEA55 /* EntryDuplicateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A225E7C96451506F1DE532D2 /* EntryDuplicateUITests.swift */; };
+		7AC14CDFA944ADF7EDFF78EA /* eff_large_wordlist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 811DB03990C74732FD046CBE /* eff_large_wordlist.txt */; };
 		7B4A383B0CCBEC221D249972 /* PendingUploadDrainerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731F0A21E9D989FC97F13C23 /* PendingUploadDrainerTests.swift */; };
 		7B5CFFE8B06E7F042B0A46B5 /* SearchQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF1609FA6FC0EDCD0567AC1E /* SearchQuery.swift */; };
 		7BA51D4BD4522A58ED68568E /* KDBXMergerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D763140F783B299E5E1BD920 /* KDBXMergerTests.swift */; };
@@ -540,6 +542,7 @@
 		A83D04FC523DC9A5D4CC0354 /* EntryRowMergeAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815DC01AA3723F0AE3EDCC3C /* EntryRowMergeAction.swift */; };
 		A83D1D0B0F8CA74EC6EE9BA9 /* PendingUploadMergeBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D84CDDC1B0FBDE12213E408 /* PendingUploadMergeBannerView.swift */; };
 		A8C0C2410A1450B0C670BD73 /* AutoFillMemoryLimit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47CCBDF8ED23DD32B45AD2C3 /* AutoFillMemoryLimit.swift */; };
+		A90E88B4CAED889517A11A1A /* eff_large_wordlist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 811DB03990C74732FD046CBE /* eff_large_wordlist.txt */; };
 		A91E8FC4271F8638EA091F79 /* KDBXOuterCipher.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9F4F443BDAB986A5BF03E8 /* KDBXOuterCipher.swift */; };
 		A974C7B2BE0AE30AB71C184A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6D8AAE0BC5540DB06342C80C /* Localizable.xcstrings */; };
 		A98AFA63703AD98F209F803F /* PasswordStrengthEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D110757CD127D7FD4DA8F9AB /* PasswordStrengthEstimator.swift */; };
@@ -671,6 +674,7 @@
 		CD0DAB7F744AA133D65C7725 /* CloudDatabaseSaverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD06FD75C4769929A64951F0 /* CloudDatabaseSaverTests.swift */; };
 		CD4C2C7C9B5073AE8F9E6731 /* BackoffUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166C906E1AECCEE8FDBC33D7 /* BackoffUITests.swift */; };
 		CD836C259AD6A996963FF474 /* NextcloudLoginFlowE2EUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5723D84BC22BCE290A1CA8 /* NextcloudLoginFlowE2EUITests.swift */; };
+		CDB94FFDFF03E12D8FDDE60F /* eff_large_wordlist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 811DB03990C74732FD046CBE /* eff_large_wordlist.txt */; };
 		CDC4CE8E4E0796BAD33B1A4B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 68FE916D34E1B688CC1CC521 /* InfoPlist.xcstrings */; };
 		CEC22F2C9BD554CD989B929F /* AutoFillStoreInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C88DEE71443C6BF57001CFC /* AutoFillStoreInspectorView.swift */; };
 		CF96995D0062E1729BEDFFEA /* KeychainMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0BB465F403FF88189ACE559 /* KeychainMigrationTests.swift */; };
@@ -1162,6 +1166,7 @@
 		7D98A5017BAC07F0E89FDAB7 /* MacTransitionNoticeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTransitionNoticeServiceTests.swift; sourceTree = "<group>"; };
 		7EA0111DE46F6C0B6D89B6B4 /* KeeForgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeForgeApp.swift; sourceTree = "<group>"; };
 		8041ADA15CF0D9DDB01FD94A /* WatchVaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchVaultStore.swift; sourceTree = "<group>"; };
+		811DB03990C74732FD046CBE /* eff_large_wordlist.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = eff_large_wordlist.txt; sourceTree = "<group>"; };
 		815DC01AA3723F0AE3EDCC3C /* EntryRowMergeAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryRowMergeAction.swift; sourceTree = "<group>"; };
 		81B2FABC051E0E4F1B4BCFBE /* URLSchemeFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSchemeFormatTests.swift; sourceTree = "<group>"; };
 		8339DB8C06E102A6EA2558C2 /* EntryMergeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryMergeSheet.swift; sourceTree = "<group>"; };
@@ -1619,6 +1624,7 @@
 			isa = PBXGroup;
 			children = (
 				3FFF736116CE4861D823A5B6 /* Assets.xcassets */,
+				811DB03990C74732FD046CBE /* eff_large_wordlist.txt */,
 				ECCFEAA0C574981A7B48A938 /* InfoPlist.xcstrings */,
 				1918E2A2912B83E28D34C5E2 /* LaunchScreen.storyboard */,
 				FC41BE38D387242D08AB7810 /* Localizable.xcstrings */,
@@ -2446,6 +2452,7 @@
 				E1DF22A43D253D808DA87AA7 /* InfoPlist.xcstrings in Resources */,
 				6902D7545C0B8C8C552AEE5C /* Localizable.xcstrings in Resources */,
 				FCE45E2D14E7E1D587A64333 /* PrivacyInfo.xcprivacy in Resources */,
+				7AC14CDFA944ADF7EDFF78EA /* eff_large_wordlist.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2465,6 +2472,7 @@
 				CDC4CE8E4E0796BAD33B1A4B /* InfoPlist.xcstrings in Resources */,
 				A974C7B2BE0AE30AB71C184A /* Localizable.xcstrings in Resources */,
 				F5EDCFF7A84C6AEB854803F8 /* PrivacyInfo.xcprivacy in Resources */,
+				CDB94FFDFF03E12D8FDDE60F /* eff_large_wordlist.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2491,6 +2499,7 @@
 				09362745917126AC3B21F167 /* Localizable.xcstrings in Resources */,
 				BB0F253A2B0013EF56DF1B7F /* NextPass.icon in Resources */,
 				80DBB3D115D961D5C851DA65 /* PrivacyInfo.xcprivacy in Resources */,
+				A90E88B4CAED889517A11A1A /* eff_large_wordlist.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2526,6 +2535,7 @@
 				9DB0CADADD671CB695D0A79A /* LaunchScreen.storyboard in Resources */,
 				1FC2BE613C35E9359707D14E /* Localizable.xcstrings in Resources */,
 				0C956F373E3BF4C1DA9B7852 /* PrivacyInfo.xcprivacy in Resources */,
+				6F71A0DA1EC80D90E0110925 /* eff_large_wordlist.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

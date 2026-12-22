@@ -15,3 +15,4 @@ This folder holds extension-facing helpers shared between the main app and the A
 ## Change Carefully
 
 - Keep these files extension-safe. If you add a new dependency from here to another service folder, verify that the target is included in `../../../project.yml`.
+- `PasswordGenerator` samples passphrase words independently with Swift’s uniform integer sampling and `SystemRandomNumberGenerator`. The unchanged EFF long wordlist must be bundled in all four product targets; never substitute a smaller fallback list. The generator skips the hyphenated entries, and `PasswordStrengthEstimator` rates a phrase of those words by word count, not by its characters.

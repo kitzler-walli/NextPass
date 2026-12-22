@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Password generator: a Passphrase mode makes passphrases from 4 to 12 random words with a separator you choose.
 - iPhone and iPad: NextPass appears under AutoFill > Passwords when you long-press a text field, and inserts a verification code from your database.
 
 ### Fixes

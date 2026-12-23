@@ -275,6 +275,12 @@ struct GroupListView: View {
             }
         }
         .entryMergeSheet(item: $pendingMerge, viewModel: viewModel)
+        // Covers the inline search results as well as this level's own rows.
+        .entrySelectionBar(
+            viewModel: viewModel,
+            onMove: { pendingMove = $0 },
+            onDelete: { pendingDeletion = $0 }
+        )
     }
 
     /// Presents the entry editor. iOS pushes it onto the navigation stack;
@@ -472,8 +478,25 @@ struct GroupListView: View {
         }
     }
 
-    @ViewBuilder
     private func entryRow(for entry: KPEntry) -> some View {
+        // A concrete row container lets List defer offscreen rows.
+        HStack {
+            if viewModel.entrySelection != nil {
+                EntrySelectionRow(entryID: entry.id, viewModel: viewModel, identifier: "entry.navlink") {
+                    EntryRow(
+                        entry: entry,
+                        username: viewModel.resolvingFieldReferences(entry.username),
+                        customIconData: viewModel.customIconData(for: entry)
+                    )
+                }
+                .macHoverHighlight()
+            } else {
+                browsingEntryRow(for: entry)
+            }
+        }
+    }
+
+    private func browsingEntryRow(for entry: KPEntry) -> some View {
         Group {
             if let onSelectEntry {
                 Button {
@@ -514,6 +537,8 @@ struct GroupListView: View {
             EntryRowMoveAction(entryID: entry.id, viewModel: viewModel) { move in
                 pendingMove = move
             }
+
+            EntryRowSelectAction(entryID: entry.id, viewModel: viewModel)
 
             EntryRowMergeAction(entryID: entry.id, viewModel: viewModel) { merge in
                 pendingMerge = merge

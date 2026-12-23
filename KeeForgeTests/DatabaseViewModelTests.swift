@@ -921,6 +921,95 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.folderPath(forEntryID: socialEntry.id), "Social")
     }
 
+    func testEntrySelectionTogglesEntriesAndHidesTheSingleEntryCommands() async throws {
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let workEntry = try XCTUnwrap(workGroup.entries.first)
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+        vm.selectedEntryID = workEntry.id
+
+        vm.toggleEntrySelection(socialEntry.id)
+        XCTAssertNil(vm.entrySelection, "Toggling outside selection mode must not start it")
+        XCTAssertEqual(vm.commandEntryID, workEntry.id)
+        XCTAssertEqual(vm.deletableSelection, .entry(workEntry.id))
+
+        vm.beginEntrySelection(with: socialEntry.id)
+        vm.toggleEntrySelection(workEntry.id)
+        XCTAssertEqual(vm.entrySelection, [socialEntry.id, workEntry.id])
+        XCTAssertNil(vm.commandEntryID)
+        XCTAssertNil(vm.deletableSelection)
+        XCTAssertFalse(vm.canEditSelectedEntry)
+
+        vm.toggleEntrySelection(workEntry.id)
+        XCTAssertEqual(vm.entrySelection, [socialEntry.id])
+
+        vm.endEntrySelection()
+        XCTAssertNil(vm.entrySelection)
+        XCTAssertEqual(vm.commandEntryID, workEntry.id)
+    }
+
+    func testDeleteEntriesRecyclesThePickedEntriesInOneChange() async throws {
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let workEntry = try XCTUnwrap(workGroup.entries.first)
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+        vm.selectedEntryID = workEntry.id
+
+        try vm.deleteEntries([workEntry.id, socialEntry.id, UUID()])
+
+        XCTAssertTrue(vm.isEntryInRecycleBin(entryID: workEntry.id))
+        XCTAssertTrue(vm.isEntryInRecycleBin(entryID: socialEntry.id))
+        XCTAssertNil(vm.selectedEntryID)
+        XCTAssertTrue(vm.isDirty)
+    }
+
+    func testEntrySelectionDropsRecycledEntriesAndEndsOnReadOnlyAndLock() async throws {
+        let reference = try TestDatabaseSupport.makeReference(for: makeRelinkTarget(copying: fixtureURL()))
+        DatabaseListStore.update(reference)
+        let vm = try makeViewModel(reference: reference)
+        await vm.unlock(password: fixturePassword)
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let workEntry = try XCTUnwrap(workGroup.entries.first)
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+
+        vm.beginEntrySelection(with: workEntry.id)
+        vm.toggleEntrySelection(socialEntry.id)
+        try vm.deleteEntry(workEntry.id, sendToRecycleBin: true)
+        XCTAssertEqual(vm.entrySelection, [socialEntry.id])
+
+        vm.setReadOnly(true)
+        XCTAssertNil(vm.entrySelection)
+        XCTAssertThrowsError(try vm.deleteEntries([socialEntry.id]))
+        XCTAssertFalse(vm.isEntryInRecycleBin(entryID: socialEntry.id))
+
+        vm.setReadOnly(false)
+        vm.beginEntrySelection(with: socialEntry.id)
+        vm.lock()
+        XCTAssertNil(vm.entrySelection)
+    }
+
+    func testMoveDestinationsForSeveralEntriesFlagTheParentOnlyWhenShared() async throws {
+        let vm = try makeViewModel()
+        await vm.unlock(password: fixturePassword)
+        let workGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Work" }))
+        let socialGroup = try XCTUnwrap(vm.visibleRootGroup?.groups.first(where: { $0.name == "Social" }))
+        let workEntry = try XCTUnwrap(workGroup.entries.first)
+        let socialEntry = try XCTUnwrap(socialGroup.entries.first)
+
+        let shared = vm.moveDestinationOptions(forEntryIDs: [workEntry.id])
+        XCTAssertEqual(shared.filter(\.isCurrentParent).map(\.id), [workGroup.id])
+
+        let mixed = vm.moveDestinationOptions(forEntryIDs: [workEntry.id, socialEntry.id])
+        XCTAssertFalse(mixed.isEmpty)
+        XCTAssertTrue(mixed.allSatisfy { $0.isCurrentParent == false })
+        XCTAssertTrue(vm.moveDestinationOptions(forEntryIDs: [UUID()]).isEmpty)
+    }
+
     func testRefreshAfterExternalSaveShowsTheOtherWritersEntryAndSavesWithoutConflict() async throws {
         let reference = try TestDatabaseSupport.makeReference(for: makeRelinkTarget(copying: fixtureURL()))
         DatabaseListStore.update(reference)

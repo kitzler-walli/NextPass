@@ -371,6 +371,11 @@ struct RegularDatabaseWorkspaceView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 340)
         } content: {
             macContentColumn
+                .entrySelectionBar(
+                    viewModel: viewModel,
+                    onMove: { pendingMove = $0 },
+                    onDelete: { pendingDeletion = $0 }
+                )
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 460)
         } detail: {
             detailColumn
@@ -773,7 +778,7 @@ struct RegularDatabaseWorkspaceView: View {
 
     @MainActor
     private func beginSelectedEntryEdit() {
-        guard let entryID = viewModel.selectedEntryID else { return }
+        guard let entryID = viewModel.commandEntryID else { return }
         beginEntryEdit(entryID: entryID)
     }
 
@@ -907,7 +912,7 @@ private struct MacEntriesColumn: View {
                     .macEntrySelection($listSelection, viewModel: viewModel)
                     .macCopiesSelectedPassword(viewModel: viewModel)
                     .onKeyPress(.return) {
-                        guard let entryID = viewModel.selectedEntryID else { return .ignored }
+                        guard let entryID = viewModel.commandEntryID else { return .ignored }
                         onOpenEntry(entryID)
                         return .handled
                     }
@@ -930,11 +935,11 @@ private struct MacCopyVerificationCodeShortcut: View {
     let viewModel: DatabaseViewModel
 
     var body: some View {
-        let entry = viewModel.selectedEntryID.flatMap { viewModel.entry(withID: $0) }
+        let entry = viewModel.commandEntryID.flatMap { viewModel.entry(withID: $0) }
         Button("Copy Verification Code") {
             // Resolved at press time: AppKit can keep firing the action of a
             // stale body for this hidden key-equivalent button.
-            guard let entryID = viewModel.selectedEntryID,
+            guard let entryID = viewModel.commandEntryID,
                   let entry = viewModel.entry(withID: entryID) else { return }
             EntryRowCopyActions.copyVerificationCode(of: entry, viewModel: viewModel)
         }

@@ -597,6 +597,34 @@ final class DatabaseViewModel {
     var selectedEntryID: UUID? {
         didSet { resetInactivityTimer() }
     }
+    /// The entries picked while the lists are in selection mode, or `nil`
+    /// outside it. One selection per session, so it carries from group to
+    /// group and into the search results and the tag browser.
+    private(set) var entrySelection: Set<UUID>? {
+        didSet { resetInactivityTimer() }
+    }
+    /// The entry the single-entry commands act on (Edit, Delete, Return, the
+    /// copy shortcuts). None while entries are being picked: the detail
+    /// selection is then left over from before and need not be a picked one.
+    var commandEntryID: UUID? {
+        entrySelection == nil ? selectedEntryID : nil
+    }
+
+    func beginEntrySelection(with entryID: UUID) {
+        entrySelection = [entryID]
+    }
+
+    func toggleEntrySelection(_ entryID: UUID) {
+        guard var selection = entrySelection else { return }
+        if selection.remove(entryID) == nil {
+            selection.insert(entryID)
+        }
+        entrySelection = selection
+    }
+
+    func endEntrySelection() {
+        entrySelection = nil
+    }
     /// Incremented by the macOS menu-bar "New Entry" command (⌘N); the
     /// unlocked workspace observes it and presents the entry editor.
     private(set) var newEntryRequestID = 0
@@ -1573,6 +1601,22 @@ final class DatabaseViewModel {
         }
     }
 
+    /// Sends the picked entries to the recycle bin in one draft change.
+    /// Entries that are gone or already recycled are skipped.
+    func deleteEntries(_ entryIDs: Set<UUID>) throws {
+        // The selection outlives the screens that gate it, so a database
+        // switched to read-only in between is refused here.
+        guard isReadOnly == false else { throw SaveError.databaseIsReadOnly }
+        let deletableEntryIDs = entryIDs.filter {
+            entryIndex[$0] != nil && isEntryInRecycleBin(entryID: $0) == false
+        }
+        try applyEntryEdits(deletableEntryIDs.map { .deleteEntry(entryID: $0, sendToRecycleBin: true) })
+
+        if let selectedEntryID, deletableEntryIDs.contains(selectedEntryID), entryIndex[selectedEntryID] != nil {
+            self.selectedEntryID = nil
+        }
+    }
+
     func deleteGroup(_ groupID: UUID, sendToRecycleBin: Bool) throws {
         let affectedGroupIDs = groupIndex[groupID].map(Self.groupIDs(in:)) ?? []
         let affectedEntryIDs = Set(groupIndex[groupID]?.allEntries.map(\.id) ?? [])
@@ -1704,6 +1748,19 @@ final class DatabaseViewModel {
         return moveDestinationOptions(
             prunedSubtreeID: nil,
             currentParentID: entryParentGroupIDs[entryID]
+        )
+    }
+
+    /// The groups these entries could move into together. The current parent
+    /// is flagged only when every entry shares it: entries picked from several
+    /// groups have no single place they already are.
+    func moveDestinationOptions(forEntryIDs entryIDs: Set<UUID>) -> [MoveDestinationOption] {
+        _ = contentRevision
+        let parentGroupIDs = Set(entryIDs.compactMap { entryParentGroupIDs[$0] })
+        guard let parentGroupID = parentGroupIDs.first else { return [] }
+        return moveDestinationOptions(
+            prunedSubtreeID: nil,
+            currentParentID: parentGroupIDs.count == 1 ? parentGroupID : nil
         )
     }
 
@@ -2073,8 +2130,8 @@ final class DatabaseViewModel {
     /// Whether the macOS Edit Entry command applies right now.
     var canEditSelectedEntry: Bool {
         guard case .unlocked = state, isReadOnly == false, sessionKey != nil else { return false }
-        guard let selectedEntryID else { return false }
-        return entry(withID: selectedEntryID) != nil
+        guard let commandEntryID else { return false }
+        return entry(withID: commandEntryID) != nil
     }
 
     /// What the macOS Delete command would act on: the selected entry when
@@ -2088,7 +2145,9 @@ final class DatabaseViewModel {
     }
 
     var deletableSelection: SelectionDeletionTarget? {
-        guard case .unlocked = state, isReadOnly == false else { return nil }
+        // While entries are being picked the command would hit the entry or
+        // group left selected underneath, not the picked ones.
+        guard case .unlocked = state, isReadOnly == false, entrySelection == nil else { return nil }
         if let selectedEntryID, entry(withID: selectedEntryID) != nil {
             return .entry(selectedEntryID)
         }
@@ -2153,6 +2212,7 @@ final class DatabaseViewModel {
         selectedGroupID = nil
         selectedTag = nil
         selectedEntryID = nil
+        entrySelection = nil
         #if os(macOS)
         grantPendingWindowCloseIfNeeded()
         #endif
@@ -3240,6 +3300,7 @@ final class DatabaseViewModel {
         selectedGroupID = nil
         selectedTag = nil
         selectedEntryID = nil
+        entrySelection = nil
         let expectedLockCycleID = lockCycleID
         state = .unlocking
         isReplacingOpenDatabase = true
@@ -3396,6 +3457,9 @@ final class DatabaseViewModel {
     func setReadOnly(_ isReadOnly: Bool) {
         DatabaseListStore.setReadOnly(isReadOnly, for: databaseReference)
         refreshDatabaseReference()
+        if self.isReadOnly {
+            endEntrySelection()
+        }
     }
 
     func setNickname(_ nickname: String?) {
@@ -3750,6 +3814,7 @@ final class DatabaseViewModel {
             contentRevision += 1
             selectedGroupID = nil
             selectedEntryID = nil
+            entrySelection = nil
             return
         }
 
@@ -3889,7 +3954,16 @@ final class DatabaseViewModel {
             selectedGroupID = nil
             selectedTag = nil
             selectedEntryID = nil
+            entrySelection = nil
             return
+        }
+
+        // An emptied selection keeps the mode: the user is still choosing.
+        if let entrySelection {
+            let remaining = entrySelection.filter { entryIndex[$0] != nil && recycleBinEntryIDs.contains($0) == false }
+            if remaining.count != entrySelection.count {
+                self.entrySelection = remaining
+            }
         }
 
         // A tag stops existing the moment its last live carrier is edited,

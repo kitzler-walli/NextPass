@@ -54,6 +54,14 @@ struct EntryListView: View {
             }
         }
         .entryMergeSheet(item: $pendingMerge, viewModel: viewModel)
+        .modifier(
+            ListScopedSelectionBar(
+                viewModel: viewModel,
+                isHosted: onRequestDeletion == nil,
+                onMove: { pendingMove = $0 },
+                onDelete: { pendingDeletion = $0 }
+            )
+        )
         // Outside the branches for the same reason as the hosts above.
         .sheet(item: $duplicateEditor) { formViewModel in
             NavigationStack {
@@ -84,9 +92,26 @@ struct EntryListView: View {
         }
     }
 
-    @ViewBuilder
     private func entryRow(for entry: KPEntry) -> some View {
         // A concrete row container lets List defer offscreen matches.
+        HStack {
+            if viewModel.entrySelection != nil {
+                EntrySelectionRow(entryID: entry.id, viewModel: viewModel, identifier: "search.entry.navlink") {
+                    EntryRow(
+                        entry: entry,
+                        username: viewModel.resolvingFieldReferences(entry.username),
+                        customIconData: viewModel.customIconData(for: entry),
+                        folderPath: viewModel.folderPath(forEntryID: entry.id)
+                    )
+                }
+                .macHoverHighlight()
+            } else {
+                browsingEntryRow(for: entry)
+            }
+        }
+    }
+
+    private func browsingEntryRow(for entry: KPEntry) -> some View {
         HStack {
             if let onSelectEntry {
                 Button {
@@ -124,6 +149,8 @@ struct EntryListView: View {
             EntryRowMoveAction(entryID: entry.id, viewModel: viewModel) { move in
                 pendingMove = move
             }
+
+            EntryRowSelectAction(entryID: entry.id, viewModel: viewModel)
 
             EntryRowMergeAction(entryID: entry.id, viewModel: viewModel) { merge in
                 pendingMerge = merge

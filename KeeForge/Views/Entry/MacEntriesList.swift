@@ -65,7 +65,7 @@ struct MacEntriesList: View {
             isListFocused = true
         }
         .onKeyPress(.return) {
-            guard let entryID = viewModel.selectedEntryID else { return .ignored }
+            guard let entryID = viewModel.commandEntryID else { return .ignored }
             openEntry(entryID)
             return .handled
         }
@@ -143,7 +143,7 @@ extension View {
     /// detail text still copies that text.
     func macCopiesSelectedPassword(viewModel: DatabaseViewModel) -> some View {
         onCopyCommand {
-            guard let entryID = viewModel.selectedEntryID,
+            guard let entryID = viewModel.commandEntryID,
                   let entry = viewModel.entry(withID: entryID) else { return [] }
             // Deferred past this handler, which writes the providers it returns
             // to the pasteboard; the copy goes through `ClipboardService`
@@ -174,12 +174,23 @@ struct MacEntryRow: View {
         // `KPEntry` equality is by ID, so a list handed the same matches after
         // an edit (adding a TOTP code) keeps passing the pre-edit entry.
         let entry = viewModel.entry(withID: self.entry.id) ?? self.entry
-        EntryRow(
-            entry: entry,
-            username: viewModel.resolvingFieldReferences(entry.username),
-            customIconData: viewModel.customIconData(for: entry),
-            folderPath: showsFolderPath ? viewModel.folderPath(forEntryID: entry.id) : nil
-        )
+        // In selection mode a click picks the entry instead of showing it, and
+        // the row offers nothing else. An entry that cannot be picked keeps
+        // behaving as a plain row.
+        let selection = viewModel.entrySelection
+        let isSelectable = selection != nil && EntryRowMoveAction.isAvailable(entryID: entry.id, viewModel: viewModel)
+        let isSelected = selection?.contains(entry.id) == true
+        HStack(spacing: 8) {
+            if isSelectable {
+                EntrySelectionIndicator(isSelected: isSelected)
+            }
+            EntryRow(
+                entry: entry,
+                username: viewModel.resolvingFieldReferences(entry.username),
+                customIconData: viewModel.customIconData(for: entry),
+                folderPath: showsFolderPath ? viewModel.folderPath(forEntryID: entry.id) : nil
+            )
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .macSelectableRowHover()
@@ -195,16 +206,32 @@ struct MacEntryRow: View {
         // `NSEvent.doubleClickInterval` (0.5s by default). Measured on this
         // row's shape: 353ms exclusive, 3ms simultaneous.
         .onTapGesture {
-            viewModel.selectedEntryID = entry.id
+            if isSelectable {
+                viewModel.toggleEntrySelection(entry.id)
+            } else {
+                viewModel.selectedEntryID = entry.id
+            }
             isListFocused = true
         }
         .simultaneousGesture(
             TapGesture(count: 2).onEnded {
+                guard selection == nil else { return }
                 onOpenEntry(entry.id)
             }
         )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(rowIdentifier)
         .contextMenu {
+            if selection == nil {
+                menuItems(for: entry)
+            }
+        }
+        .entryDragSource(entryID: entry.id, viewModel: viewModel)
+    }
+
+    @ViewBuilder
+    private func menuItems(for entry: KPEntry) -> some View {
+        Group {
             EntryRowCopyActions(entry: entry, viewModel: viewModel)
 
             EntryRowDuplicateAction(entryID: entry.id, viewModel: viewModel) { editor in
@@ -214,6 +241,8 @@ struct MacEntryRow: View {
             EntryRowMoveAction(entryID: entry.id, viewModel: viewModel) { move in
                 onRequestMove(move)
             }
+
+            EntryRowSelectAction(entryID: entry.id, viewModel: viewModel)
 
             EntryRowMergeAction(entryID: entry.id, viewModel: viewModel) { merge in
                 onRequestMerge(merge)
@@ -235,7 +264,6 @@ struct MacEntryRow: View {
                 )
             }
         }
-        .entryDragSource(entryID: entry.id, viewModel: viewModel)
     }
 
     private var sendToRecycleBin: Bool {

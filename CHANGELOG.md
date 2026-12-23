@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Select Entries: long-press or right-click an entry and choose Select Entries to pick several, then move them to a group or delete them together. The selection carries across groups, search results and tags.
 - Database list: a cloud database shows when it last synced.
 - Database Details: Change Encryption Settings lets you choose the cipher, key derivation and compression a database is saved with. The master key stays the same, and earlier backups keep their previous settings.
 - Password generator: an Exclude field lists characters that never appear in a generated password.

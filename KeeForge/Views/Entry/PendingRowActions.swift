@@ -47,6 +47,9 @@ extension PendingGroupDeletion {
 enum PendingDeletion: Identifiable {
     case entry(PendingEntryDeletion)
     case group(PendingGroupDeletion)
+    /// The entries picked in selection mode. None of them is in the recycle
+    /// bin, so they always go there.
+    case entries(Set<UUID>)
 
     var id: String {
         switch self {
@@ -54,6 +57,9 @@ enum PendingDeletion: Identifiable {
             "entry-\(action.id)"
         case .group(let action):
             "group-\(action.id)"
+        case .entries:
+            // A session has one selection, so one such deletion at a time.
+            "entries"
         }
     }
 }
@@ -71,6 +77,10 @@ extension PendingDeletion {
             action.sendToRecycleBin
                 ? String(localized: "Delete Group?")
                 : String(localized: "Delete Permanently?")
+        case .entries(let entryIDs):
+            entryIDs.count == 1
+                ? String(localized: "Delete Entry?")
+                : String(localized: "Delete \(entryIDs.count) Entries?")
         }
     }
 
@@ -82,6 +92,8 @@ extension PendingDeletion {
             sendToRecycleBin = action.sendToRecycleBin
         case .group(let action):
             sendToRecycleBin = action.sendToRecycleBin
+        case .entries:
+            sendToRecycleBin = true
         }
         return sendToRecycleBin ? String(localized: "Delete") : String(localized: "Delete Permanently")
     }
@@ -95,6 +107,10 @@ extension PendingDeletion {
                 : String(localized: "This entry will be removed immediately and cannot be restored from NextPass.")
         case .group(let action):
             Self.groupDeletionMessage(for: action)
+        case .entries(let entryIDs):
+            entryIDs.count == 1
+                ? String(localized: "The entry will be moved to the recycle bin.")
+                : String(localized: "The entries will be moved to the recycle bin.")
         }
     }
 
@@ -108,6 +124,9 @@ extension PendingDeletion {
                 try viewModel.deleteEntry(action.entryID, sendToRecycleBin: action.sendToRecycleBin)
             case .group(let action):
                 try viewModel.deleteGroup(action.groupID, sendToRecycleBin: action.sendToRecycleBin)
+            case .entries(let entryIDs):
+                try viewModel.deleteEntries(entryIDs)
+                viewModel.endEntrySelection()
             }
             Task { await viewModel.saveHandlingError() }
         } catch {
@@ -185,6 +204,8 @@ struct PendingMerge: Identifiable, Equatable {
 enum PendingMove: Identifiable {
     case entry(UUID)
     case group(UUID)
+    /// The entries picked in selection mode, moved together.
+    case entries(Set<UUID>)
 
     var id: String {
         switch self {
@@ -192,6 +213,8 @@ enum PendingMove: Identifiable {
             "entry-\(entryID.uuidString)"
         case .group(let groupID):
             "group-\(groupID.uuidString)"
+        case .entries:
+            "entries"
         }
     }
 }
@@ -206,6 +229,8 @@ extension PendingMove {
             viewModel.moveDestinationOptions(forEntryID: entryID)
         case .group(let groupID):
             viewModel.moveDestinationOptions(forGroupID: groupID)
+        case .entries(let entryIDs):
+            viewModel.moveDestinationOptions(forEntryIDs: entryIDs)
         }
     }
 
@@ -217,6 +242,9 @@ extension PendingMove {
                 try viewModel.moveEntry(entryID: entryID, toGroupID: destinationGroupID)
             case .group(let groupID):
                 try viewModel.moveGroup(groupID: groupID, toGroupID: destinationGroupID)
+            case .entries(let entryIDs):
+                try viewModel.moveDroppedEntries(Array(entryIDs), toGroupID: destinationGroupID)
+                viewModel.endEntrySelection()
             }
             Task {
                 await viewModel.saveHandlingError()

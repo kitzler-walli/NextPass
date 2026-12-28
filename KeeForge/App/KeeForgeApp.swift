@@ -365,6 +365,41 @@ private enum TOTPEnrollmentAlert: String, Identifiable {
     var id: String { rawValue }
 }
 
+private enum IncomingAlert: Identifiable {
+    case enrollment(TOTPEnrollmentAlert)
+    case passkeyImport(PasskeyImportAlert)
+
+    var id: String {
+        switch self {
+        case .enrollment(let alert): "enrollment-\(alert.id)"
+        case .passkeyImport(let alert): "passkey-import-\(alert.id)"
+        }
+    }
+}
+
+private struct PasskeyImportPresentationGate: Equatable {
+    let requestID: UUID?
+    let isBlocked: Bool
+}
+
+/// The system launches NextPass with this activity once the user picked it as
+/// the destination of another app's credential export.
+private struct CredentialExchangeActivityHandler: ViewModifier {
+    let receive: (UUID) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            content.onContinueUserActivity(ASCredentialExchangeActivity) { activity in
+                if let token = CredentialExchange.importToken(from: activity) {
+                    receive(token)
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
 private struct AppRootView: View {
     @Bindable var listViewModel: DatabaseListViewModel
     @Binding var activeDatabaseViewModel: DatabaseViewModel?
@@ -393,6 +428,8 @@ private struct AppRootView: View {
     @State private var pendingTOTPEnrollment: PendingTOTPEnrollment?
     @State private var presentedTOTPEnrollment: PendingTOTPEnrollment?
     @State private var totpEnrollmentAlert: TOTPEnrollmentAlert?
+    /// Another app's passkey export waiting for, or shown over, a database.
+    @State private var passkeyImport = PasskeyImportCoordinator()
 
     var body: some View {
         // Not a bottom safeAreaInset: the Mac split view's sidebar ignores it
@@ -481,6 +518,51 @@ private struct AppRootView: View {
                 #endif
             }
         }
+        .modifier(CredentialExchangeActivityHandler { token in
+            // Into the database on screen when it is unlocked, otherwise into
+            // the next one that unlocks.
+            let session = passkeyImportSession
+            passkeyImport.receive(token: token, destination: session?.isUnlocked == true ? session : nil)
+        })
+        .sheet(item: passkeyImportPresentation) { pending in
+            if let activeDatabaseViewModel, let session = passkeyImportSession,
+               passkeyImport.canShowImport(id: pending.id, session: session) {
+                PasskeyImportView(session: activeDatabaseViewModel, token: pending.token) {
+                    passkeyImport.finishImport(id: pending.id)
+                }
+                .onAppear { passkeyImport.importDidAppear(id: pending.id, session: session) }
+                // The export can be read only once, so a session change ends
+                // the screen (`updateSession`) instead of rebuilding it.
+                .id(pending.id)
+                #if os(iOS)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                #endif
+            }
+        }
+        .onChange(of: passkeyImportSession) { _, session in
+            passkeyImport.updateSession(session)
+        }
+        // The import and its alerts wait out a sheet that is on screen or
+        // dismissing; SwiftUI drops a presentation raised in that moment.
+        .task(id: PasskeyImportPresentationGate(
+            requestID: passkeyImport.deferredPresentation?.id,
+            isBlocked: presentedTOTPEnrollment != nil || whatsNewRelease != nil
+        )) {
+            guard let requestID = passkeyImport.deferredPresentation?.id,
+                  presentedTOTPEnrollment == nil, whatsNewRelease == nil else { return }
+            do {
+                try await Task.sleep(for: Self.enrollmentPresentationDelay)
+            } catch {
+                return
+            }
+            passkeyImport.completeDeferredPresentation(id: requestID)
+        }
+        .onChange(of: presentedTOTPEnrollment?.id) { _, enrollmentID in
+            // An enrollment replaces the import screen, which cannot read the export again.
+            guard enrollmentID != nil, let importID = passkeyImport.presentedImport?.id else { return }
+            passkeyImport.finishImport(id: importID)
+        }
         .onChange(of: activeDatabaseViewModel?.state) { _, newState in
             if newState == .unlocked {
                 promoteParkedTOTPEnrollment()
@@ -495,6 +577,7 @@ private struct AppRootView: View {
         }
         .onChange(of: scenePhase) { _, _ in
             discardExpiredTOTPEnrollment()
+            passkeyImport.discardExpiredImport()
         }
         .onChange(of: listViewModel.databases.map(\.id)) { _, identifiers in
             // The split layout keeps the sidebar list live next to the detail
@@ -504,7 +587,53 @@ private struct AppRootView: View {
                   identifiers.contains(activeID) == false else { return }
             activeDatabaseViewModel = nil
         }
-        .alert(item: $totpEnrollmentAlert, content: totpEnrollmentAlertContent)
+        // One host for both: sibling `.alert(item:)` modifiers collide.
+        .alert(item: incomingAlert) { alert in
+            switch alert {
+            case .enrollment(let alert):
+                totpEnrollmentAlertContent(for: alert)
+            case .passkeyImport(let alert):
+                Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")))
+            }
+        }
+    }
+
+    private var passkeyImportSession: PasskeyImportCoordinator.Session? {
+        activeDatabaseViewModel.map {
+            PasskeyImportCoordinator.Session(
+                databaseID: $0.databaseReference.id,
+                identity: ObjectIdentifier($0),
+                lockCycleID: $0.lockCycleID,
+                isUnlocked: $0.state == .unlocked
+            )
+        }
+    }
+
+    private var passkeyImportPresentation: Binding<PendingPasskeyImport?> {
+        Binding(
+            get: { passkeyImport.presentedImport },
+            set: { pending in
+                guard pending == nil, let importID = passkeyImport.presentedImport?.id else { return }
+                passkeyImport.finishImport(id: importID)
+            }
+        )
+    }
+
+    private var incomingAlert: Binding<IncomingAlert?> {
+        Binding(
+            get: {
+                totpEnrollmentAlert.map(IncomingAlert.enrollment)
+                    ?? passkeyImport.alert.map(IncomingAlert.passkeyImport)
+            },
+            set: { alert in
+                guard alert == nil else { return }
+                if totpEnrollmentAlert != nil {
+                    totpEnrollmentAlert = nil
+                } else {
+                    passkeyImport.alert = nil
+                }
+            }
+        )
     }
 
     /// Moves a parked enrollment onto the destination sheet once a session is

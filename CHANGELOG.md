@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Passkeys can move between NextPass and other password managers through the system's credential exchange, on iOS 26 and macOS 26 or later. Export Passkeys in Database Details sends a database's passkeys to an app you pick, after Face ID, Touch ID or your passcode. Choosing NextPass in another app's export opens Import Passkeys, which shows what will be added before saving; importing needs iOS or macOS 26.4.
 - Import Passwords: Database Details > Import adds the logins from a CSV file exported by Apple's Passwords app. You see what will be added, which rows can't be read and which look like duplicates before anything is saved, and choose the group they go into. Verification codes come along.
 - Settings > Security: Require Master Password. Choose Every 14 Days or Every 30 Days to make Face ID and Touch ID stop unlocking a database that long after its master password was last entered, or Always to save no unlock key at all. This also applies to AutoFill. The default stays Never.
 - Settings > Security: Authentication Grace Period. After you unlock a database or authenticate, passwords and protected fields can be shown and copied for 30 seconds, 1 minute or 5 minutes without another prompt, or for the whole unlocked session with Never Ask. The default stays Always Ask.

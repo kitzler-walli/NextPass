@@ -171,6 +171,19 @@ before they existed.
   could push a date forward to keep a key alive, never obtain the key, which
   stays behind the Keychain's biometric access control.
 
+## Passkey exchange with other credential managers
+
+On macOS 26 and later NextPass takes part in the system's credential exchange.
+Export (Database Details > Export Passkeys) hands the private keys of a
+database's passkeys to the app the user picks in the system sheet: it always
+asks for Touch ID or the login password first, whatever the grace period, is
+refused on a Mac that cannot authenticate its owner, and decrypts the keys only
+after the destination is chosen. Import (macOS 26.4) receives a token as an
+`ASCredentialExchangeActivity`, reads the other app's export once for an
+unlocked database, and adds P-256 passkeys as new entries after a preview. No
+entitlement was added for either direction; the apps declare the activity type
+and the AutoFill extensions declare `SupportsCredentialExchange`.
+
 ## Screen privacy — layered, and best-effort on macOS 15+
 
 iOS uses `UIScreen.isCaptured` to shield the app while it is being recorded.

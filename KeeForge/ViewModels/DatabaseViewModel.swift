@@ -933,6 +933,14 @@ final class DatabaseViewModel {
         openedFormatVersion?.requiresReadOnlyMode == true
     }
 
+    /// Every entry outside the recycle bin that holds a passkey, in tree order.
+    var passkeyEntries: [KPEntry] {
+        _ = contentRevision
+        return (visibleRootGroup?.allEntries ?? []).filter {
+            $0.hasPasskey && recycleBinEntryIDs.contains($0.id) == false
+        }
+    }
+
     /// Why editing is off, for screens that would otherwise change the database.
     var readOnlyExplanation: String {
         if isFormatReadOnly {

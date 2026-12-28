@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Import Passwords: Database Details > Import adds the logins from a CSV file exported by Apple's Passwords app. You see what will be added, which rows can't be read and which look like duplicates before anything is saved, and choose the group they go into. Verification codes come along.
 - Settings > Security: Require Master Password. Choose Every 14 Days or Every 30 Days to make Face ID and Touch ID stop unlocking a database that long after its master password was last entered, or Always to save no unlock key at all. This also applies to AutoFill. The default stays Never.
 - Settings > Security: Authentication Grace Period. After you unlock a database or authenticate, passwords and protected fields can be shown and copied for 30 seconds, 1 minute or 5 minutes without another prompt, or for the whole unlocked session with Never Ask. The default stays Always Ask.
 - Settings > Security: Search Protected Fields. Turn it off to keep search from matching a user name, URL or notes that the database marks as protected. It is on by default, as before.

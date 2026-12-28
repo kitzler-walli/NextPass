@@ -222,6 +222,7 @@
 		3B838B8F2BB37A76FC04B2E0 /* KDBXDateEncoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A645A0EFD5DCB353309D212 /* KDBXDateEncoding.swift */; };
 		3BB65CD4B32006C25B4FCEA3 /* PendingUploadMergeAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754045640A4F139BF9EB9B0A /* PendingUploadMergeAlert.swift */; };
 		3BBFDA6B9E55DA54062BBC12 /* AutoTypeEditForms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B815B58665F4B04A0879DD00 /* AutoTypeEditForms.swift */; };
+		3BEA79BCA0A67758395F56E5 /* SafeFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1567DE04C0C92B37621814 /* SafeFilename.swift */; };
 		3C24F70C9805D197748349DF /* AutoFillSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADAA5D103A016B02FDB65F56 /* AutoFillSearchView.swift */; };
 		3C3E2E507C8E294221D85BEF /* MacTransitionNoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4784704BFD6946A69C67FDF3 /* MacTransitionNoticeView.swift */; };
 		3C7096789AC5B9EC208DB3E1 /* PasskeyImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B144DEDBE17C502024D1D0 /* PasskeyImportViewModel.swift */; };
@@ -362,6 +363,7 @@
 		65ED08E0928A314FBBF3FB94 /* KDBXXMLSerializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE6ADCA5903D418C1004C39 /* KDBXXMLSerializer.swift */; };
 		66088311A2FA978204A5A943 /* LocalDatabaseSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B6F08C62E668E72877D297 /* LocalDatabaseSaver.swift */; };
 		664A0B0C848B0867E1705FE8 /* AutoFillSaveCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553C63DEBDFFD48E4FC4646E /* AutoFillSaveCoordinator.swift */; };
+		66B4CB417946FD91A6AA7683 /* SafeFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1567DE04C0C92B37621814 /* SafeFilename.swift */; };
 		66DF626BAC87ED327A3BD798 /* DatabaseCreationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07DCAC6B2242F7FC28617138 /* DatabaseCreationViewModel.swift */; };
 		67588569A4F91D0F594C89F8 /* Entry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF7A2480DF3853AFF0AF02B /* Entry.swift */; };
 		67D9CEC4DF7C559BB2066B9B /* DropboxCloudProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7522B62793839313AC4DC5 /* DropboxCloudProviderTests.swift */; };
@@ -535,6 +537,7 @@
 		9A509A4A5A99716CB0EC1ADA /* OTPAuthURI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865A630BD5812CB4820143D8 /* OTPAuthURI.swift */; };
 		9B0C0D6CECBCE0251BDA19BF /* FTPListingParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEAE356ABE815CE10D767927 /* FTPListingParserTests.swift */; };
 		9B3870766B755B0EC44241BC /* EncryptedValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6594B5A580C44B4042FE110 /* EncryptedValue.swift */; };
+		9BBE48025A3FAFBE26E783C8 /* SafeFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1567DE04C0C92B37621814 /* SafeFilename.swift */; };
 		9C36CE737F98C0D6D44AE500 /* Group.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA5A20BA0FFA29C1067EB5EE /* Group.swift */; };
 		9C79590F954BF1DEAD2EDBA0 /* WebDAVSyncUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707D0691762DF0F7082224A2 /* WebDAVSyncUITests.swift */; };
 		9CA7F038E348E6B5AEBA6CBF /* PasskeyImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57190E015197A0AD7071BF7F /* PasskeyImportView.swift */; };
@@ -696,6 +699,7 @@
 		C286024AD16EE608EFE1A59F /* FieldReferenceResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5262DAD579E97D03F4BBD00C /* FieldReferenceResolver.swift */; };
 		C2996EFF135C283C2736E2C7 /* PasswordImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 291BEEEAB56D130A36D9E9BA /* PasswordImportTests.swift */; };
 		C2AD719517065CB7FC2BEB4F /* TOTPViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3660A7394A4B715ECCC64FF /* TOTPViewModelTests.swift */; };
+		C31E38FE9A418963423EBD64 /* SafeFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1567DE04C0C92B37621814 /* SafeFilename.swift */; };
 		C345E0CBF0AE22D43AA5D5EB /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2317B165FEAEFCF3181EE596 /* KeychainService.swift */; };
 		C345FEEA41470F850B2D25BE /* EntryMerger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849B4777E9671212E12AF08A /* EntryMerger.swift */; };
 		C37A71E69C05C980DAE857DF /* WebsiteLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60FFA3A3EA3C7D450ABD6DB /* WebsiteLinkTests.swift */; };
@@ -1381,6 +1385,7 @@
 		D92FD27E759F00EDA86B1F88 /* DatabaseReferenceMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseReferenceMigrationTests.swift; sourceTree = "<group>"; };
 		D936AAB773861546926D2177 /* WatchEntryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchEntryDetailView.swift; sourceTree = "<group>"; };
 		D9B34D490C64CC4D568F1384 /* WebDAVCloudProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVCloudProviderTests.swift; sourceTree = "<group>"; };
+		DA1567DE04C0C92B37621814 /* SafeFilename.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeFilename.swift; sourceTree = "<group>"; };
 		DA3FF6C98ADE49FE6BDB7B6D /* SecurityScopedBookmarkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedBookmarkManager.swift; sourceTree = "<group>"; };
 		DA400D126B05676FA820F6D9 /* GroupEditViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupEditViewModel.swift; sourceTree = "<group>"; };
 		DA7E69D810AF109169A84A63 /* screenshots.kdbx */ = {isa = PBXFileReference; path = screenshots.kdbx; sourceTree = "<group>"; };
@@ -1883,6 +1888,7 @@
 				1FCF6EB947198A5036649625 /* DocumentsVaultScanner.swift */,
 				2F67A19B307012E6FFA9545C /* KeyFileProcessor.swift */,
 				B7B6F08C62E668E72877D297 /* LocalDatabaseSaver.swift */,
+				DA1567DE04C0C92B37621814 /* SafeFilename.swift */,
 				DA3FF6C98ADE49FE6BDB7B6D /* SecurityScopedBookmarkManager.swift */,
 				A4B29C7E6A73F5DDFE71DB6E /* SharedVaultStore.swift */,
 			);
@@ -2830,6 +2836,7 @@
 				D56DDC1248B6DCF58C817A83 /* PendingUploadQueue.swift in Sources */,
 				B1F7E854E73B9A5842EDFF3F /* PlatformCompat.swift in Sources */,
 				B0ECE5B441E9A9F46BB5187C /* QuickUnlockPolicy.swift in Sources */,
+				3BEA79BCA0A67758395F56E5 /* SafeFilename.swift in Sources */,
 				41781B7DB9E8485414F4EE11 /* SearchQuery.swift in Sources */,
 				D9BA1A855C5E14A6B9D0FF3C /* SecureRandom.swift in Sources */,
 				1021E0C32EFBB25CE0DF4172 /* SecureWipe.swift in Sources */,
@@ -3149,6 +3156,7 @@
 				E9F59CAE8F7FC7634F181EF9 /* QuickUnlockPolicy.swift in Sources */,
 				F90BEF22A29A509341501635 /* ReadOnlyIndicator.swift in Sources */,
 				B76A5A1C1FB302D86D565220 /* RegularDatabaseWorkspaceView.swift in Sources */,
+				66B4CB417946FD91A6AA7683 /* SafeFilename.swift in Sources */,
 				45D68F1D3AC6B98EDF98C727 /* SaveConflictAlert.swift in Sources */,
 				9F3C3D666A0AC82F11D9DD01 /* ScreenProtectionService.swift in Sources */,
 				0C052D1F0906E308B59851CC /* SearchQuery.swift in Sources */,
@@ -3364,6 +3372,7 @@
 				25C780C2AB06ECDFE60746A0 /* QuickUnlockPolicy.swift in Sources */,
 				76E84B6747CC921C8CF5AAA5 /* ReadOnlyIndicator.swift in Sources */,
 				45A719C0794D2B8025E5DDA0 /* RegularDatabaseWorkspaceView.swift in Sources */,
+				C31E38FE9A418963423EBD64 /* SafeFilename.swift in Sources */,
 				FC415A984D1EF5ECE0B2A66F /* SaveConflictAlert.swift in Sources */,
 				4D76B84A3B1ACD775BE44EF0 /* ScreenProtectionService.swift in Sources */,
 				27847358C252C71695E880FF /* SearchQuery.swift in Sources */,
@@ -3657,6 +3666,7 @@
 				527353998CBF1FC84A614FAA /* PendingUploadQueue.swift in Sources */,
 				EA74DD044500D368799E8969 /* PlatformCompat.swift in Sources */,
 				F736A149453737E8B635D60D /* QuickUnlockPolicy.swift in Sources */,
+				9BBE48025A3FAFBE26E783C8 /* SafeFilename.swift in Sources */,
 				7B5CFFE8B06E7F042B0A46B5 /* SearchQuery.swift in Sources */,
 				B33230137D36525164283C19 /* SecureRandom.swift in Sources */,
 				F355C6075E9CE4907C582A0F /* SecureWipe.swift in Sources */,

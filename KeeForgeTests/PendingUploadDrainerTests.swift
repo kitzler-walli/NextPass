@@ -315,7 +315,7 @@ final class PendingUploadDrainerTests: XCTestCase {
         let reference = makeCloudReference(rev: "rev-1")
         let payload = Data("autofill-payload".utf8)
         let cachePath = "cloud-cache/\(reference.id.uuidString).kdbx"
-        let cacheURL = PendingUploadQueue.resolveAppGroupURL(for: cachePath, environment: queueEnvironment)
+        let cacheURL = try PendingUploadQueue.resolveAppGroupURL(for: cachePath, environment: queueEnvironment)
         try FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try payload.write(to: cacheURL)
         let storedMarker = try PendingUploadQueue.enqueue(

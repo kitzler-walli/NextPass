@@ -4581,6 +4581,9 @@ final class DatabaseViewModel {
         // the first — destroying the exact bytes this feature exists to keep.
         formatter.dateFormat = "yyyy-MM-dd HHmmss"
 
+        // The copy lands beside the database, locally or in the cloud folder;
+        // the name comes from a stored or server-supplied record.
+        let filename = SafeFilename.component(filename, fallback: "Database.kdbx")
         let stem = (filename as NSString).deletingPathExtension
         let ext = (filename as NSString).pathExtension
         let suffix = " (conflict \(formatter.string(from: conflictCopyDateProvider())))"

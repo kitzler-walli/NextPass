@@ -343,7 +343,8 @@ enum PendingUploadQueue {
         if let data = matching(payloadCopyURL(for: storedMarker)) {
             return data
         }
-        if let data = matching(resolveAppGroupURL(for: storedMarker.marker.encryptedBytesCacheURL, environment: environment)) {
+        if let cacheURL = try? resolveAppGroupURL(for: storedMarker.marker.encryptedBytesCacheURL, environment: environment),
+           let data = matching(cacheURL) {
             return data
         }
         guard let backupDirectoryURL else { return nil }
@@ -402,16 +403,24 @@ enum PendingUploadQueue {
         return String(candidatePath.dropFirst(containerPath.count))
     }
 
-    static func resolveAppGroupURL(for relativePath: String) -> URL {
-        resolveAppGroupURL(for: relativePath, environment: .live)
+    static func resolveAppGroupURL(for relativePath: String) throws -> URL {
+        try resolveAppGroupURL(for: relativePath, environment: .live)
     }
 
-    static func resolveAppGroupURL(for relativePath: String, environment: Environment) -> URL {
+    /// Throws for a path that leaves the App Group container. A marker is a
+    /// file on disk; its path decides which bytes the drainer uploads.
+    static func resolveAppGroupURL(for relativePath: String, environment: Environment) throws -> URL {
         let containerURL = environment.appGroupContainerURL()
         if relativePath == "." {
             return containerURL
         }
-        return containerURL.appendingPathComponent(relativePath, isDirectory: false)
+        let url = containerURL.appendingPathComponent(relativePath, isDirectory: false)
+        let containerPath = containerURL.standardizedFileURL.path
+        let prefix = containerPath.hasSuffix("/") ? containerPath : "\(containerPath)/"
+        guard url.standardizedFileURL.path.hasPrefix(prefix) else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
+        return url
     }
 
     private static func persist(_ storedMarker: StoredMarker, environment: Environment) throws {

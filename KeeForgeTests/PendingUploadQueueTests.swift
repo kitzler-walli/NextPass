@@ -46,6 +46,23 @@ final class PendingUploadQueueTests: XCTestCase {
         XCTAssertEqual(PendingUploadQueue.listMarkers(environment: environment).count, 4)
     }
 
+    /// A marker is a file on disk, and its path decides which bytes the
+    /// drainer uploads, so it must stay inside the container.
+    func test_resolveAppGroupURL_refusesAPathThatLeavesTheContainer() throws {
+        let environment = makeEnvironment()
+        let container = environment.appGroupContainerURL().standardizedFileURL.path
+
+        let inside = try PendingUploadQueue.resolveAppGroupURL(for: "cloud-cache/a.kdbx", environment: environment)
+        XCTAssertTrue(inside.standardizedFileURL.path.hasPrefix(container + "/"))
+
+        for escaping in ["../outside.kdbx", "cloud-cache/../../outside.kdbx", ".."] {
+            XCTAssertThrowsError(
+                try PendingUploadQueue.resolveAppGroupURL(for: escaping, environment: environment),
+                "\(escaping) left the container"
+            )
+        }
+    }
+
     func test_drop_removesMarker_fromDisk() throws {
         let environment = makeEnvironment()
         let storedMarker = try PendingUploadQueue.enqueue(makeMarker(), environment: environment)

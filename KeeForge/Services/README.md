@@ -10,6 +10,7 @@ Each subfolder's `CLAUDE.md` loads automatically when you work in it.
 - `Persistence/LocalDatabaseSaver.swift` and `Cloud/CloudDatabaseSaver.swift` are the main save-path entry points.
 - `Cloud/CloudSyncCoordinator.swift` owns cloud download-before-open and post-save cache/reference refresh behavior.
 - `AutoFill/AutoFillSaveCoordinator.swift` owns the extension-safe save path for new credentials.
+- `Persistence/SafeFilename.swift` (also on the AutoFill allow-lists) is the guard for a stored or server-supplied name used as a path component. A database's `filename` comes from a cloud listing or from a record in the App Group, so anything that appends it to a directory checks `isSingleComponent` (the Documents rebind, the legacy shared cache name) or takes `component(_:fallback:)` (conflict copies). Paths built from IDs, hashes or generated timestamps need neither. `PendingUploadQueue.resolveAppGroupURL` throws for a marker path that leaves the container, and `DatabaseExportService.shareFilename` is the stricter rule for a file handed to other apps.
 - `Security/KeychainService.swift` owns composite-key storage with biometric access control.
 - `Security/QuickUnlockPolicy.swift` decides whether that stored key may still be used (Require Master Password); `Security/SecretAccessGate.swift` is the per-session gate in front of reveal and copy (Authentication Grace Period). See `Security/AGENTS.md`.
 - `BrowserBridge/` (macOS only) serves the NextPass browser extension on 127.0.0.1; see its `AGENTS.md`.

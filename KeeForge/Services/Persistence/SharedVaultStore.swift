@@ -139,8 +139,11 @@ enum SharedVaultStore {
         sharedDefaults.removeObject(forKey: databaseFilenameKey)
     }
 
+    /// Nil for a stored value that is not one path component: it names a
+    /// file inside the cache directory and nothing else.
     private static var storedDatabaseFilename: String? {
-        guard let filename = sharedDefaults.string(forKey: databaseFilenameKey), !filename.isEmpty else {
+        guard let filename = sharedDefaults.string(forKey: databaseFilenameKey),
+              SafeFilename.isSingleComponent(filename) else {
             return nil
         }
         return filename

@@ -1907,6 +1907,19 @@ final class DatabaseViewModelTests: XCTestCase {
         } catch {}
     }
 
+    /// The conflict copy is written beside the database, locally or in the
+    /// cloud folder, under a name taken from the stored reference.
+    func testConflictCopyFilenameIsAlwaysOnePathComponent() throws {
+        let vm = try makeViewModel()
+
+        for name in ["../../other/vault.kdbx", "sub/vault.kdbx", "..", ""] {
+            let copy = vm.conflictCopyFilename(for: name)
+            XCTAssertTrue(SafeFilename.isSingleComponent(copy), "\(name) gave \(copy)")
+            XCTAssertTrue(copy.contains("(conflict "))
+        }
+        XCTAssertTrue(vm.conflictCopyFilename(for: "My Vault.kdbx").hasPrefix("My Vault (conflict "))
+    }
+
     func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
         SettingsService.reopenLastEntryAfterUnlock = true
         defer { SettingsService.reopenLastEntryAfterUnlock = false }

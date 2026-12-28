@@ -1175,6 +1175,7 @@ enum DatabaseListStore {
             }
         }
 
+        guard SafeFilename.isSingleComponent(reference.filename) else { return true }
         let candidate = documentsDirectoryURL.appendingPathComponent(reference.filename, isDirectory: false)
         return FileManager.default.fileExists(atPath: candidate.path) == false
     }
@@ -1190,7 +1191,9 @@ enum DatabaseListStore {
     private static func reboundDocumentsResidentLocation(
         for reference: DatabaseReference
     ) -> LocalDatabaseFileLocation? {
-        guard reference.isDocumentsResident else { return nil }
+        // Only a file directly in Documents: a stored name that is a path
+        // must not rebind the reference to a database somewhere else.
+        guard reference.isDocumentsResident, SafeFilename.isSingleComponent(reference.filename) else { return nil }
 
         let candidate = documentsDirectoryURL.appendingPathComponent(reference.filename, isDirectory: false)
         var isDirectory: ObjCBool = false

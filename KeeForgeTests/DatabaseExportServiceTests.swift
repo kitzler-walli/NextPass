@@ -230,6 +230,17 @@ final class DatabaseExportServiceTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: victim.path), "Only a staged file's own folder may be removed")
     }
 
+    func testSafeFilenameKeepsOrdinaryNamesAndNeutralizesPaths() {
+        XCTAssertTrue(SafeFilename.isSingleComponent("My Vault: 2026.kdbx"))
+        for name in ["", ".", "..", "a/b.kdbx", "../vault.kdbx", "a\0b"] {
+            XCTAssertFalse(SafeFilename.isSingleComponent(name), name)
+        }
+        XCTAssertEqual(SafeFilename.component("My Vault.kdbx", fallback: "x"), "My Vault.kdbx")
+        XCTAssertEqual(SafeFilename.component("../../etc/vault.kdbx", fallback: "x"), ".._.._etc_vault.kdbx")
+        XCTAssertEqual(SafeFilename.component("..", fallback: "Database.kdbx"), "Database.kdbx")
+        XCTAssertEqual(SafeFilename.component("", fallback: "Database.kdbx"), "Database.kdbx")
+    }
+
     func testBackupDateParsesSaverFilenameInUTC() throws {
         let date = try XCTUnwrap(DatabaseExportService.backupDate(fromFilename: "20240814-133530-000250.kdbx"))
         XCTAssertEqual(date.timeIntervalSince1970, 1_723_642_530.000250, accuracy: 0.000_001)

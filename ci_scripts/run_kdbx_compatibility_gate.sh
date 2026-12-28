@@ -10,9 +10,12 @@ if [[ -z "${KEEPASSXC_CLI}" ]]; then
     KEEPASSXC_CLI="$(command -v keepassxc-cli)"
   elif [[ -x "/Applications/KeePassXC.app/Contents/MacOS/keepassxc-cli" ]]; then
     KEEPASSXC_CLI="/Applications/KeePassXC.app/Contents/MacOS/keepassxc-cli"
+  elif docker info >/dev/null 2>&1; then
+    KEEPASSXC_CLI="${SCRIPT_DIR}/keepassxc-docker/keepassxc-cli"
+    echo "KeePassXC is not installed; using keepassxc-cli in Docker." >&2
   else
     echo "error: keepassxc-cli is required for the KDBX compatibility gate." >&2
-    echo "Install KeePassXC or set KEEPASSXC_CLI=/path/to/keepassxc-cli." >&2
+    echo "Install KeePassXC, start Docker, or set KEEPASSXC_CLI=/path/to/keepassxc-cli." >&2
     exit 1
   fi
 fi
@@ -30,6 +33,9 @@ else
   TEST_TARGET="${KDBX_COMPAT_TEST_TARGET:-KeeForgeTests}"
   DESTINATION="${KDBX_COMPAT_DESTINATION:-platform=iOS Simulator,name=iPhone 17 Pro}"
 fi
+
+# For keepassxc-docker/keepassxc-cli, which has to mount it.
+export KDBX_COMPAT_ATTACHMENTS_DIR="${ATTACHMENT_DIR}"
 
 rm -rf "${RESULT_BUNDLE}" "${ATTACHMENT_DIR}"
 mkdir -p "$(dirname "${RESULT_BUNDLE}")" "${ATTACHMENT_DIR}"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# keepassxc-cli in a container, a drop-in for KEEPASSXC_CLI in
+# run_kdbx_compatibility_gate.sh. The container has no network. The repo and
+# the gate's attachments directory are mounted read-only at their own paths, so
+# the database paths the gate passes resolve; the temp folder is writable for
+# its attachment exports.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+IMAGE="${KEEPASSXC_DOCKER_IMAGE:-nextpass-keepassxc-cli}"
+
+if ! docker image inspect "${IMAGE}" >/dev/null 2>&1; then
+  docker build -q -t "${IMAGE}" "${SCRIPT_DIR}" >&2
+fi
+
+TEMP_DIR="${TMPDIR:-/tmp}"
+TEMP_DIR="${TEMP_DIR%/}"
+TEMP_REAL="$(cd "${TEMP_DIR}" && pwd -P)"
+
+MOUNTS=(-v "${REPO_ROOT}:${REPO_ROOT}:ro" -v "${TEMP_REAL}:${TEMP_REAL}")
+# macOS hands out /var/folders/…, a symlink to /private/var/folders/….
+if [[ "${TEMP_DIR}" != "${TEMP_REAL}" ]]; then
+  MOUNTS+=(-v "${TEMP_REAL}:${TEMP_DIR}")
+fi
+ATTACHMENTS="${KDBX_COMPAT_ATTACHMENTS_DIR:-}"
+if [[ -n "${ATTACHMENTS}" && "${ATTACHMENTS}" != "${REPO_ROOT}"/* ]]; then
+  MOUNTS+=(-v "${ATTACHMENTS}:${ATTACHMENTS}:ro")
+fi
+
+exec docker run --rm -i --network none "${MOUNTS[@]}" "${IMAGE}" "$@"

@@ -55,21 +55,26 @@ final class QuickUnlockPolicyTests: XCTestCase {
         XCTAssertFalse(isDue(.fourteenDays, at: now.addingTimeInterval(15 * day)), "Entering the master key restarts the interval")
     }
 
-    func testAKeySavedBeforeTheIntervalExistedIsNotDueUntilAnUnlockStartsTheInterval() {
+    func testADatabaseWithoutAnEntryIsDueUnderAnIntervalAndABiometricUnlockDoesNotRestartIt() {
         let now = Date.now
-        XCTAssertFalse(isDue(.fourteenDays, at: now))
+        XCTAssertTrue(isDue(.fourteenDays, at: now))
+        XCTAssertFalse(isDue(.never, at: now))
 
         QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, replacingExisting: false, at: now, in: defaults)
+        XCTAssertFalse(isDue(.fourteenDays, at: now))
         QuickUnlockPolicy.recordMasterKeyEntry(
             for: databaseID, replacingExisting: false, at: now.addingTimeInterval(10 * day), in: defaults
         )
         XCTAssertTrue(isDue(.fourteenDays, at: now.addingTimeInterval(14 * day)), "A biometric unlock must not restart the interval")
     }
 
-    func testAClockSetBackPastTheIntervalCountsAsDue() {
+    func testAClockSetBackCannotStretchTheInterval() {
         let now = Date.now
-        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, at: now.addingTimeInterval(15 * day), in: defaults)
-        XCTAssertTrue(isDue(.fourteenDays, at: now))
+        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, at: now, in: defaults)
+        // Another database's unlock on day 15 is the latest date seen.
+        QuickUnlockPolicy.recordMasterKeyEntry(for: UUID(), at: now.addingTimeInterval(15 * day), in: defaults)
+
+        XCTAssertTrue(isDue(.fourteenDays, at: now.addingTimeInterval(5 * day)))
     }
 
     func testAlwaysIsDueWithAndWithoutAnEntry() {
@@ -79,9 +84,34 @@ final class QuickUnlockPolicyTests: XCTestCase {
     }
 
     func testRemovingADatabaseDropsItsEntry() {
-        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, at: .distantPast, in: defaults)
-        QuickUnlockPolicy.removeMasterKeyEntry(for: databaseID, in: defaults)
+        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, at: .now, in: defaults)
         XCTAssertFalse(isDue(.fourteenDays, at: .now))
+        QuickUnlockPolicy.removeMasterKeyEntry(for: databaseID, in: defaults)
+        XCTAssertTrue(isDue(.fourteenDays, at: .now))
+    }
+
+    /// A key overdue under the old interval must not survive a switch to a
+    /// longer one.
+    func testSelectingALongerIntervalDoesNotReviveAnOverdueKey() throws {
+        let reference = DatabaseReference(
+            id: databaseID, nickname: nil, filename: "Overdue.kdbx", bookmarkData: nil,
+            keyFileBookmarkData: nil, keyFileFilename: nil, isQuickLaunch: false,
+            lastOpenedAt: nil, addedAt: .now, colorTag: nil, legacyKeychainFilename: nil
+        )
+        DatabaseListStore.update(reference)
+        defer { DatabaseListStore.remove(id: databaseID) }
+        do {
+            try KeychainService.storeCompositeKey(SymmetricKey(size: .bits256), for: databaseID)
+        } catch {
+            throw XCTSkip("Keychain writes are unavailable in the current test host: \(error)")
+        }
+        SettingsService.quickUnlockPasswordInterval = .fourteenDays
+        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseID, at: Date.now.addingTimeInterval(-20 * day))
+
+        QuickUnlockPolicy.select(.never)
+
+        XCTAssertEqual(SettingsService.quickUnlockPasswordInterval, .never)
+        XCTAssertFalse(KeychainService.hasStoredKey(for: databaseID))
     }
 
     func testExpireIfDueDeletesTheSavedKeyOnlyWhenDue() throws {

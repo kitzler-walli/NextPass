@@ -372,9 +372,7 @@ private struct RequireMasterPasswordSection: View {
             }
             .accessibilityIdentifier("settings.security.require-password-picker")
             .onChange(of: interval) { _, newValue in
-                SettingsService.quickUnlockPasswordInterval = newValue
-                // After the write, so keys the new interval makes due go now.
-                QuickUnlockPolicy.expireDueKeys()
+                QuickUnlockPolicy.select(newValue)
             }
         } footer: {
             Text("Face ID and Touch ID stop unlocking a database this long after its master password was last entered, until you enter it again. With Always, NextPass saves no unlock key and asks for the master password every time. This also applies to AutoFill.")

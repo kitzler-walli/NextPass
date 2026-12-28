@@ -6,6 +6,9 @@ import Foundation
 /// the entry dates from the App Group.
 enum QuickUnlockPolicy {
     private static let masterKeyEntriesKey = "KeeForge.quickUnlockMasterKeyEntries"
+    /// The latest date any check has seen, so a clock set back cannot stretch
+    /// an interval: time is measured from whichever is later, this or now.
+    private static let latestObservedDateKey = "KeeForge.quickUnlockLatestObservedDate"
 
     /// Whether an unlock may save its key at all. Always keeps none.
     static var storesKeys: Bool {
@@ -20,10 +23,16 @@ enum QuickUnlockPolicy {
         at date: Date = .now,
         in defaults: UserDefaults = AppGroupContainer.defaults
     ) {
+        observe(date, in: defaults)
         var entries = defaults.dictionary(forKey: masterKeyEntriesKey) ?? [:]
         guard replacingExisting || entries[databaseID.uuidString] == nil else { return }
         entries[databaseID.uuidString] = date
         defaults.set(entries, forKey: masterKeyEntriesKey)
+    }
+
+    private static func observe(_ date: Date, in defaults: UserDefaults) {
+        if let latest = defaults.object(forKey: latestObservedDateKey) as? Date, latest >= date { return }
+        defaults.set(date, forKey: latestObservedDateKey)
     }
 
     static func removeMasterKeyEntry(for databaseID: UUID, in defaults: UserDefaults = AppGroupContainer.defaults) {
@@ -32,8 +41,9 @@ enum QuickUnlockPolicy {
         defaults.set(entries, forKey: masterKeyEntriesKey)
     }
 
-    /// A clock set back past the interval counts as due too, so moving the
-    /// date cannot keep the saved key alive.
+    /// Under a 14- or 30-day interval a database with no recorded entry is
+    /// due: `startIntervals` gives every database one when the interval is
+    /// chosen, and every unlock that saves a key records one.
     static func isMasterKeyDue(
         for databaseID: UUID,
         interval: SettingsService.QuickUnlockPasswordInterval = SettingsService.quickUnlockPasswordInterval,
@@ -41,17 +51,27 @@ enum QuickUnlockPolicy {
         in defaults: UserDefaults = AppGroupContainer.defaults
     ) -> Bool {
         if interval == .always { return true }
-        guard let duration = interval.duration,
-              let enteredAt = defaults.dictionary(forKey: masterKeyEntriesKey)?[databaseID.uuidString] as? Date else {
-            return false
+        guard let duration = interval.duration else { return false }
+        guard let enteredAt = defaults.dictionary(forKey: masterKeyEntriesKey)?[databaseID.uuidString] as? Date else {
+            return true
         }
-        return abs(now.timeIntervalSince(enteredAt)) >= duration
+        let latestObserved = defaults.object(forKey: latestObservedDateKey) as? Date ?? now
+        return max(now, latestObserved).timeIntervalSince(enteredAt) >= duration
+    }
+
+    /// Starts the interval now for every database that has no entry yet: a
+    /// key saved before an interval was first chosen.
+    static func startIntervals(at date: Date = .now, in defaults: UserDefaults = AppGroupContainer.defaults) {
+        for reference in DatabaseListStore.databases {
+            recordMasterKeyEntry(for: reference.id, replacingExisting: false, at: date, in: defaults)
+        }
     }
 
     /// Deletes the saved key once the master key is due, so it does not
     /// outlive the interval on disk. Returns whether it was due.
     @discardableResult
     static func expireIfDue(_ reference: DatabaseReference) -> Bool {
+        observe(.now, in: AppGroupContainer.defaults)
         guard isMasterKeyDue(for: reference.id) else { return false }
         KeychainService.deleteCompositeKey(for: reference.id)
         if let legacyFilename = reference.legacyKeychainFilename {
@@ -60,11 +80,20 @@ enum QuickUnlockPolicy {
         return true
     }
 
-    /// After the interval was shortened or set to Always, so saved keys that
-    /// are now due go at once rather than at their next use.
+    /// Deletes every saved key that is due under the selected interval.
     static func expireDueKeys() {
         for reference in DatabaseListStore.databases {
             expireIfDue(reference)
         }
+    }
+
+    /// The one way the setting is changed. Keys already due under the old
+    /// interval go first, so a longer one cannot revive them; then keys the
+    /// new interval makes due.
+    static func select(_ interval: SettingsService.QuickUnlockPasswordInterval) {
+        expireDueKeys()
+        startIntervals()
+        SettingsService.quickUnlockPasswordInterval = interval
+        expireDueKeys()
     }
 }

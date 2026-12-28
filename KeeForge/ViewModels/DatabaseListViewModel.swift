@@ -357,7 +357,8 @@ final class DatabaseListViewModel {
         )
 
         for reference in databases {
-            let hasStoredKey = QuickUnlockPolicy.isMasterKeyDue(for: reference.id) == false
+            // Also deletes a key that came due since the list was last built.
+            let hasStoredKey = QuickUnlockPolicy.expireIfDue(reference) == false
                 && KeychainService.hasStoredKey(
                     for: reference.id,
                     legacyFilename: reference.legacyKeychainFilename

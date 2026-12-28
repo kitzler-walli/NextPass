@@ -21,6 +21,7 @@ enum SettingsService {
         static let passwordGeneratorOptions = "KeeForge.passwordGeneratorOptions"
         static let autoTypeAlwaysAsk = "KeeForge.autoTypeAlwaysAsk"
         static let reopenLastEntryAfterUnlock = "KeeForge.reopenLastEntryAfterUnlock"
+        static let searchProtectedFields = "KeeForge.searchProtectedFields"
     }
 
     static let appearanceModeDefaultsKey = Key.appearanceMode
@@ -323,6 +324,17 @@ enum SettingsService {
         set {
             AppDefaults.standard.set(newValue, forKey: Key.blurWhenInactive)
         }
+    }
+
+    // MARK: - Search Protected Fields
+    //
+    // Whether in-app search matches a User Name, URL or Notes the database
+    // marks protected. On by default, as in KeePassXC and KeePass 2. AutoFill
+    // always matches them: it must keep finding protected user names.
+
+    static var searchProtectedFields: Bool {
+        get { AppDefaults.standard.object(forKey: Key.searchProtectedFields) as? Bool ?? true }
+        set { AppDefaults.standard.set(newValue, forKey: Key.searchProtectedFields) }
     }
 
     // MARK: - Copy Password Authentication

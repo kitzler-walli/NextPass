@@ -717,6 +717,10 @@ final class DatabaseViewModel {
     private var groupEntryCounts: [UUID: Int] = [:]
     private var searchableEntries: [KPEntry] = []
     private var searchableEntryText: [UUID: String] = [:]
+    /// The search text without the User Name, URL and Notes the database marks
+    /// protected, for the entries that have one. Used while Search Protected
+    /// Fields is off.
+    private var searchableEntryTextWithoutProtectedFields: [UUID: String] = [:]
     /// Live (non-recycled) entries carrying each distinct tag, in tree order.
     /// Tag identity is exact-string, so `Work` and `work` are separate keys.
     private var tagEntryIDs: [String: [UUID]] = [:]
@@ -3802,6 +3806,7 @@ final class DatabaseViewModel {
             groupEntryCounts = [:]
             searchableEntries = []
             searchableEntryText = [:]
+            searchableEntryTextWithoutProtectedFields = [:]
             tagEntryIDs = [:]
             usernamesByUse = []
             groupInheritedTags = [:]
@@ -3823,6 +3828,7 @@ final class DatabaseViewModel {
         var nextGroupEntryCounts: [UUID: Int] = [:]
         var nextSearchableEntries: [KPEntry] = []
         var nextSearchableEntryText: [UUID: String] = [:]
+        var nextTextWithoutProtectedFields: [UUID: String] = [:]
         var nextTagEntryIDs: [String: [UUID]] = [:]
         var nextUsernameCounts: [String: Int] = [:]
         var nextGroupInheritedTags: [UUID: [String]] = [:]
@@ -3887,6 +3893,13 @@ final class DatabaseViewModel {
                     if resolvedAutoFillEnabled {
                         nextSearchableEntries.append(entry)
                         nextSearchableEntryText[entry.id] = Self.searchText(for: entry, tags: tags)
+                        if Self.protectedSearchKeys.isDisjoint(with: entry.protectedStringKeys) == false {
+                            nextTextWithoutProtectedFields[entry.id] = Self.searchText(
+                                for: entry,
+                                tags: tags,
+                                includingProtectedFields: false
+                            )
+                        }
                     }
                     for tag in tags {
                         nextTagEntryIDs[tag, default: []].append(entry.id)
@@ -3924,6 +3937,7 @@ final class DatabaseViewModel {
         groupEntryCounts = nextGroupEntryCounts
         searchableEntries = nextSearchableEntries
         searchableEntryText = nextSearchableEntryText
+        searchableEntryTextWithoutProtectedFields = nextTextWithoutProtectedFields
         tagEntryIDs = nextTagEntryIDs
         usernamesByUse = Self.rankedUsernames(nextUsernameCounts)
         groupInheritedTags = nextGroupInheritedTags
@@ -3944,8 +3958,12 @@ final class DatabaseViewModel {
             return
         }
 
+        let searchesProtectedFields = SettingsService.searchProtectedFields
         searchResults = sortedEntries(searchableEntries.filter { entry in
-            searchableEntryText[entry.id].map { query.matches(normalizedText: $0) } == true
+            let text = searchesProtectedFields
+                ? searchableEntryText[entry.id]
+                : searchableEntryTextWithoutProtectedFields[entry.id] ?? searchableEntryText[entry.id]
+            return text.map { query.matches(normalizedText: $0) } == true
         })
     }
 
@@ -4213,10 +4231,20 @@ final class DatabaseViewModel {
         TagNormalizer.tags(from: entry.tags + inheritedGroupTags)
     }
 
-    private static func searchText(for entry: KPEntry, tags: [String]) -> String {
-        SearchQuery.normalize(
-            ([entry.title, entry.username, entry.url, entry.notes] + entry.additionalURLs + tags)
-                .joined(separator: "\n")
+    /// The KDBX keys of the standard fields Search Protected Fields covers.
+    /// Title is not one: it names the entry in every list.
+    private static let protectedSearchKeys: Set<String> = ["UserName", "URL", "Notes"]
+
+    private static func searchText(
+        for entry: KPEntry,
+        tags: [String],
+        includingProtectedFields: Bool = true
+    ) -> String {
+        let standardFields = [("UserName", entry.username), ("URL", entry.url), ("Notes", entry.notes)]
+            .filter { includingProtectedFields || entry.protectedStringKeys.contains($0.0) == false }
+            .map(\.1)
+        return SearchQuery.normalize(
+            ([entry.title] + standardFields + entry.additionalURLs + tags).joined(separator: "\n")
         )
     }
 

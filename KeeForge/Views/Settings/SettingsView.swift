@@ -360,6 +360,23 @@ private struct RequireAuthenticationToCopyToggle: View {
 }
 
 /// Shared by the iOS Security page and the macOS Security tab.
+private struct SearchProtectedFieldsSection: View {
+    @State private var isOn = SettingsService.searchProtectedFields
+
+    var body: some View {
+        Section {
+            Toggle("Search Protected Fields", isOn: $isOn)
+                .accessibilityIdentifier("settings.search-protected-fields.toggle")
+                .onChange(of: isOn) { _, newValue in
+                    SettingsService.searchProtectedFields = newValue
+                }
+        } footer: {
+            Text("When off, search skips a user name, URL or notes that the database marks as protected. AutoFill always finds them.")
+        }
+    }
+}
+
+/// Shared by the iOS Security page and the macOS Security tab.
 private struct ReopenLastEntrySection: View {
     @State private var isOn = SettingsService.reopenLastEntryAfterUnlock
 
@@ -413,6 +430,7 @@ private struct SecuritySettingsView: View {
             }
 
             ReopenLastEntrySection()
+            SearchProtectedFieldsSection()
         }
         .navigationTitle("Security")
         .navigationBarTitleDisplayMode(.inline)
@@ -821,6 +839,7 @@ private struct MacSecuritySettingsTab: View {
             }
 
             ReopenLastEntrySection()
+            SearchProtectedFieldsSection()
 
             #if KEEFORGE_AUTO_TYPE
             AutoTypeSettingsSection()

@@ -1809,6 +1809,27 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.searchResults.map(\.id), [workMail.id])
     }
 
+    func testSearchSkipsProtectedStandardFieldsOnlyWhileTheSettingIsOff() async throws {
+        defer { SettingsService.searchProtectedFields = true }
+        var protected = KPEntry(title: "Bank", username: "hidden-user", url: "https://hidden.example", notes: "hidden-note")
+        protected.protectedStringKeys = ["UserName", "URL", "Notes"]
+        let plain = KPEntry(title: "Forum", username: "hidden-user")
+        let vm = try await makeInjectedViewModel(rootGroup: KPGroup(name: "Root", entries: [protected, plain]))
+
+        vm.searchText = "hidden-user"
+        XCTAssertEqual(Set(vm.searchResults.map(\.id)), [protected.id, plain.id])
+
+        SettingsService.searchProtectedFields = false
+        vm.searchText = "hidden-user "
+        XCTAssertEqual(vm.searchResults.map(\.id), [plain.id])
+        vm.searchText = "hidden.example"
+        XCTAssertTrue(vm.searchResults.isEmpty)
+        vm.searchText = "hidden-note"
+        XCTAssertTrue(vm.searchResults.isEmpty)
+        vm.searchText = "bank"
+        XCTAssertEqual(vm.searchResults.map(\.id), [protected.id], "The title is always searched")
+    }
+
     func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
         SettingsService.reopenLastEntryAfterUnlock = true
         defer { SettingsService.reopenLastEntryAfterUnlock = false }

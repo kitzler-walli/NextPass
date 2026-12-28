@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Settings > Security: Search Protected Fields. Turn it off to keep search from matching a user name, URL or notes that the database marks as protected. It is on by default, as before.
 - Select Entries: long-press or right-click an entry and choose Select Entries to pick several, then move them to a group or delete them together. The selection carries across groups, search results and tags.
 - Database list: a cloud database shows when it last synced.
 - Database Details: Change Encryption Settings lets you choose the cipher, key derivation and compression a database is saved with. The master key stays the same, and earlier backups keep their previous settings.

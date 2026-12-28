@@ -30480,6 +30480,46 @@
         }
       }
     },
+    "Search Protected Fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschützte Felder durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en campos protegidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans les champs protégés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護されたフィールドを検索"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索受保护的字段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋受保護的欄位"
+          }
+        }
+      }
+    },
     "Search Results" : {
       "localizations" : {
         "de" : {
@@ -42508,6 +42548,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉後，此資料庫中的密碼、通行金鑰和驗證碼既不會在自動填寫中顯示為建議，也無法在其中使用。重新開啟後，下次解鎖此資料庫時建議會重新出現。"
+          }
+        }
+      }
+    },
+    "When off, search skips a user name, URL or notes that the database marks as protected. AutoFill always finds them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn deaktiviert, überspringt die Suche Benutzernamen, URLs und Notizen, die in der Datenbank als geschützt markiert sind. AutoFill findet sie immer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, la búsqueda omite el nombre de usuario, la URL o las notas que la base de datos marca como protegidos. Autorrelleno siempre los encuentra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cette option est désactivée, la recherche ignore le nom d'utilisateur, l'URL ou les notes que la base de données marque comme protégés. Le remplissage automatique les trouve toujours."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにすると、データベースで保護されているユーザ名、URL、メモは検索の対象外になります。自動入力では常に見つかります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，搜索会跳过数据库标记为受保护的用户名、URL 或备注。自动填充始终能找到它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後，搜尋會略過資料庫標記為受保護的使用者名稱、URL 或備註。自動填寫一律找得到它們。"
           }
         }
       }

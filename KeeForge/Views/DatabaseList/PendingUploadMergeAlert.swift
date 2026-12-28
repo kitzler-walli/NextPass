@@ -32,7 +32,7 @@ struct PendingUploadMergeAlertModifier: ViewModifier {
                 )
             ) {
                 if blocked?.canExport == true {
-                    Button("Export Copy…") {
+                    Button(DatabaseExportLabels.currentCopy) {
                         let reference = viewModel.databaseReference
                         viewModel.acknowledgePendingUploadMergeNotice()
                         // Presented while this alert is still dismissing, the

@@ -92,7 +92,7 @@ struct RegularDatabaseWorkspaceView: View {
                         Task { await viewModel.saveAndLockAfterLockRequest() }
                     }
                 }
-                Button("Export Copy…") {
+                Button(DatabaseExportLabels.currentCopy) {
                     Task {
                         await viewModel.continueEditingAfterLockRequest()
                         // Presented while this alert is still dismissing, the

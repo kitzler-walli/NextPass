@@ -184,6 +184,25 @@ final class DatabaseExportServiceTests: XCTestCase {
 
     // MARK: - Backups
 
+    func testShareStagingWritesUnderTheSuggestedNameAndCleansUp() throws {
+        let directory = scratchDirectory.appendingPathComponent("share", isDirectory: true)
+        let payload = DatabaseExportService.ExportPayload(data: Data("ciphertext".utf8), suggestedFilename: "Vault (NextPass copy).kdbx")
+
+        let first = try DatabaseExportService.stageShareFile(payload, in: directory)
+        let second = try DatabaseExportService.stageShareFile(payload, in: directory)
+
+        XCTAssertEqual(first.lastPathComponent, "Vault (NextPass copy).kdbx")
+        XCTAssertNotEqual(first, second, "Two shares of one database must not overwrite each other")
+        XCTAssertEqual(try Data(contentsOf: first), payload.data)
+
+        DatabaseExportService.removeShareFile(first)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: first.deletingLastPathComponent().path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+
+        DatabaseExportService.purgeShareFiles(in: directory)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
     func testBackupDateParsesSaverFilenameInUTC() throws {
         let date = try XCTUnwrap(DatabaseExportService.backupDate(fromFilename: "20240814-133530-000250.kdbx"))
         XCTAssertEqual(date.timeIntervalSince1970, 1_723_642_530.000250, accuracy: 0.000_001)

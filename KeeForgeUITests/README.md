@@ -479,3 +479,4 @@ Use the app's accessibility identifiers whenever possible, including:
 
 If a new screen or interaction needs UI coverage, add an accessibility identifier as part of the feature work rather than relying on fragile label matching.
 - `SaveConflictMergeDeclineUITests` also checks that the unsaved-changes banner offers Export Copy… (`database.unsaved-indicator.export`). The system exporter it opens is not driven.
+- `UnlockedDatabaseBrowseAndDetailUITests.testDatabaseDetailsSharesTheDatabaseThroughTheSystemShareSheet` — Database Details' Share… row (`database-details.export-copy`) raises the system share sheet (`ActivityListView`). Nothing is picked in the sheet.

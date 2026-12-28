@@ -307,7 +307,7 @@ struct DatabaseDetailsView: View {
 
     private var exportSection: some View {
         Section {
-            Button("Export Copy…") {
+            Button(DatabaseExportLabels.currentCopy) {
                 exportRequest = .currentCopy(currentReference)
             }
             .accessibilityIdentifier("database-details.export-copy")

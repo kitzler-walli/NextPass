@@ -197,6 +197,27 @@ final class UnlockedDatabaseBrowseAndDetailUITests: UnlockedDatabaseUITestCase {
         }
     }
 
+    /// Database Details offers the database through the system share sheet,
+    /// which is where Save to Files lives on iPhone and iPad.
+    func testDatabaseDetailsSharesTheDatabaseThroughTheSystemShareSheet() {
+        unlockSuccessfully()
+
+        let settingsButton = app.buttons["settings.button"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 10), "Unlocked database settings button was not visible")
+        tapElement(settingsButton)
+
+        let shareRow = app.buttons["database-details.export-copy"]
+        XCTAssertTrue(revealElement(shareRow), "Share row was not visible in Database Details")
+        XCTAssertEqual(shareRow.label, "Share…")
+        tapElement(shareRow)
+
+        let shareSheet = app.otherElements["ActivityListView"]
+        let shareHeader = app.navigationBars["UIActivityContentView"]
+        let appeared = shareSheet.waitForExistence(timeout: Self.ciElementTimeout)
+            || shareHeader.waitForExistence(timeout: 2)
+        XCTAssertTrue(appeared, "The system share sheet did not appear")
+    }
+
     func testFixtureEntryDetailShowsTimestamps() {
         unlockSuccessfully()
 

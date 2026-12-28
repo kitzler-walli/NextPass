@@ -152,6 +152,34 @@ enum DatabaseExportService {
         "\(baseName(of: reference)) (NextPass copy \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
     }
 
+    // MARK: - Share staging (iOS)
+
+    static var shareDirectory: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("database-share", isDirectory: true)
+    }
+
+    /// Writes `payload` under its suggested filename for the share sheet,
+    /// which needs a file URL. Remove it with `removeShareFile(_:)` once the
+    /// sheet closes.
+    static func stageShareFile(_ payload: ExportPayload, in directory: URL = shareDirectory) throws -> URL {
+        let url = directory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+            .appendingPathComponent(payload.suggestedFilename)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try payload.data.write(to: url, options: .atomic)
+        return url
+    }
+
+    static func removeShareFile(_ url: URL) {
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    }
+
+    /// Removes staged share copies an earlier launch left behind, when the
+    /// app was closed with the share sheet up.
+    static func purgeShareFiles(in directory: URL = shareDirectory) {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
     static func unsavedChangesFilename(for reference: DatabaseReference, date: Date, timeZone: TimeZone = .current) -> String {
         "\(baseName(of: reference)) (NextPass unsaved changes \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
     }

@@ -31,6 +31,7 @@ struct KeeForgeApp: App {
 
     init() {
         AutoFillDiagnostics.migrateLegacyLogLocation()
+        DatabaseExportService.purgeShareFiles()
         // NextPass never asks for an App Store rating; drop the counters the
         // review prompt inherited from KeeForge left behind.
         for key in ["KeeForge.reviewPrompt.actionCount", "KeeForge.reviewPrompt.hasPrompted"] {
@@ -1248,7 +1249,7 @@ struct DatabaseNavigationView: View {
                     Task { await viewModel.saveAndLockAfterLockRequest() }
                 }
             }
-            Button("Export Copy…") {
+            Button(DatabaseExportLabels.currentCopy) {
                 Task {
                     await viewModel.continueEditingAfterLockRequest()
                     // Presented while this alert is still dismissing, the
@@ -1363,7 +1364,7 @@ struct UnsavedChangesBanner: View {
 
             // Until a save goes through, these changes exist only in memory;
             // this hands them to Files as an encrypted database.
-            Button("Export Copy…", action: exportUnsavedChanges)
+            Button(DatabaseExportLabels.currentCopy, action: exportUnsavedChanges)
                 .font(.caption.weight(.semibold))
                 .accessibilityIdentifier("database.unsaved-indicator.export")
 

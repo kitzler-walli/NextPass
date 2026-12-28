@@ -1830,6 +1830,27 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertEqual(vm.searchResults.map(\.id), [protected.id], "The title is always searched")
     }
 
+    func testUnlockOpensTheAuthenticationGracePeriodAndLockingEndsIt() async throws {
+        defer { SettingsService.authenticationGracePeriod = .alwaysAsk }
+        let vm = try makeViewModel()
+
+        await vm.unlock(password: fixturePassword)
+        XCTAssertFalse(vm.secretAccess.isWithinGracePeriod, "Always Ask grants nothing")
+
+        vm.lock()
+        SettingsService.authenticationGracePeriod = .fiveMinutes
+        await vm.unlock(password: fixturePassword)
+        XCTAssertTrue(vm.secretAccess.isWithinGracePeriod)
+
+        vm.lockRequest()
+        XCTAssertFalse(vm.secretAccess.isWithinGracePeriod, "A lock request ends the period even when the lock is deferred")
+
+        await vm.unlock(password: fixturePassword)
+        XCTAssertTrue(vm.secretAccess.isWithinGracePeriod)
+        vm.lock()
+        XCTAssertFalse(vm.secretAccess.isWithinGracePeriod)
+    }
+
     func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
         SettingsService.reopenLastEntryAfterUnlock = true
         defer { SettingsService.reopenLastEntryAfterUnlock = false }

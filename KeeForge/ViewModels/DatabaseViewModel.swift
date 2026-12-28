@@ -766,6 +766,9 @@ final class DatabaseViewModel {
     private let storedKeyStoreOperation: StoredKeyStoreOperation
     private let storedKeyDeleteOperation: StoredKeyDeleteOperation
     private let deviceOwnerAuthAvailabilityCheck: DeviceOwnerAuthAvailabilityCheck
+    /// The device-owner gate for revealing and copying this session's
+    /// protected values, with its recent-authentication grace period.
+    let secretAccess: SecretAccessGate
     private let conflictCopyDateProvider: @Sendable () -> Date
     private let nowProvider: @Sendable () -> Date
     private var backgroundEnteredAt: Date?
@@ -856,6 +859,7 @@ final class DatabaseViewModel {
         deviceOwnerAuthAvailabilityCheck: @escaping DeviceOwnerAuthAvailabilityCheck = {
             BiometricService.canAuthenticateDeviceOwner
         },
+        secretAccess: SecretAccessGate = SecretAccessGate(),
         conflictCopyDateProvider: @escaping @Sendable () -> Date = { .now },
         nowProvider: @escaping @Sendable () -> Date = { .now }
     ) {
@@ -881,6 +885,7 @@ final class DatabaseViewModel {
         self.storedKeyStoreOperation = storedKeyStoreOperation
         self.storedKeyDeleteOperation = storedKeyDeleteOperation
         self.deviceOwnerAuthAvailabilityCheck = deviceOwnerAuthAvailabilityCheck
+        self.secretAccess = secretAccess
         self.conflictCopyDateProvider = conflictCopyDateProvider
         self.nowProvider = nowProvider
     }
@@ -2164,6 +2169,7 @@ final class DatabaseViewModel {
     }
 
     func lock(manuallyTriggered: Bool = false, preservingClipboard: Bool = false) {
+        secretAccess.invalidate()
         if case .unlocked = state {
             selectionToRestore = SettingsService.reopenLastEntryAfterUnlock
                 ? selectedEntryID.map { RestorableSelection(entryID: $0, tag: selectedTag) }
@@ -2227,6 +2233,8 @@ final class DatabaseViewModel {
         manuallyTriggered: Bool = false,
         preservingClipboard: Bool = false
     ) {
+        // A lock that unsaved work defers still ends the grace period.
+        secretAccess.invalidate()
         guard isSessionOpen else {
             if force {
                 lock(manuallyTriggered: manuallyTriggered, preservingClipboard: preservingClipboard)
@@ -2373,9 +2381,7 @@ final class DatabaseViewModel {
             }
 
             do {
-                _ = try await BiometricService.authenticateDeviceOwner(
-                    reason: String(localized: "Unlock Database")
-                )
+                try await secretAccess.authenticate(reason: String(localized: "Unlock Database"))
             } catch {
                 lockRequest(force: true)
                 return
@@ -3506,6 +3512,10 @@ final class DatabaseViewModel {
     }
 
     func handleSceneDidEnterBackground() {
+        #if os(iOS)
+        // Leaving the app ends the grace period, whether or not it locks.
+        secretAccess.invalidate()
+        #endif
         guard isSessionOpen else { return }
 
         #if os(iOS)
@@ -4054,6 +4064,7 @@ final class DatabaseViewModel {
         // filename re-derivation), so Try Again resolves the current stored
         // reference instead of failing on the stale one.
         refreshDatabaseReference()
+        secretAccess.invalidate()
         canRemoveMissingDocumentsFile = false
         state = .unlocking
         draft = nil
@@ -4093,6 +4104,10 @@ final class DatabaseViewModel {
         self.failedAttempts = 0
         self.lockoutUntil = nil
         self.state = .unlocked
+        // Not for an unlock that finished behind the app switcher.
+        if backgroundEnteredAt == nil {
+            secretAccess.noteSuccessfulAuthentication()
+        }
         synchronizeSelections()
         restoreSelectionAfterUnlock()
         startInactivityTimer()

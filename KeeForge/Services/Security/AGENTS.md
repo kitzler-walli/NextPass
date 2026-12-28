@@ -10,6 +10,11 @@ This folder holds device-security integrations and secret-handling helpers outsi
 - `ScreenProtectionService.swift` holds both platform implementations behind `#if os(iOS)`/`#else`: iOS shields the app switcher (the window is armed transparent on scene deactivation, because one first shown in the background misses the snapshot) and reacts to screen capture; macOS layers a resign-active cover with best-effort `NSWindow.sharingType` capture blocking through a single choke point (see `../../../docs/macos-security-notes.md`).
 - `SecureRandom.swift` wraps `SecRandomCopyBytes` for throwing secure-random `Data` generation; on both AutoFill allow-lists in `../../../project.yml` (dual-list rule in `../README.md`).
 
+## Secret Access Gate
+
+- `SecretAccessGate.swift` is the device-owner gate in front of revealing or copying a protected value; each `DatabaseViewModel` owns one (`secretAccess`). `SettingsService.authenticationGracePeriod` (Always Ask by default on every platform; 30 seconds, 1 minute, 5 minutes, Never Ask) says how long a successful unlock or prompt keeps it open. The grant is in memory, on a monotonic clock, and ends on `lock()`, every `lockRequest` (also one unsaved work defers), the start of an unlock, a failed or cancelled prompt, and leaving the app on iOS. A tighter setting caps the grant for good; whoever writes the setting calls `SecretAccessGate.gracePeriodSettingDidChange()` afterwards.
+- Reveal and copy sites ask the gate, never `BiometricService` directly: the detail and history rows get it through `\.secretAccessGate` in the environment (`SecretAccess.requiresAuthentication` / `.authenticate` fall back to a plain prompt outside a session), the editor and `EntryRowCopyActions` through the view model. Not behind the grace period, on purpose: changing the master key, Continue Editing's prompt aside from refreshing the grant, AutoFill, and Mac Auto-Type, which always follow their own rules.
+
 ## Change Carefully
 
 - Keychain account naming, access-group behavior, biometric prompts, and screen-protection defaults all have user-visible security consequences.

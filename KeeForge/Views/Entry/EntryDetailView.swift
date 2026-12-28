@@ -402,6 +402,7 @@ struct EntryDetailView: View {
                 finishClose()
             }
         }
+        .environment(\.secretAccessGate, viewModel.secretAccess)
     }
 
     /// The entry's own tags, then the ones it carries only because of where it
@@ -860,6 +861,7 @@ struct ProtectedFieldRow: View {
     let value: String
     var accessibilityPrefix: String = "entry"
     var showsInlineLabel: Bool = false
+    @Environment(\.secretAccessGate) private var secretAccess
     @State private var revealed = false
     @State private var authenticating = false
     @State private var copyCount = 0
@@ -931,13 +933,11 @@ struct ProtectedFieldRow: View {
         }
 
         guard !authenticating else { return }
-        if BiometricService.canAuthenticateDeviceOwner {
+        if SecretAccess.requiresAuthentication(secretAccess) {
             authenticating = true
             Task {
                 do {
-                    _ = try await BiometricService.authenticateDeviceOwner(
-                        reason: String(localized: "View protected field")
-                    )
+                    try await SecretAccess.authenticate(secretAccess, reason: String(localized: "View protected field"))
                     await MainActor.run {
                         HapticService.success()
                         revealed = true
@@ -968,6 +968,7 @@ struct PasswordFieldRow: View {
     var accessibilityPrefix: String = "entry"
     /// Changes when the password was copied from outside the row (⌘C).
     var externalCopyID: UUID?
+    @Environment(\.secretAccessGate) private var secretAccess
     @State private var revealed = false
     @State private var revealedText: String?
     @State private var authenticating = false
@@ -1039,14 +1040,14 @@ struct PasswordFieldRow: View {
         // prompt for the login password/passcode instead of revealing with a
         // single unauthenticated click. Auth is skipped only when the device
         // has no protection configured at all.
-        if BiometricService.canAuthenticateDeviceOwner {
+        if SecretAccess.requiresAuthentication(secretAccess) {
             authenticating = true
             Task {
                 await MainActor.run {
                     BiometricService.isBiometricAuthInProgress = true
                 }
                 do {
-                    _ = try await BiometricService.authenticateDeviceOwner(reason: String(localized: "View password"))
+                    try await SecretAccess.authenticate(secretAccess, reason: String(localized: "View password"))
                     await MainActor.run {
                         HapticService.success()
                         revealedText = plaintext(of: password)
@@ -1130,6 +1131,7 @@ struct CopyButton: View {
     var rowTaps: Int = 0
     /// Tells the enclosing row, which covers itself with the confirmation.
     var onCopied: () -> Void = {}
+    @Environment(\.secretAccessGate) private var secretAccess
 
     /// Copy a plaintext value.
     init(
@@ -1183,13 +1185,13 @@ struct CopyButton: View {
         // Same device-owner gate as password reveal: biometrics when
         // available, passcode/login password/Apple Watch fallback
         // otherwise. Skipped only when the device has no protection.
-        if requireAuth, SettingsService.requireAuthenticationToCopyPasswords, BiometricService.canAuthenticateDeviceOwner {
+        if requireAuth, SettingsService.requireAuthenticationToCopyPasswords, SecretAccess.requiresAuthentication(secretAccess) {
             Task {
                 await MainActor.run {
                     BiometricService.isBiometricAuthInProgress = true
                 }
                 do {
-                    _ = try await BiometricService.authenticateDeviceOwner(reason: authenticationReason)
+                    try await SecretAccess.authenticate(secretAccess, reason: authenticationReason)
                     await MainActor.run {
                         performCopy()
                     }

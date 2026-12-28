@@ -360,6 +360,29 @@ private struct RequireAuthenticationToCopyToggle: View {
 }
 
 /// Shared by the iOS Security page and the macOS Security tab.
+private struct AuthenticationGracePeriodSection: View {
+    @State private var period = SettingsService.authenticationGracePeriod
+
+    var body: some View {
+        Section {
+            Picker("Authentication Grace Period", selection: $period) {
+                ForEach(SettingsService.AuthenticationGracePeriod.allCases, id: \.self) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .accessibilityIdentifier("settings.security.authentication-grace-picker")
+            .onChange(of: period) { _, newValue in
+                SettingsService.authenticationGracePeriod = newValue
+                // After the write, so every open session caps what it already granted.
+                SecretAccessGate.gracePeriodSettingDidChange()
+            }
+        } footer: {
+            Text("After you unlock a database or authenticate, passwords and protected fields can be shown and copied for this long without asking again. Locking the database ends it, and so does leaving NextPass on iPhone and iPad. AutoFill is not affected.")
+        }
+    }
+}
+
+/// Shared by the iOS Security page and the macOS Security tab.
 private struct SearchProtectedFieldsSection: View {
     @State private var isOn = SettingsService.searchProtectedFields
 
@@ -429,6 +452,7 @@ private struct SecuritySettingsView: View {
                 }
             }
 
+            AuthenticationGracePeriodSection()
             ReopenLastEntrySection()
             SearchProtectedFieldsSection()
         }
@@ -838,6 +862,7 @@ private struct MacSecuritySettingsTab: View {
                 }
             }
 
+            AuthenticationGracePeriodSection()
             ReopenLastEntrySection()
             SearchProtectedFieldsSection()
 

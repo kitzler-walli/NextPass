@@ -22,6 +22,7 @@ enum SettingsService {
         static let autoTypeAlwaysAsk = "KeeForge.autoTypeAlwaysAsk"
         static let reopenLastEntryAfterUnlock = "KeeForge.reopenLastEntryAfterUnlock"
         static let searchProtectedFields = "KeeForge.searchProtectedFields"
+        static let authenticationGracePeriod = "KeeForge.authenticationGracePeriod"
     }
 
     static let appearanceModeDefaultsKey = Key.appearanceMode
@@ -335,6 +336,53 @@ enum SettingsService {
     static var searchProtectedFields: Bool {
         get { AppDefaults.standard.object(forKey: Key.searchProtectedFields) as? Bool ?? true }
         set { AppDefaults.standard.set(newValue, forKey: Key.searchProtectedFields) }
+    }
+
+    // MARK: - Authentication Grace Period
+
+    /// How long after an unlock or a device-owner authentication a protected
+    /// value can be revealed or copied without another prompt.
+    /// `SecretAccessGate` enforces it.
+    enum AuthenticationGracePeriod: String, CaseIterable, Sendable {
+        case alwaysAsk
+        case thirtySeconds
+        case oneMinute
+        case fiveMinutes
+        case never
+
+        /// How long a grant lasts. Always Ask's lasts no time at all; Never
+        /// Ask's has no time limit and ends only when the session ends it.
+        var duration: Duration? {
+            switch self {
+            case .alwaysAsk: .zero
+            case .thirtySeconds: .seconds(30)
+            case .oneMinute: .seconds(60)
+            case .fiveMinutes: .seconds(300)
+            case .never: nil
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .alwaysAsk: String(localized: "Always Ask")
+            case .thirtySeconds: String(localized: "30 Seconds")
+            case .oneMinute: String(localized: "1 Minute")
+            case .fiveMinutes: String(localized: "5 Minutes")
+            case .never: String(localized: "Never Ask")
+            }
+        }
+    }
+
+    /// Always Ask until the user picks a period, on every platform. An
+    /// unreadable stored value reads as Always Ask too.
+    static var authenticationGracePeriod: AuthenticationGracePeriod {
+        get {
+            AppDefaults.standard.string(forKey: Key.authenticationGracePeriod)
+                .flatMap(AuthenticationGracePeriod.init(rawValue:)) ?? .alwaysAsk
+        }
+        set {
+            AppDefaults.standard.set(newValue.rawValue, forKey: Key.authenticationGracePeriod)
+        }
     }
 
     // MARK: - Copy Password Authentication

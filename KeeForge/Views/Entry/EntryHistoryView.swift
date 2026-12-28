@@ -252,6 +252,7 @@ private struct EntryHistoryVersionFields: View {
                 }
             }
         }
+        .environment(\.secretAccessGate, viewModel.secretAccess)
     }
 }
 

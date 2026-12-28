@@ -38,20 +38,19 @@ struct EntryRowCopyActions: View {
     /// and ⌘C in a macOS entry list. Same device-owner gate as the detail
     /// view's copy button — biometrics when available, passcode / login
     /// password / Apple Watch otherwise, skipped when the user turned the
-    /// setting off or the device has no protection.
+    /// setting off, inside the authentication grace period, or when the device
+    /// has no protection.
     static func copyPassword(of entry: KPEntry, viewModel: DatabaseViewModel) {
         guard entry.hasPassword, viewModel.sessionKey != nil else { return }
         guard SettingsService.requireAuthenticationToCopyPasswords,
-              BiometricService.canAuthenticateDeviceOwner else {
+              viewModel.secretAccess.requiresAuthentication else {
             performPasswordCopy(of: entry, viewModel: viewModel)
             return
         }
 
         Task { @MainActor in
             do {
-                _ = try await BiometricService.authenticateDeviceOwner(
-                    reason: String(localized: "Copy password")
-                )
+                try await viewModel.secretAccess.authenticate(reason: String(localized: "Copy password"))
             } catch {
                 return
             }

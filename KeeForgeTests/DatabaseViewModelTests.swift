@@ -1851,6 +1851,22 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertFalse(vm.secretAccess.isWithinGracePeriod)
     }
 
+    #if os(iOS)
+    func testAnUnlockThatFinishesAfterLeavingTheAppOpensNoGracePeriod() async throws {
+        defer { SettingsService.authenticationGracePeriod = .alwaysAsk }
+        SettingsService.authenticationGracePeriod = .fiveMinutes
+        let vm = try makeViewModel()
+
+        let unlock = Task { await vm.unlock(password: fixturePassword) }
+        while vm.state == .locked { await Task.yield() }
+        XCTAssertState(vm.state, is: .unlocking)
+        vm.handleSceneDidEnterBackground()
+        await unlock.value
+
+        XCTAssertFalse(vm.secretAccess.isWithinGracePeriod)
+    }
+    #endif
+
     func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
         SettingsService.reopenLastEntryAfterUnlock = true
         defer { SettingsService.reopenLastEntryAfterUnlock = false }

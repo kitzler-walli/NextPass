@@ -769,6 +769,8 @@ final class DatabaseViewModel {
     /// The device-owner gate for revealing and copying this session's
     /// protected values, with its recent-authentication grace period.
     let secretAccess: SecretAccessGate
+    /// The gate's state when the running unlock began; see `finalizeSuccessfulUnlock`.
+    private var unlockSecretAccessToken: Int?
     private let conflictCopyDateProvider: @Sendable () -> Date
     private let nowProvider: @Sendable () -> Date
     private var backgroundEnteredAt: Date?
@@ -1037,6 +1039,7 @@ final class DatabaseViewModel {
 
     var canUseBiometrics: Bool {
         guard BiometricService.isAvailable else { return false }
+        guard QuickUnlockPolicy.isMasterKeyDue(for: databaseReference.id) == false else { return false }
         return KeychainService.hasStoredKey(
             for: databaseReference.id,
             legacyFilename: databaseReference.legacyKeychainFilename
@@ -1172,6 +1175,8 @@ final class DatabaseViewModel {
     private func performBiometricUnlock(
         compositeKey retrieveCompositeKey: @Sendable (DatabaseReference) async throws -> SymmetricKey
     ) async -> BiometricUnlockOutcome {
+        // Require Master Password: a key past its interval is deleted, not used.
+        guard QuickUnlockPolicy.expireIfDue(databaseReference) == false else { return .passwordFallback }
         let failedAttemptsBeforeAttempt = failedAttempts
         prepareForUnlock()
 
@@ -1206,7 +1211,8 @@ final class DatabaseViewModel {
             finalizeSuccessfulUnlock(
                 payload: unlockPayload,
                 compositeKey: compositeKey,
-                sessionKey: sessionKey
+                sessionKey: sessionKey,
+                masterKeyEntered: false
             )
             return .unlocked
         } catch {
@@ -2629,6 +2635,8 @@ final class DatabaseViewModel {
 
         do {
             try storedKeyStoreOperation(newCompositeKey, databaseReference)
+            // Changing the master key means it was just entered.
+            QuickUnlockPolicy.recordMasterKeyEntry(for: databaseReference.id)
 
             if let legacyFilename = databaseReference.legacyKeychainFilename {
                 KeychainService.deleteLegacyCompositeKey(forFilename: legacyFilename)
@@ -4064,7 +4072,7 @@ final class DatabaseViewModel {
         // filename re-derivation), so Try Again resolves the current stored
         // reference instead of failing on the stale one.
         refreshDatabaseReference()
-        secretAccess.invalidate()
+        unlockSecretAccessToken = secretAccess.beginAuthentication()
         canRemoveMissingDocumentsFile = false
         state = .unlocking
         draft = nil
@@ -4088,7 +4096,8 @@ final class DatabaseViewModel {
     private func finalizeSuccessfulUnlock(
         payload: UnlockPayload,
         compositeKey: SymmetricKey,
-        sessionKey: SymmetricKey
+        sessionKey: SymmetricKey,
+        masterKeyEntered: Bool = true
     ) {
         self.rootGroup = payload.rootGroup
         self.compositeKey = compositeKey
@@ -4104,15 +4113,19 @@ final class DatabaseViewModel {
         self.failedAttempts = 0
         self.lockoutUntil = nil
         self.state = .unlocked
-        // Not for an unlock that finished behind the app switcher.
-        if backgroundEnteredAt == nil {
+        // Not for an unlock the gate was invalidated behind: the app left the
+        // foreground or a lock was requested while it ran.
+        if let token = unlockSecretAccessToken {
+            secretAccess.noteSuccessfulAuthentication(since: token)
+        } else {
             secretAccess.noteSuccessfulAuthentication()
         }
+        unlockSecretAccessToken = nil
         synchronizeSelections()
         restoreSelectionAfterUnlock()
         startInactivityTimer()
 
-        persistCompositeKeyForBiometricUnlock(compositeKey)
+        persistCompositeKeyForBiometricUnlock(compositeKey, masterKeyEntered: masterKeyEntered)
         DatabaseListStore.markDatabaseOpened(id: databaseReference.id)
         refreshDatabaseReference()
         publishUnlockedTree(root: payload.rootGroup)
@@ -4171,7 +4184,13 @@ final class DatabaseViewModel {
         )
     }
 
-    private func persistCompositeKeyForBiometricUnlock(_ compositeKey: SymmetricKey) {
+    private func persistCompositeKeyForBiometricUnlock(_ compositeKey: SymmetricKey, masterKeyEntered: Bool) {
+        // Require Master Password > Always keeps no key, and drops a saved one.
+        guard QuickUnlockPolicy.storesKeys else {
+            QuickUnlockPolicy.expireIfDue(databaseReference)
+            return
+        }
+
         // Silently skip when `.biometryCurrentSet` cannot be satisfied — no
         // enrolled biometrics is the common Mac desktop case (no Touch ID, or
         // Touch ID never enrolled). `BiometricService.isAvailable` is false in
@@ -4189,6 +4208,7 @@ final class DatabaseViewModel {
         } catch {
             return
         }
+        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseReference.id, replacingExisting: masterKeyEntered)
     }
 
     nonisolated static func retrieveStoredCompositeKey(

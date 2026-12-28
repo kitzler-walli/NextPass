@@ -146,6 +146,31 @@ gates the macOS AutoFill extension's auto-unlock
 (`AutoFillExtension/CredentialProviderCoordinator.swift`), which runs in its
 own foreground extension context.
 
+## Optional relaxations and tightenings of the unlock prompts
+
+Both are in Settings > Security and both default to the behaviour NextPass had
+before they existed.
+
+- **Authentication Grace Period** (default Always Ask). With a period selected,
+  a successful unlock or Touch ID prompt lets passwords and protected fields be
+  revealed and copied without another prompt for 30 seconds, 1 minute, 5
+  minutes, or with Never Ask until the session ends it. The grant is held in
+  memory by the session's `SecretAccessGate` on a monotonic clock and ends on
+  every lock and lock request, at the start of an unlock, and on a failed or
+  cancelled prompt. With Never Ask an unattended unlocked Mac exposes every
+  secret to whoever sits down at it until it locks; that is the user's stated
+  choice, and the lock triggers above still apply. Changing the master key,
+  AutoFill, and Auto-Type do not use the grace period. The browser bridge has
+  no Touch ID prompt of its own and is unaffected.
+- **Require Master Password** (default Never). Every 14 Days and Every 30 Days
+  delete the Touch ID unlock key once that long has passed since the master
+  password was last entered for the database; Always stores no unlock key and
+  deletes the saved ones when selected. The setting and the entry dates are in
+  the App Group defaults, so the AutoFill extension follows the same rule. They
+  are not secrets, but any process running as the user can edit that plist: it
+  could push a date forward to keep a key alive, never obtain the key, which
+  stays behind the Keychain's biometric access control.
+
 ## Screen privacy — layered, and best-effort on macOS 15+
 
 iOS uses `UIScreen.isCaptured` to shield the app while it is being recorded.

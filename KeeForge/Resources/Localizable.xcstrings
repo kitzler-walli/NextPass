@@ -3694,6 +3694,46 @@
         }
       }
     },
+    "Always" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常に"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一律"
+          }
+        }
+      }
+    },
     "Always Ask" : {
       "localizations" : {
         "de" : {
@@ -15806,6 +15846,86 @@
         }
       }
     },
+    "Every 14 Days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 14 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada 14 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les 14 jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14日ごと"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 14 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 14 天"
+          }
+        }
+      }
+    },
+    "Every 30 Days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 30 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada 30 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les 30 jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30日ごと"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 30 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 30 天"
+          }
+        }
+      }
+    },
     "Every character is excluded. Remove some excluded characters to generate a password." : {
       "localizations" : {
         "de" : {
@@ -16362,6 +16482,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯出副本…"
+          }
+        }
+      }
+    },
+    "Face ID and Touch ID stop unlocking a database this long after its master password was last entered, until you enter it again. With Always, NextPass saves no unlock key and asks for the master password every time. This also applies to AutoFill." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID und Touch ID entsperren eine Datenbank nicht mehr, wenn das Master-Passwort so lange nicht eingegeben wurde, bis Sie es erneut eingeben. Mit „Immer“ speichert NextPass keinen Entsperrschlüssel und fragt jedes Mal nach dem Master-Passwort. Dies gilt auch für AutoFill."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID y Touch ID dejan de desbloquear una base de datos cuando ha pasado este tiempo desde que se introdujo su contraseña maestra, hasta que la vuelvas a introducir. Con Siempre, NextPass no guarda ninguna clave de desbloqueo y pide la contraseña maestra cada vez. Esto también se aplica a Autorrelleno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID et Touch ID cessent de déverrouiller une base de données une fois ce délai écoulé depuis la dernière saisie de son mot de passe principal, jusqu'à ce que vous le saisissiez à nouveau. Avec Toujours, NextPass n'enregistre aucune clé de déverrouillage et demande le mot de passe principal à chaque fois. Cela s'applique aussi au remplissage automatique."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マスターパスワードを最後に入力してからこの期間が過ぎると、もう一度入力するまでFace IDとTouch IDではデータベースのロックを解除できなくなります。「常に」を選ぶと、NextPassはロック解除用のキーを保存せず、毎回マスターパスワードを要求します。自動入力にも適用されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自上次输入主密码起超过这段时间后，面容 ID 和触控 ID 将不再解锁数据库，直到你再次输入主密码。选择“始终”时，NextPass 不保存解锁密钥，每次都要求输入主密码。这也适用于自动填充。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自上次輸入主密碼起超過這段時間後，Face ID 和 Touch ID 將不再解鎖資料庫，直到你再次輸入主密碼。選擇「一律」時，NextPass 不儲存解鎖密鑰，每次都要求輸入主密碼。這也適用於自動填寫。"
           }
         }
       }
@@ -29234,6 +29394,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷貝密碼時需要身分驗證"
+          }
+        }
+      }
+    },
+    "Require Master Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Master-Passwort verlangen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar contraseña maestra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exiger le mot de passe principal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マスターパスワードを要求"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要求输入主密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要求輸入主密碼"
           }
         }
       }

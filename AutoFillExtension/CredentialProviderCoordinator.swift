@@ -891,6 +891,7 @@ final class CredentialProviderCoordinator {
     /// database's (a QuickType tap may target any enabled database).
     private func canUseBiometrics(for databaseReference: DatabaseReference) -> Bool {
         guard BiometricService.isAvailable else { return false }
+        guard QuickUnlockPolicy.isMasterKeyDue(for: databaseReference.id) == false else { return false }
         return KeychainService.hasStoredKey(
             for: databaseReference.id,
             legacyFilename: databaseReference.legacyKeychainFilename
@@ -1187,7 +1188,7 @@ final class CredentialProviderCoordinator {
             generation: generation
         )
         guard isRequestActive(generation) else { return }
-        persistCompositeKeyIfPossible(compositeKey, for: databaseReference)
+        persistCompositeKeyIfPossible(compositeKey, for: databaseReference, masterKeyEntered: true)
         recordSuccessfulUnlock(for: databaseReference)
         afterUnlock()
     }
@@ -1325,7 +1326,16 @@ final class CredentialProviderCoordinator {
         DatabaseListStore.markDatabaseOpened(id: databaseReference.id)
     }
 
-    private func persistCompositeKeyIfPossible(_ compositeKey: SymmetricKey, for databaseReference: DatabaseReference) {
+    private func persistCompositeKeyIfPossible(
+        _ compositeKey: SymmetricKey,
+        for databaseReference: DatabaseReference,
+        masterKeyEntered: Bool = false
+    ) {
+        // Require Master Password > Always keeps no key, and drops a saved one.
+        guard QuickUnlockPolicy.storesKeys else {
+            QuickUnlockPolicy.expireIfDue(databaseReference)
+            return
+        }
         guard BiometricService.isAvailable else { return }
 
         do {
@@ -1344,9 +1354,14 @@ final class CredentialProviderCoordinator {
         } catch {
             return
         }
+        QuickUnlockPolicy.recordMasterKeyEntry(for: databaseReference.id, replacingExisting: masterKeyEntered)
     }
 
     private func retrieveCompositeKey(for databaseReference: DatabaseReference, context: LAContext) throws -> SymmetricKey {
+        // Require Master Password: a key past its interval is deleted, not used.
+        guard QuickUnlockPolicy.expireIfDue(databaseReference) == false else {
+            throw KeychainService.KeychainError.retrieveFailed(errSecItemNotFound)
+        }
         do {
             return try KeychainService.retrieveCompositeKey(for: databaseReference.id, context: context)
         } catch {

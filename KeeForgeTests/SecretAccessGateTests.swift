@@ -121,6 +121,20 @@ final class SecretAccessGateTests: XCTestCase {
         XCTAssertFalse(gate.requiresAuthentication)
     }
 
+    func testAnUnlockInvalidatedWhileItRanGrantsNothing() {
+        period = .fiveMinutes
+        let gate = makeGate()
+
+        let interrupted = gate.beginAuthentication()
+        gate.invalidate()
+        gate.noteSuccessfulAuthentication(since: interrupted)
+        XCTAssertTrue(gate.requiresAuthentication)
+
+        let undisturbed = gate.beginAuthentication()
+        gate.noteSuccessfulAuthentication(since: undisturbed)
+        XCTAssertFalse(gate.requiresAuthentication)
+    }
+
     func testADeviceWithoutProtectionNeverRequiresAuthentication() {
         isAuthenticationAvailable = false
         XCTAssertFalse(makeGate().requiresAuthentication)

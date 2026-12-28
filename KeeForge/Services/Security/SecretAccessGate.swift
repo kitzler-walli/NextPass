@@ -95,6 +95,21 @@ final class SecretAccessGate {
         grant = Grant(start: now(), duration: gracePeriod().duration)
     }
 
+    /// Ends any grant and returns a token for `noteSuccessfulAuthentication(since:)`,
+    /// for an authentication the gate does not run itself: an unlock.
+    func beginAuthentication() -> Int {
+        invalidate()
+        return invalidationCount
+    }
+
+    /// Grants only if nothing invalidated the gate since `token` was taken, so
+    /// an unlock that finishes after the app left the foreground or after a
+    /// lock request opens no grace period.
+    func noteSuccessfulAuthentication(since token: Int) {
+        guard invalidationCount == token else { return }
+        noteSuccessfulAuthentication()
+    }
+
     func invalidate() {
         grant = nil
         invalidationCount += 1

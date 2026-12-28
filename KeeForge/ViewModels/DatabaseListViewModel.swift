@@ -357,10 +357,11 @@ final class DatabaseListViewModel {
         )
 
         for reference in databases {
-            let hasStoredKey = KeychainService.hasStoredKey(
-                for: reference.id,
-                legacyFilename: reference.legacyKeychainFilename
-            )
+            let hasStoredKey = QuickUnlockPolicy.isMasterKeyDue(for: reference.id) == false
+                && KeychainService.hasStoredKey(
+                    for: reference.id,
+                    legacyFilename: reference.legacyKeychainFilename
+                )
             let pendingUploadCount = pendingCounts[reference.id] ?? 0
             let pendingUploadConflictCount = pendingConflictCounts[reference.id] ?? 0
 

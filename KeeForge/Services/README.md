@@ -11,6 +11,7 @@ Each subfolder's `CLAUDE.md` loads automatically when you work in it.
 - `Cloud/CloudSyncCoordinator.swift` owns cloud download-before-open and post-save cache/reference refresh behavior.
 - `AutoFill/AutoFillSaveCoordinator.swift` owns the extension-safe save path for new credentials.
 - `Security/KeychainService.swift` owns composite-key storage with biometric access control.
+- `Security/QuickUnlockPolicy.swift` decides whether that stored key may still be used (Require Master Password); `Security/SecretAccessGate.swift` is the per-session gate in front of reveal and copy (Authentication Grace Period). See `Security/AGENTS.md`.
 - `BrowserBridge/` (macOS only) serves the NextPass browser extension on 127.0.0.1; see its `AGENTS.md`.
 - `AutoType/` (macOS only, behind `KEEFORGE_AUTO_TYPE`) types an entry into the previous app as synthetic keystrokes; see its `AGENTS.md`.
 

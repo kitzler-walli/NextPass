@@ -23,6 +23,7 @@ enum SettingsService {
         static let reopenLastEntryAfterUnlock = "KeeForge.reopenLastEntryAfterUnlock"
         static let searchProtectedFields = "KeeForge.searchProtectedFields"
         static let authenticationGracePeriod = "KeeForge.authenticationGracePeriod"
+        static let quickUnlockPasswordInterval = "KeeForge.quickUnlockPasswordInterval"
     }
 
     static let appearanceModeDefaultsKey = Key.appearanceMode
@@ -336,6 +337,49 @@ enum SettingsService {
     static var searchProtectedFields: Bool {
         get { AppDefaults.standard.object(forKey: Key.searchProtectedFields) as? Bool ?? true }
         set { AppDefaults.standard.set(newValue, forKey: Key.searchProtectedFields) }
+    }
+
+    // MARK: - Require Master Password
+
+    /// How long Face ID and Touch ID keep unlocking a database after its
+    /// master key was last entered. `QuickUnlockPolicy` enforces it; `.always`
+    /// keeps no unlock key at all.
+    enum QuickUnlockPasswordInterval: String, CaseIterable, Sendable {
+        case always
+        case fourteenDays
+        case thirtyDays
+        case never
+
+        var duration: TimeInterval? {
+            switch self {
+            case .always: 0
+            case .fourteenDays: 14 * 24 * 60 * 60
+            case .thirtyDays: 30 * 24 * 60 * 60
+            case .never: nil
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .always: String(localized: "Always")
+            case .fourteenDays: String(localized: "Every 14 Days")
+            case .thirtyDays: String(localized: "Every 30 Days")
+            case .never: String(localized: "Never")
+            }
+        }
+    }
+
+    /// App Group-shared, so AutoFill follows the same interval. Never until
+    /// the user picks one. An unreadable stored value reads as Always, the
+    /// strictest choice.
+    static var quickUnlockPasswordInterval: QuickUnlockPasswordInterval {
+        get {
+            guard let raw = sharedDefaults.string(forKey: Key.quickUnlockPasswordInterval) else { return .never }
+            return QuickUnlockPasswordInterval(rawValue: raw) ?? .always
+        }
+        set {
+            sharedDefaults.set(newValue.rawValue, forKey: Key.quickUnlockPasswordInterval)
+        }
     }
 
     // MARK: - Authentication Grace Period

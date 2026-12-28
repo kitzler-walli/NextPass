@@ -139,6 +139,7 @@
 		254A238588C1AE321DD0FAF9 /* KDBXFileSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A733BA9590643828A645C9D /* KDBXFileSummary.swift */; };
 		259148A788E9ADCD6DB573A1 /* AutoFillStoreInspectorGroupingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 149DB5F58CEC322A5B078635 /* AutoFillStoreInspectorGroupingTests.swift */; };
 		25BFA955FFF79E54F6F98E89 /* EntryEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB9CB7D5F3120A16D3D7D7E /* EntryEditView.swift */; };
+		25C780C2AB06ECDFE60746A0 /* QuickUnlockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */; };
 		2631C138D8751076163C1501 /* EntryRowDuplicateAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64D2970205BB303CDA5A78A0 /* EntryRowDuplicateAction.swift */; };
 		26C6C8F1FBF4C3CFBD4165AD /* SettingsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E0A599916DAE57D4D11320 /* SettingsService.swift */; };
 		26CEC156DFC11E3AD7C8C7D7 /* DatabaseFileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CABCF3E768742B25CA802D /* DatabaseFileAccess.swift */; };
@@ -510,6 +511,7 @@
 		9969E90C2E3157AF70BE7004 /* CredentialProviderRegistrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E76C796B02FF415E49F0E10C /* CredentialProviderRegistrationTests.swift */; };
 		99864090A0243095DEFD0846 /* FTPModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C84F58EE09F0725331BDBA /* FTPModels.swift */; };
 		999D3468D72F73F21E731CEA /* AttachmentQuickLookPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D3E9B8959F15FD248A61FE /* AttachmentQuickLookPreview.swift */; };
+		99A145FC7D3C734E913531FE /* QuickUnlockPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F30FA7E73BCAA141930E3F /* QuickUnlockPolicyTests.swift */; };
 		99C6C59D179E34E31881A196 /* KDFExecutionPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BA947FA87C1C257A39A001 /* KDFExecutionPolicyTests.swift */; };
 		9A509A4A5A99716CB0EC1ADA /* OTPAuthURI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865A630BD5812CB4820143D8 /* OTPAuthURI.swift */; };
 		9B0C0D6CECBCE0251BDA19BF /* FTPListingParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEAE356ABE815CE10D767927 /* FTPListingParserTests.swift */; };
@@ -590,6 +592,7 @@
 		B03A33A5DFC129CA9F434532 /* KDBXMergerOracleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BD42819A2CA0A2C67A7B6C2 /* KDBXMergerOracleTests.swift */; };
 		B043FE5EB828EF58D17B36A2 /* KDBXOuterCipher.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9F4F443BDAB986A5BF03E8 /* KDBXOuterCipher.swift */; };
 		B084A4061505EB5604BD33AD /* WebDAVCloudProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0766AA20A206C0DEE4B732D /* WebDAVCloudProvider.swift */; };
+		B0ECE5B441E9A9F46BB5187C /* QuickUnlockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */; };
 		B1376A78136F5F20331240DC /* WatchVaultSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9729F1293EE7ACCBFC079C80 /* WatchVaultSnapshot.swift */; };
 		B158747A1FE08B2B17C251C3 /* DocumentsVaultScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F5FB08EE2BFA9321FF6C45 /* DocumentsVaultScannerTests.swift */; };
 		B161CAC5AF346F75C4FEF02B /* PasswordGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613225A0024C030E19B2F7E1 /* PasswordGeneratorTests.swift */; };
@@ -613,6 +616,7 @@
 		B5A7450FC08F867DF42CF9D3 /* CloudFileBrowserViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94BF55CC229A5312D864BDE /* CloudFileBrowserViewModelTests.swift */; };
 		B5AF333056C47E6BB2B75510 /* AutoTypePickerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39076CB93BC709B81568A6D1 /* AutoTypePickerViewModelTests.swift */; };
 		B5DA8B6E4A9149E1B59C5D25 /* CoordinatedFileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A57CF2CAD52FAEB0047900 /* CoordinatedFileReader.swift */; };
+		B5F1C88A35E92237D5A6F48E /* QuickUnlockPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F30FA7E73BCAA141930E3F /* QuickUnlockPolicyTests.swift */; };
 		B602B0E7B71B7A5B57D890B1 /* WatchSnapshotBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D55C85036B1C0BDC64FCBC1 /* WatchSnapshotBuilder.swift */; };
 		B68D48163A9EEF64E1A998D7 /* WebsiteLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6E6CEAF7F4574F0D5AC5AB /* WebsiteLink.swift */; };
 		B6AC05995DAF7D2C27CACE6E /* EntryEditCompletionGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01A49238AD6DEF29C56B328 /* EntryEditCompletionGateTests.swift */; };
@@ -792,6 +796,7 @@
 		E989DE0C8E0B27B6BB147247 /* PasskeyCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEA3048149FA6E823621EA0 /* PasskeyCrypto.swift */; };
 		E9A4F7C665F46181FB41FBED /* FTPConnectViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54287F21355680F91063AD3F /* FTPConnectViewModel.swift */; };
 		E9E1F61854B827A557C2BA32 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2317B165FEAEFCF3181EE596 /* KeychainService.swift */; };
+		E9F59CAE8F7FC7634F181EF9 /* QuickUnlockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */; };
 		EA27632395AADE1EF23963CC /* AutoTypeSequenceParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E373A9872803B3299EE8CA /* AutoTypeSequenceParserTests.swift */; };
 		EA2DF8248D724600D976D417 /* AutoTypePlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B48FD70FB149E7B0EBEDE7 /* AutoTypePlanTests.swift */; };
 		EA74DD044500D368799E8969 /* PlatformCompat.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB6EEC55FC21C0E0612931E /* PlatformCompat.swift */; };
@@ -842,6 +847,7 @@
 		F603A396AD8DE85C78839E5A /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C17D7E75C6066F4A179AB5F /* BiometricService.swift */; };
 		F62ADAF79CB7D9C57A4DAB15 /* CredentialProviderPresentingSpy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549786F507C78652231994C1 /* CredentialProviderPresentingSpy.swift */; };
 		F699E6A14BD9C97BAFF19A14 /* WebDAVClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F265178D41B43F55813C70AD /* WebDAVClient.swift */; };
+		F736A149453737E8B635D60D /* QuickUnlockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */; };
 		F73B54C1572F840DDD7889DF /* EntryEditUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0298F6EF01194050F3D35F5A /* EntryEditUITests.swift */; };
 		F7454D412EB3C5CE90249E01 /* DatabaseFileInfoLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843FD93201393B6BA39234E5 /* DatabaseFileInfoLoaderTests.swift */; };
 		F77CA8C367A029E825D76592 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2317B165FEAEFCF3181EE596 /* KeychainService.swift */; };
@@ -1176,6 +1182,7 @@
 		7365B5931361E3699E11A929 /* GroupListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupListView.swift; sourceTree = "<group>"; };
 		741B87FB6FFA67DDE6EE838B /* WatchSnapshotBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSnapshotBuilderTests.swift; sourceTree = "<group>"; };
 		74E373A9872803B3299EE8CA /* AutoTypeSequenceParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTypeSequenceParserTests.swift; sourceTree = "<group>"; };
+		74F30FA7E73BCAA141930E3F /* QuickUnlockPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickUnlockPolicyTests.swift; sourceTree = "<group>"; };
 		754045640A4F139BF9EB9B0A /* PendingUploadMergeAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingUploadMergeAlert.swift; sourceTree = "<group>"; };
 		7551C0188199B9860061E734 /* WhatsNewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewUITests.swift; sourceTree = "<group>"; };
 		7553437A0E9B7EDCD010211A /* DatabaseCreationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseCreationServiceTests.swift; sourceTree = "<group>"; };
@@ -1356,6 +1363,7 @@
 		EC423EA352CF0CC13552A212 /* FakeFTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeFTPServer.swift; sourceTree = "<group>"; };
 		ECCFEAA0C574981A7B48A938 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		ED991255A4FDFF53325EC964 /* test-v2.keyx */ = {isa = PBXFileReference; path = "test-v2.keyx"; sourceTree = "<group>"; };
+		EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickUnlockPolicy.swift; sourceTree = "<group>"; };
 		EEE77955BBD928FFC22F1048 /* CloudProviderRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudProviderRegistryTests.swift; sourceTree = "<group>"; };
 		EEF347DAB1EA6BFE0047D020 /* IOSUserActivityObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSUserActivityObserver.swift; sourceTree = "<group>"; };
 		EF4F800593A016BB04B687E1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -1676,6 +1684,7 @@
 				1C17D7E75C6066F4A179AB5F /* BiometricService.swift */,
 				2317B165FEAEFCF3181EE596 /* KeychainService.swift */,
 				DDEA3048149FA6E823621EA0 /* PasskeyCrypto.swift */,
+				EE89FC53930D5B5C2A86E504 /* QuickUnlockPolicy.swift */,
 				4C411976FE19647F13726F1F /* ScreenProtectionService.swift */,
 				AB544D0D840063C593A3CB55 /* SecretAccessGate.swift */,
 				6F135327240ED1387C8003A4 /* SecureRandom.swift */,
@@ -2086,6 +2095,7 @@
 				0F8C59064BBAD164E487E1AF /* PasswordStrengthEstimatorTests.swift */,
 				731F0A21E9D989FC97F13C23 /* PendingUploadDrainerTests.swift */,
 				335C4EA521C5C3DF112C6F9B /* PendingUploadQueueTests.swift */,
+				74F30FA7E73BCAA141930E3F /* QuickUnlockPolicyTests.swift */,
 				B04D4243C3887A284FA2E85F /* SearchQueryTests.swift */,
 				DCB1A8E988C494C7E2A4E3B0 /* SecretAccessGateTests.swift */,
 				DDDBAD5449F808AED0A63FBE /* SecureWipeTests.swift */,
@@ -2745,6 +2755,7 @@
 				A98AFA63703AD98F209F803F /* PasswordStrengthEstimator.swift in Sources */,
 				D56DDC1248B6DCF58C817A83 /* PendingUploadQueue.swift in Sources */,
 				B1F7E854E73B9A5842EDFF3F /* PlatformCompat.swift in Sources */,
+				B0ECE5B441E9A9F46BB5187C /* QuickUnlockPolicy.swift in Sources */,
 				41781B7DB9E8485414F4EE11 /* SearchQuery.swift in Sources */,
 				D9BA1A855C5E14A6B9D0FF3C /* SecureRandom.swift in Sources */,
 				1021E0C32EFBB25CE0DF4172 /* SecureWipe.swift in Sources */,
@@ -2855,6 +2866,7 @@
 				D6A5B3678CFBC42CC9E25669 /* PasswordStrengthEstimatorTests.swift in Sources */,
 				23588DC597F0E6CAF75E0F5D /* PendingUploadDrainerTests.swift in Sources */,
 				37CFCBAE63B0F180DE0F10B8 /* PendingUploadQueueTests.swift in Sources */,
+				99A145FC7D3C734E913531FE /* QuickUnlockPolicyTests.swift in Sources */,
 				E5462F424C7E2F07E6838654 /* SearchQueryTests.swift in Sources */,
 				3D21B8DB57DE59827B1A46F0 /* SecretAccessGateTests.swift in Sources */,
 				B9E8881E7C38CC81B3D23EAE /* SecureWipeTests.swift in Sources */,
@@ -3043,6 +3055,7 @@
 				A83D1D0B0F8CA74EC6EE9BA9 /* PendingUploadMergeBannerView.swift in Sources */,
 				BEA7CF4FC9DDC7B42398DAA5 /* PendingUploadQueue.swift in Sources */,
 				4402A86352C6B8B4FF8EA2B8 /* PlatformCompat.swift in Sources */,
+				E9F59CAE8F7FC7634F181EF9 /* QuickUnlockPolicy.swift in Sources */,
 				F90BEF22A29A509341501635 /* ReadOnlyIndicator.swift in Sources */,
 				B76A5A1C1FB302D86D565220 /* RegularDatabaseWorkspaceView.swift in Sources */,
 				45D68F1D3AC6B98EDF98C727 /* SaveConflictAlert.swift in Sources */,
@@ -3246,6 +3259,7 @@
 				EB010D0DB77A00D37291EBEC /* PendingUploadMergeBannerView.swift in Sources */,
 				0ABB90E3E16BDE2C9D2E0998 /* PendingUploadQueue.swift in Sources */,
 				466ACD61E778357A956E010A /* PlatformCompat.swift in Sources */,
+				25C780C2AB06ECDFE60746A0 /* QuickUnlockPolicy.swift in Sources */,
 				76E84B6747CC921C8CF5AAA5 /* ReadOnlyIndicator.swift in Sources */,
 				45A719C0794D2B8025E5DDA0 /* RegularDatabaseWorkspaceView.swift in Sources */,
 				FC415A984D1EF5ECE0B2A66F /* SaveConflictAlert.swift in Sources */,
@@ -3426,6 +3440,7 @@
 				5F95A66284917AA895C4FCAE /* PasswordStrengthEstimatorTests.swift in Sources */,
 				7B4A383B0CCBEC221D249972 /* PendingUploadDrainerTests.swift in Sources */,
 				5555BA72462AC93DE5FB30C8 /* PendingUploadQueueTests.swift in Sources */,
+				B5F1C88A35E92237D5A6F48E /* QuickUnlockPolicyTests.swift in Sources */,
 				7A3C52457D6302918DCC64A8 /* SearchQueryTests.swift in Sources */,
 				3B27EAE283223FAA69AA1308 /* SecretAccessGateTests.swift in Sources */,
 				FA4917AD890A3D117D328705 /* SecureWipeTests.swift in Sources */,
@@ -3531,6 +3546,7 @@
 				FDFC95EE0B0F5AE1842EC0D0 /* PasswordStrengthEstimator.swift in Sources */,
 				527353998CBF1FC84A614FAA /* PendingUploadQueue.swift in Sources */,
 				EA74DD044500D368799E8969 /* PlatformCompat.swift in Sources */,
+				F736A149453737E8B635D60D /* QuickUnlockPolicy.swift in Sources */,
 				7B5CFFE8B06E7F042B0A46B5 /* SearchQuery.swift in Sources */,
 				B33230137D36525164283C19 /* SecureRandom.swift in Sources */,
 				F355C6075E9CE4907C582A0F /* SecureWipe.swift in Sources */,

@@ -360,6 +360,29 @@ private struct RequireAuthenticationToCopyToggle: View {
 }
 
 /// Shared by the iOS Security page and the macOS Security tab.
+private struct RequireMasterPasswordSection: View {
+    @State private var interval = SettingsService.quickUnlockPasswordInterval
+
+    var body: some View {
+        Section {
+            Picker("Require Master Password", selection: $interval) {
+                ForEach(SettingsService.QuickUnlockPasswordInterval.allCases, id: \.self) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .accessibilityIdentifier("settings.security.require-password-picker")
+            .onChange(of: interval) { _, newValue in
+                SettingsService.quickUnlockPasswordInterval = newValue
+                // After the write, so keys the new interval makes due go now.
+                QuickUnlockPolicy.expireDueKeys()
+            }
+        } footer: {
+            Text("Face ID and Touch ID stop unlocking a database this long after its master password was last entered, until you enter it again. With Always, NextPass saves no unlock key and asks for the master password every time. This also applies to AutoFill.")
+        }
+    }
+}
+
+/// Shared by the iOS Security page and the macOS Security tab.
 private struct AuthenticationGracePeriodSection: View {
     @State private var period = SettingsService.authenticationGracePeriod
 
@@ -452,6 +475,7 @@ private struct SecuritySettingsView: View {
                 }
             }
 
+            RequireMasterPasswordSection()
             AuthenticationGracePeriodSection()
             ReopenLastEntrySection()
             SearchProtectedFieldsSection()
@@ -862,6 +886,7 @@ private struct MacSecuritySettingsTab: View {
                 }
             }
 
+            RequireMasterPasswordSection()
             AuthenticationGracePeriodSection()
             ReopenLastEntrySection()
             SearchProtectedFieldsSection()

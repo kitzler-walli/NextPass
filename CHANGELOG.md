@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.21.0 (2026-12-28)
+
 ### New Features
 
 - Entry editor: custom fields can be reordered with Move Up, Move Down or the Reorder Fields list, and each has a Protect Field switch. A protected field is stored encrypted, shown hidden, and asks for authentication to reveal or copy; turning protection off on an existing field asks first. The order is saved the way KeePassXC and other KeePass apps read it.

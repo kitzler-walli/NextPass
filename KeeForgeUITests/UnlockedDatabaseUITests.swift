@@ -191,6 +191,7 @@ final class UnlockedDatabaseBrowseAndDetailUITests: UnlockedDatabaseUITestCase {
 
             url.press(forDuration: 1.0)
             XCTAssertTrue(menuCopy.waitForExistence(timeout: 3), "Long press did not offer Copy (attempt \(attempt))")
+            XCTAssertTrue(app.buttons["entry.open-menu.url"].exists, "Long press did not offer Open Link (attempt \(attempt))")
             menuCopy.tap()
             XCTAssertTrue(menuCopy.waitForNonExistence(timeout: 3), "Copy did not close the menu (attempt \(attempt))")
         }

@@ -758,15 +758,26 @@ private extension View {
     }
 
     /// On iOS a long press on the row offers Copy for the whole value, through
-    /// the row's own copy path.
+    /// the row's own copy path, and Open Link where the row has one.
     @ViewBuilder
-    func fieldCopyMenu(identifier: String, copy: @escaping () -> Void) -> some View {
+    func fieldCopyMenu(
+        identifier: String,
+        copy: @escaping () -> Void,
+        openLink: (() -> Void)? = nil
+    ) -> some View {
         #if os(iOS)
         contextMenu {
             Button(action: copy) {
                 Label("Copy", systemImage: "doc.on.doc")
             }
             .accessibilityIdentifier(identifier)
+
+            if let openLink {
+                Button(action: openLink) {
+                    Label("Open Link", systemImage: "arrow.up.right.square")
+                }
+                .accessibilityIdentifier("entry.open-menu.url")
+            }
         }
         #else
         self
@@ -832,7 +843,7 @@ struct FieldRow: View {
         .onTapGesture {
             if copiesOnTap { rowTaps += 1 }
         }
-        .fieldCopyMenu(identifier: "\(accessibilityPrefix).copy-menu.\(normalizedLabel)") { rowTaps += 1 }
+        .fieldCopyMenu(identifier: "\(accessibilityPrefix).copy-menu.\(normalizedLabel)", copy: { rowTaps += 1 })
         .copyConfirmation(trigger: copyCount)
         .onChange(of: externalCopyID) { _, id in
             if id != nil { copyCount += 1 }
@@ -1091,7 +1102,16 @@ struct URLFieldRow: View {
                 CopyButton(text: url, accessibilityID: "entry.copy.url", rowTaps: rowTaps, onCopied: { copyCount += 1 })
             }
             .contentShape(Rectangle())
-            .fieldCopyMenu(identifier: "entry.copy-menu.url") { rowTaps += 1 }
+            .fieldCopyMenu(
+                identifier: "entry.copy-menu.url",
+                copy: { rowTaps += 1 },
+                openLink: WebsiteLink.openableURL(url).map { link in
+                    {
+                        HapticService.tap()
+                        openURL(link)
+                    }
+                }
+            )
             .copyConfirmation(trigger: copyCount)
         }
         .onChange(of: externalCopyID) { _, id in

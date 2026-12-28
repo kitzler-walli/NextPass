@@ -44,7 +44,7 @@ final class EntryMergerTests: XCTestCase {
         XCTAssertEqual(result.draft.customFields["PIN"], "1111")
         XCTAssertEqual(result.draft.customFields["PIN (Old)"], "2222")
         XCTAssertEqual(result.draft.customFields["Recovery"], "abc")
-        XCTAssertTrue(result.draft.protectedCustomFieldKeys.contains("PIN (Old)"))
+        XCTAssertEqual(result.draft.protectedCustomFieldKeys?.contains("PIN (Old)"), true)
     }
 
     func testNotesAreAppendedOnce() throws {
@@ -67,7 +67,7 @@ final class EntryMergerTests: XCTestCase {
         XCTAssertTrue(result.additions.contains(.passkey))
         XCTAssertEqual(result.draft.customFields[PasskeyCredential.privateKeyPEMKey], "PEM")
         XCTAssertEqual(result.draft.customFields[PasskeyCredential.relyingPartyKey], "example.com")
-        XCTAssertTrue(result.draft.protectedCustomFieldKeys.isSuperset(of: PasskeyCredential.protectedFieldKeys))
+        XCTAssertEqual(result.draft.protectedCustomFieldKeys?.isSuperset(of: PasskeyCredential.protectedFieldKeys), true)
     }
 
     func testTwoPasskeysCannotBeMerged() throws {

@@ -39,10 +39,11 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
     var url: String
     var notes: String
     var customFields: [String: String]
-    /// Custom-field keys to serialize with Protected=True. Keys absent from
-    /// `customFields` are ignored; the passkey PEM key stays effective even
-    /// though the value is diverted out of customFields before storage.
-    var protectedCustomFieldKeys: Set<String>
+    /// nil preserves ordering for callers that do not edit custom fields.
+    var customFieldOrder: [String]?
+    /// nil preserves existing protection; otherwise this is the complete set
+    /// for supplied custom fields. The diverted passkey PEM key also counts.
+    var protectedCustomFieldKeys: Set<String>?
     var tags: [String]
     var totpConfig: TOTPConfiguration?
     /// `nil` leaves the entry's `<AutoType>` as it is — including a copy the
@@ -65,7 +66,8 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         url: String = "",
         notes: String = "",
         customFields: [String: String] = [:],
-        protectedCustomFieldKeys: Set<String> = [],
+        customFieldOrder: [String]? = nil,
+        protectedCustomFieldKeys: Set<String>? = nil,
         tags: [String] = [],
         totpConfig: TOTPConfiguration? = nil,
         autoType: EntryAutoTypePayload? = nil,
@@ -79,6 +81,7 @@ struct EntryDraftPayload: Codable, Sendable, Equatable {
         self.url = url
         self.notes = notes
         self.customFields = customFields
+        self.customFieldOrder = customFieldOrder
         self.protectedCustomFieldKeys = protectedCustomFieldKeys
         self.tags = tags
         self.totpConfig = totpConfig

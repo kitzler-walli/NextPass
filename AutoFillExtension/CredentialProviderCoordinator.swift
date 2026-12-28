@@ -1750,7 +1750,8 @@ final class CredentialProviderCoordinator {
             url: entry.url,
             notes: entry.notes,
             customFields: entry.customFields.merging(passkeyFields) { _, passkeyValue in passkeyValue },
-            protectedCustomFieldKeys: PasskeyCredential.protectedFieldKeys,
+            // The complete set: the entry's own protected fields stay protected.
+            protectedCustomFieldKeys: entry.protectedStringKeys.union(PasskeyCredential.protectedFieldKeys),
             tags: entry.tags,
             totpConfig: totpConfig
         )

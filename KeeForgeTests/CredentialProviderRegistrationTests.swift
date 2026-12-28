@@ -664,4 +664,36 @@ final class CredentialProviderRegistrationTests: XCTestCase {
             now: { .now }
         )
     }
+
+    /// Adding a passkey sends the entry's whole field set back with an
+    /// explicit protection set, which must still include the entry's own
+    /// protected fields.
+    func testAddingAPasskeyKeepsTheEntrysProtectedCustomFields() throws {
+        let sessionKey = SymmetricKey(size: .bits256)
+        let entry = KPEntry(
+            title: "Bank",
+            password: try EncryptedValue.encrypt("password", using: sessionKey),
+            customFields: ["PIN": "1234", "Branch": "Main"],
+            protectedStringKeys: ["PIN"]
+        )
+        let passkeyFields = [
+            PasskeyCredential.credentialIDKey: "credential-id",
+            PasskeyCredential.privateKeyPEMKey: "private-key-pem",
+            PasskeyCredential.relyingPartyKey: "example.com",
+            PasskeyCredential.usernameKey: "user",
+            PasskeyCredential.userHandleKey: "user-handle",
+        ]
+
+        let payload = try CredentialProviderCoordinator.makePasskeyAdditionDraft(
+            for: entry, passkeyFields: passkeyFields, sessionKey: sessionKey
+        )
+        let updated = try DatabaseDraft(rootGroup: KPGroup(name: "Root", entries: [entry]), meta: KPMeta(), sessionKey: sessionKey)
+            .apply(.updateEntry(entryID: entry.id, draft: payload))
+            .rootGroup.entries[0]
+
+        XCTAssertTrue(updated.protectedStringKeys.contains("PIN"))
+        XCTAssertFalse(updated.protectedStringKeys.contains("Branch"))
+        XCTAssertTrue(updated.protectedStringKeys.isSuperset(of: PasskeyCredential.protectedFieldKeys))
+        XCTAssertTrue(updated.hasPasskey)
+    }
 }

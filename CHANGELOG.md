@@ -6,6 +6,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### New Features
 
+- Entry editor: custom fields can be reordered with Move Up, Move Down or the Reorder Fields list, and each has a Protect Field switch. A protected field is stored encrypted, shown hidden, and asks for authentication to reveal or copy; turning protection off on an existing field asks first. The order is saved the way KeePassXC and other KeePass apps read it.
 - iPhone and iPad: Export Copy… is now Share… and opens the share sheet, so a database copy can go to AirDrop, Mail or another app as well as to Files. This applies to the database list's long-press menu, Database Details, and the export offered when a save or an AutoFill change is stuck. The Mac keeps Export Copy….
 - When a save can't go through, for example because a cloud server is unreachable, the "Changes not saved" banner and the lock warning now offer Share… (Export Copy… on Mac). It saves the database with your unsaved changes as an encrypted file, so they are not lost if NextPass closes before the save succeeds.
 - Passkeys can move between NextPass and other password managers through the system's credential exchange, on iOS 26 and macOS 26 or later. Export Passkeys in Database Details sends a database's passkeys to an app you pick, after Face ID, Touch ID or your passcode. Choosing NextPass in another app's export opens Import Passkeys, which shows what will be added before saving; importing needs iOS or macOS 26.4.

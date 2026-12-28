@@ -12,7 +12,7 @@ final class EntryEditViewModel {
         var value: String
         /// Carried per field rather than per key so a renamed field stays
         /// protected under its new name.
-        let isProtected: Bool
+        var isProtected: Bool
 
         init(id: UUID = UUID(), key: String = "", value: String = "", isProtected: Bool = false) {
             self.id = id
@@ -137,10 +137,8 @@ final class EntryEditViewModel {
 
     private let preservedCustomFields: [String: String]
     private let seededCustomFieldKeys: Set<String>
-    /// `DatabaseDraft` keeps an edited entry's protection by key name, so a
-    /// field saved under one of these names comes out protected whatever its
-    /// own flag says.
-    private let protectedKeysKeptOnSave: Set<String>
+    private let originalCustomFieldOrder: [String]
+    private let originalProtectedStringKeys: Set<String>
     private let originalSnapshot: Snapshot
     private let decodedTOTPSecret: Data?
     private let keeOTPSource: KeeOTPSource?
@@ -173,7 +171,8 @@ final class EntryEditViewModel {
         inheritedTags: [String] = [],
         editableCustomFields: [CustomField] = [],
         preservedCustomFields: [String: String] = [:],
-        protectedKeysKeptOnSave: Set<String> = [],
+        originalCustomFieldOrder: [String] = [],
+        originalProtectedStringKeys: Set<String> = [],
         totpSecret: String = "",
         totpDecodedSecret: Data? = nil,
         keeOTPSource: KeeOTPSource? = nil,
@@ -198,8 +197,9 @@ final class EntryEditViewModel {
         self.inheritedTags = Set(inheritedTags)
         self.customFields = editableCustomFields
         self.preservedCustomFields = preservedCustomFields
+        self.originalCustomFieldOrder = originalCustomFieldOrder
         self.seededCustomFieldKeys = Set(editableCustomFields.map(\.key))
-        self.protectedKeysKeptOnSave = protectedKeysKeptOnSave
+        self.originalProtectedStringKeys = originalProtectedStringKeys
         self.totpSecret = totpSecret
         self.decodedTOTPSecret = totpDecodedSecret
         self.keeOTPSource = keeOTPSource
@@ -304,7 +304,8 @@ final class EntryEditViewModel {
             inheritedTags: inheritedTags,
             editableCustomFields: editableCustomFields,
             preservedCustomFields: preservedCustomFields,
-            protectedKeysKeptOnSave: entry.protectedStringKeys,
+            originalCustomFieldOrder: entry.customFieldOrder,
+            originalProtectedStringKeys: entry.protectedStringKeys,
             totpSecret: totpSecret,
             totpDecodedSecret: decodedTOTPSecret,
             keeOTPSource: entry.totpConfig?.keeOTPSource,
@@ -375,11 +376,15 @@ final class EntryEditViewModel {
     }
 
     private static func editableCustomFields(of entry: KPEntry) -> [CustomField] {
-        customFieldsOutsideURLRows(of: entry)
-            .sorted(by: { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending })
+        orderedCustomFieldsOutsideURLRows(of: entry)
             .map {
                 CustomField(key: $0.key, value: $0.value, isProtected: entry.protectedStringKeys.contains($0.key))
             }
+    }
+
+    static func orderedCustomFieldsOutsideURLRows(of entry: KPEntry) -> [(key: String, value: String)] {
+        let fields = customFieldsOutsideURLRows(of: entry)
+        return entry.orderedCustomFieldKeys(in: Set(fields.keys)).map { ($0, fields[$0] ?? "") }
     }
 
     /// The custom fields left for the Custom Fields section, here and on the
@@ -481,6 +486,7 @@ final class EntryEditViewModel {
             url: url,
             notes: notes,
             customFields: mergedCustomFields(),
+            customFieldOrder: orderedCustomFieldNames(),
             protectedCustomFieldKeys: protectedCustomFieldKeys(),
             tags: normalizedTags(),
             totpConfig: normalizedTOTPConfiguration(),
@@ -654,15 +660,37 @@ final class EntryEditViewModel {
         additionalURLs.removeAll(where: { $0.id == id })
     }
 
-    /// Numbered from 1 like KeePass2Android. A name the edited entry protects
-    /// is skipped: `DatabaseDraft` would write the URL protected under it.
+    /// Numbered from 1 like KeePass2Android. Keep protected names out of URL rows.
     private func nextFreeAdditionalURLKey() -> String {
         let takenKeys = Set(additionalURLs.map(\.key))
             .union(customFields.map { $0.key.trimmingCharacters(in: .whitespacesAndNewlines) })
-            .union(protectedKeysKeptOnSave)
+            .union(originalProtectedStringKeys)
         var index = 1
         while takenKeys.contains(Self.additionalURLKeyPrefix + String(index)) { index += 1 }
         return Self.additionalURLKeyPrefix + String(index)
+    }
+
+    func moveCustomFields(from source: IndexSet, to destination: Int) {
+        guard !source.isEmpty, source.allSatisfy(customFields.indices.contains),
+              (0...customFields.count).contains(destination) else { return }
+        let fields = source.map { customFields[$0] }
+        let insertionIndex = destination - source.count { $0 < destination }
+        for index in source.reversed() { customFields.remove(at: index) }
+        customFields.insert(contentsOf: fields, at: insertionIndex)
+    }
+
+    func moveCustomField(id: UUID, offset: Int) {
+        guard let source = customFields.firstIndex(where: { $0.id == id }),
+              customFields.indices.contains(source + offset) else { return }
+        moveCustomField(id: id, to: customFields[source + offset].id)
+    }
+
+    func moveCustomField(id: UUID, to targetID: UUID) {
+        guard let source = customFields.firstIndex(where: { $0.id == id }),
+              let target = customFields.firstIndex(where: { $0.id == targetID }),
+              source != target else { return }
+        let field = customFields.remove(at: source)
+        customFields.insert(field, at: target)
     }
 
     func addCustomField() {
@@ -685,12 +713,6 @@ final class EntryEditViewModel {
         let unsaved = String(localized: "Your entry changes haven't been saved to this database yet.")
         guard let reason = saveBlockedMessage else { return unsaved }
         return unsaved + "\n\n" + String(localized: "To save them, first fix this: \(reason)")
-    }
-
-    /// Whether `field` will be written protected, and so must be edited concealed.
-    func isCustomFieldProtected(_ field: CustomField) -> Bool {
-        field.isProtected
-            || protectedKeysKeptOnSave.contains(field.key.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// Why `field` cannot be saved as it stands, or nil when it can. A row
@@ -764,6 +786,15 @@ final class EntryEditViewModel {
             || (Self.keeOTPCandidateKeys.contains(key) && seededCustomFieldKeys.contains(key) == false)
     }
 
+    private func orderedCustomFieldNames() -> [String] {
+        var names = customFields.map { $0.key.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && !isReservedCustomFieldKey($0) }.makeIterator()
+        let ordered = originalCustomFieldOrder.compactMap { key in
+            seededCustomFieldKeys.contains(key) ? names.next() : key
+        }
+        return ordered + Array(names)
+    }
+
     /// Reserved keys are skipped here as well as refused by `canSave`: one that
     /// slipped through would serialize a second `<String>` under the same key.
     private func mergedCustomFields() -> [String: String] {
@@ -781,7 +812,8 @@ final class EntryEditViewModel {
 
     private func protectedCustomFieldKeys() -> Set<String> {
         let merged = mergedCustomFields()
-        return Set(customFields.filter(isCustomFieldProtected).compactMap {
+        let preserved = originalProtectedStringKeys.intersection(preservedCustomFields.keys)
+        return preserved.union(customFields.filter(\.isProtected).compactMap {
             let key = $0.key.trimmingCharacters(in: .whitespacesAndNewlines)
             return merged[key] == nil ? nil : key
         })

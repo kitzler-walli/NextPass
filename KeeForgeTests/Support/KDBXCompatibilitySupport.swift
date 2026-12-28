@@ -2308,6 +2308,7 @@ struct CompatibilitySnapshot {
         let tags: [String]
         let hasTagsElement: Bool
         let customFields: [String: String]
+        let customFieldOrder: [String]
         /// Decrypted passkey private key PEM diverted out of customFields
         /// (`KPEntry.passkeyPrivateKey`), so drops or corruption of the
         /// sealed key are caught by snapshot equality.
@@ -2552,6 +2553,7 @@ struct CompatibilitySnapshot {
             tags: entry.tags,
             hasTagsElement: entry.hasTagsElement,
             customFields: entry.customFields,
+            customFieldOrder: entry.orderedCustomFieldKeys(in: Set(entry.customFields.keys)),
             passkeyPrivateKeyPEM: try entry.passkeyPrivateKey.map { try $0.decrypt(using: sessionKey) },
             totp: capturedTOTP,
             otpURL: entry.otpURL,
@@ -2717,8 +2719,8 @@ private extension KDBXCompatibilitySupport {
         let current = ArtifactManifest.ExpectedFieldSet(
             fields: [
                 .init(name: "Renamed Secret", value: "new secret 🔑 & <value>\n第二行", isProtected: true),
-                .init(name: "Secret Custom", value: "reused protected name", isProtected: true),
-                .init(name: "Environment", value: "Production", isProtected: false),
+                .init(name: "Secret Custom", value: "reused plain name", isProtected: false),
+                .init(name: "Environment", value: "Production", isProtected: true),
                 .init(name: "Account Number", value: "42", isProtected: false),
                 .init(name: "Empty", value: "", isProtected: false),
             ],
@@ -2753,7 +2755,8 @@ private extension KDBXCompatibilitySupport {
                         url: entry.url,
                         notes: entry.notes,
                         customFields: fields,
-                        protectedCustomFieldKeys: ["Renamed Secret"],
+                        customFieldOrder: current.fields.map(\.name),
+                        protectedCustomFieldKeys: ["Renamed Secret", "Environment"],
                         tags: entry.tags,
                         totpConfig: .init(secret: "JBSWY3DPEHPK3PXP"),
                         lastModificationTime: entry.lastModificationTime
@@ -2768,6 +2771,8 @@ private extension KDBXCompatibilitySupport {
                 assertMetaUnchanged(before: before, after: after)
                 let original = try XCTUnwrap(before.entries[entryID])
                 let updated = try XCTUnwrap(after.entries[entryID])
+                XCTAssertEqual(updated.customFieldOrder.filter { current.fields.map(\.name).contains($0) },
+                               current.fields.map(\.name))
                 for field in current.fields {
                     XCTAssertEqual(updated.customFields[field.name], field.value)
                     XCTAssertEqual(updated.protectedStringKeys.contains(field.name), field.isProtected)

@@ -27,6 +27,7 @@ struct EntryEditView: View {
     @State private var showRemoveTOTPConfirmation = false
     @State private var showAttachmentImporter = false
     @State private var isImportingAttachments = false
+    @State private var showCustomFieldOrder = false
     @State private var attachmentErrorMessage: String?
     /// String mirror for the numeric period field; committed to the view
     /// model only when it parses to a positive integer. Focus loss and submit
@@ -158,6 +159,10 @@ struct EntryEditView: View {
                     Label("Add Field", systemImage: "plus")
                 }
                 .accessibilityIdentifier("entry-edit.custom-field.add")
+
+                Button("Reorder Fields") { showCustomFieldOrder = true }
+                    .disabled(formViewModel.customFields.count < 2)
+                    .accessibilityIdentifier("entry-edit.custom-field.reorder")
             }
 
             EntryEditAttachmentsSection(
@@ -284,6 +289,10 @@ struct EntryEditView: View {
             }
         }
         #endif
+        .modifier(EntryCustomFieldOrderSheet(
+            isPresented: $showCustomFieldOrder,
+            form: formViewModel
+        ))
         .modifier(EntryAttachmentImporter(
             isPresented: $showAttachmentImporter,
             isImporting: $isImportingAttachments,
@@ -344,6 +353,7 @@ struct EntryEditView: View {
             showRemoveTOTPConfirmation = false
             showDiscardConfirmation = false
             showAttachmentImporter = false
+            showCustomFieldOrder = false
             attachmentErrorMessage = nil
         }
         .onDisappear {
@@ -516,6 +526,7 @@ struct EntryEditView: View {
         let valueLabel = name.isEmpty ? String(localized: "Field Value") : name
 
         return VStack(alignment: .leading, spacing: 10) {
+            customFieldReorderControls(id: id, index: index)
             basicFieldRow(String(localized: "Field Name")) {
                 TextField(String(localized: "Field Name"), text: field.key)
                     .textInputAutocapitalization(.never)
@@ -524,7 +535,7 @@ struct EntryEditView: View {
             }
 
             basicFieldRow(String(localized: "Field Value")) {
-                if formViewModel.isCustomFieldProtected(field.wrappedValue) {
+                if field.wrappedValue.isProtected {
                     PasswordInputRow(
                         title: valueLabel,
                         text: field.value,
@@ -542,6 +553,13 @@ struct EntryEditView: View {
                         .accessibilityIdentifier("entry-edit.custom-field.value-field.\(index)")
                 }
             }
+
+            Toggle("Protect Field", isOn: Binding(
+                get: { field.wrappedValue.isProtected },
+                set: { setCustomFieldProtection(id, isProtected: $0) }
+            ))
+            .accessibilityLabel(name.isEmpty ? Text("Protect Field") : Text("Protect field \(name)"))
+            .accessibilityIdentifier("entry-edit.custom-field.protection.\(index)")
 
             if let message = formViewModel.customFieldValidationMessage(for: field.wrappedValue) {
                 Text(message)
@@ -561,9 +579,36 @@ struct EntryEditView: View {
             .accessibilityIdentifier("entry-edit.custom-field.remove.\(index)")
         }
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(valueLabel)
         .accessibilityIdentifier(
             formViewModel.customFieldAccessibilityIdentifier(for: field.wrappedValue, fallbackIndex: index)
         )
+    }
+
+    private func customFieldReorderControls(id: UUID, index: Int) -> some View {
+        HStack {
+            Spacer()
+            Button {
+                formViewModel.moveCustomField(id: id, offset: -1)
+            } label: {
+                Label("Move Up", systemImage: "arrow.up")
+            }
+            .disabled(index == 0)
+            .accessibilityLabel(Text("Move Up"))
+            .macHelp(String(localized: "Move Up"))
+            .accessibilityIdentifier("entry-edit.custom-field.move-up.\(index)")
+            Button {
+                formViewModel.moveCustomField(id: id, offset: 1)
+            } label: {
+                Label("Move Down", systemImage: "arrow.down")
+            }
+            .disabled(index + 1 >= formViewModel.customFields.count)
+            .accessibilityLabel(Text("Move Down"))
+            .macHelp(String(localized: "Move Down"))
+            .accessibilityIdentifier("entry-edit.custom-field.move-down.\(index)")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
     }
 
     private func customFieldVisibility(_ id: UUID) -> Binding<Bool> {
@@ -577,6 +622,40 @@ struct EntryEditView: View {
                 }
             }
         )
+    }
+
+    /// Turning protection off shows the value, so on an existing entry it
+    /// passes the same gate as revealing it. Turning it on needs none.
+    private func setCustomFieldProtection(_ id: UUID, isProtected: Bool) {
+        guard let field = formViewModel.customFields.first(where: { $0.id == id }),
+              field.isProtected != isProtected else { return }
+        let update: @MainActor () -> Void = {
+            guard let index = formViewModel.customFields.firstIndex(where: { $0.id == id }) else { return }
+            revealedCustomFieldIDs.remove(id)
+            formViewModel.customFields[index].isProtected = isProtected
+        }
+        guard case .unlocked = databaseViewModel.state else { return }
+        if isProtected || !formViewModel.requiresAuthenticationToRevealPassword
+            || !databaseViewModel.secretAccess.requiresAuthentication {
+            update()
+            return
+        }
+
+        guard isAuthenticatingReveal == false else { return }
+        isAuthenticatingReveal = true
+        let lockCycleID = databaseViewModel.lockCycleID
+        Task { @MainActor in
+            defer { isAuthenticatingReveal = false }
+            do {
+                try await databaseViewModel.secretAccess.authenticate(reason: String(localized: "View protected field"))
+            } catch {
+                return
+            }
+            // Not for a session that locked, or a field edited, behind the prompt.
+            guard databaseViewModel.lockCycleID == lockCycleID, case .unlocked = databaseViewModel.state,
+                  formViewModel.customFields.first(where: { $0.id == id }) == field else { return }
+            update()
+        }
     }
 
     private func toggleCustomFieldVisibility(_ id: UUID) {

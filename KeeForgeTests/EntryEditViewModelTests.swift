@@ -6,6 +6,56 @@ import XCTest
 final class EntryEditViewModelTests: XCTestCase {
     private let sessionKey = SymmetricKey(size: .bits256)
 
+    func testNativeListMoveOffsetsPreserveRelativeOrderAndRejectStaleIndices() {
+        let form = EntryEditViewModel(createIn: UUID())
+        form.customFields = ["A", "B", "C", "D"].map { .init(key: $0) }
+        form.moveCustomFields(from: IndexSet([0, 2]), to: 4)
+        XCTAssertEqual(form.customFields.map(\.key), ["B", "D", "A", "C"])
+        form.moveCustomFields(from: IndexSet(integer: 8), to: 0)
+        form.moveCustomFields(from: IndexSet(integer: 0), to: -1)
+        XCTAssertEqual(form.customFields.map(\.key), ["B", "D", "A", "C"])
+    }
+
+    func testReorderTracksDirtyStateAndKeepsFieldIdentityProtectionAndRenames() throws {
+        let entry = KPEntry(
+            title: "Fields", customFields: ["Zeta": "secret", "Alpha": "plain"],
+            customFieldOrder: ["Zeta", "Alpha"], protectedStringKeys: ["Zeta"]
+        )
+        let form = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+        XCTAssertEqual(form.customFields.map(\.key), ["Zeta", "Alpha"])
+        XCTAssertFalse(form.isDirty)
+        let secret = try XCTUnwrap(form.customFields.first)
+        form.moveCustomField(id: secret.id, offset: 1)
+        XCTAssertTrue(form.isDirty)
+        XCTAssertEqual(form.customFields.map(\.key), ["Alpha", "Zeta"])
+        XCTAssertEqual(form.customFields.last, secret)
+        form.moveCustomField(id: secret.id, offset: -1)
+        XCTAssertFalse(form.isDirty)
+        form.moveCustomField(id: secret.id, offset: -1)
+        form.moveCustomField(id: UUID(), to: secret.id)
+        XCTAssertFalse(form.isDirty)
+        form.moveCustomField(id: secret.id, offset: 1)
+        form.customFields[1].key = " Renamed "
+        XCTAssertEqual(form.entryDraftPayload.customFieldOrder, ["Alpha", "Renamed"])
+        XCTAssertEqual(form.entryDraftPayload.protectedCustomFieldKeys, ["Renamed"])
+        XCTAssertEqual(entry.customFieldOrder, ["Zeta", "Alpha"], "Cancelling must leave the source untouched")
+    }
+
+    func testReorderKeepsHiddenFieldsAndURLsOutOfTheEditableSequence() {
+        let entry = KPEntry(
+            customFields: ["Zeta": "z", "Alpha": "a", "KP2A_URL_1": "https://example.com",
+                           PasskeyCredential.credentialIDKey: "id"],
+            customFieldOrder: ["Zeta", PasskeyCredential.credentialIDKey, "KP2A_URL_1", "Alpha"]
+        )
+        let form = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+        XCTAssertEqual(form.customFields.map(\.key), ["Zeta", "Alpha"])
+        XCTAssertEqual(form.entryDraftPayload.customFieldOrder, entry.customFieldOrder)
+        form.moveCustomField(id: form.customFields[0].id, to: form.customFields[1].id)
+        XCTAssertEqual(form.entryDraftPayload.customFieldOrder,
+                       ["Alpha", PasskeyCredential.credentialIDKey, "KP2A_URL_1", "Zeta"])
+        XCTAssertEqual(EntryEditViewModel.orderedCustomFieldsOutsideURLRows(of: entry).map(\.key), ["Zeta", "Alpha"])
+    }
+
     func testEditingEntryPayloadPreservesReadOnlyPasskeyFields() throws {
         let entry = KPEntry(
             title: "Original",
@@ -579,6 +629,26 @@ final class EntryEditViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.entryDraftPayload.protectedCustomFieldKeys, ["Card PIN"])
     }
 
+    func testProtectionToggleTracksDirtyStateAndPreservesHiddenMetadata() throws {
+        let key = PasskeyCredential.credentialIDKey
+        let entry = KPEntry(title: "Entry", customFields: ["PIN": "1234", key: "credential"],
+                            protectedStringKeys: [key])
+        let form = EntryEditViewModel(editing: entry, sessionKey: sessionKey)
+        XCTAssertFalse(form.isDirty)
+        form.customFields[0].isProtected = true
+        XCTAssertTrue(form.isDirty)
+        XCTAssertTrue(form.canSave)
+        XCTAssertEqual(form.entryDraftPayload.protectedCustomFieldKeys, ["PIN", key])
+        form.customFields[0].key = "Card PIN"
+        XCTAssertEqual(form.entryDraftPayload.protectedCustomFieldKeys, ["Card PIN", key])
+        form.customFields[0].isProtected = false
+        XCTAssertEqual(form.entryDraftPayload.protectedCustomFieldKeys, [key])
+        form.customFields[0].key = "PIN"
+        XCTAssertFalse(form.isDirty)
+        XCTAssertFalse(form.canSave)
+        XCTAssertEqual(entry.protectedStringKeys, [key], "Cancelling leaves the source untouched")
+    }
+
     func testAddedCustomFieldIsUnprotectedAndSavable() {
         let viewModel = EntryEditViewModel(createIn: UUID())
         viewModel.addCustomField()
@@ -717,7 +787,7 @@ final class EntryEditViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.canSave)
     }
 
-    func testAFieldTakingANameTheEntryProtectsIsEditedAndSavedProtected() throws {
+    func testProtectionFollowsTheFieldRatherThanAReusedName() throws {
         let entry = KPEntry(
             title: "Bank",
             customFields: ["PIN": "1234", "Branch": "Main Street"],
@@ -733,11 +803,11 @@ final class EntryEditViewModelTests: XCTestCase {
         viewModel.customFields[3].key = "Region"
 
         XCTAssertEqual(
-            viewModel.customFields.map { viewModel.isCustomFieldProtected($0) },
-            [false, true, true, false],
+            viewModel.customFields.map(\.isProtected),
+            [false, true, false, false],
             "Branch, Card PIN, the reused PIN, Region"
         )
-        XCTAssertEqual(viewModel.entryDraftPayload.protectedCustomFieldKeys, ["Card PIN", "PIN"])
+        XCTAssertEqual(viewModel.entryDraftPayload.protectedCustomFieldKeys, ["Card PIN"])
     }
 
     func testANewEntryInheritsNoProtectionByName() {
@@ -745,7 +815,7 @@ final class EntryEditViewModelTests: XCTestCase {
         viewModel.addCustomField()
         viewModel.customFields[0].key = "PIN"
 
-        XCTAssertFalse(viewModel.isCustomFieldProtected(viewModel.customFields[0]))
+        XCTAssertFalse(viewModel.customFields[0].isProtected)
     }
 
     func testTheLockPromptSaysWhatBlocksSaving() {

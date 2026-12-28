@@ -92,6 +92,16 @@ struct RegularDatabaseWorkspaceView: View {
                         Task { await viewModel.saveAndLockAfterLockRequest() }
                     }
                 }
+                Button("Export Copy…") {
+                    Task {
+                        await viewModel.continueEditingAfterLockRequest()
+                        // Presented while this alert is still dismissing, the
+                        // exporter would be dropped.
+                        try? await Task.sleep(for: .milliseconds(500))
+                        guard viewModel.isDirty else { return }
+                        viewModel.requestUnsavedChangesExport()
+                    }
+                }
                 Button("Lock and Discard", role: .destructive) {
                     let manuallyTriggered = viewModel.pendingLockRequest?.manuallyTriggered ?? false
                     viewModel.lockRequest(force: true, manuallyTriggered: manuallyTriggered)

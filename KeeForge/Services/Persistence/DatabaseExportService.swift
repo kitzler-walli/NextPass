@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 enum DatabaseExportError: Error, LocalizedError, Equatable, Sendable {
@@ -65,6 +66,29 @@ enum DatabaseExportService {
         )
     }
 
+    /// The session's working copy, unsaved changes included, as a database
+    /// file under the same master key. For a save that cannot reach its
+    /// destination: until it does, those changes exist only in memory. The
+    /// header (cipher, key derivation) comes from the copy on this device, as
+    /// a save's does, and nothing on the device is written.
+    static func exportUnsavedChanges(
+        draft: DatabaseDraft,
+        compositeKey: SymmetricKey,
+        reference: DatabaseReference,
+        now: Date = .now,
+        timeZone: TimeZone = .current
+    ) async throws -> ExportPayload {
+        let current = try await exportCurrentCopy(for: reference, now: now, timeZone: timeZone).data
+        let data = try await Task.detached(priority: .userInitiated) {
+            let header = try LocalDatabaseSaver.Environment.live.extractHeader(current, compositeKey, .mainApp)
+            return try draft.write(compositeKey: compositeKey, header: header, kdfPolicy: .mainApp)
+        }.value
+        return ExportPayload(
+            data: data,
+            suggestedFilename: unsavedChangesFilename(for: reference, date: now, timeZone: timeZone)
+        )
+    }
+
     /// The newest conflicted pending upload's own bytes, which the shared
     /// cache may no longer hold. Falls back to the current copy once no
     /// conflicted marker remains.
@@ -126,6 +150,10 @@ enum DatabaseExportService {
 
     static func currentCopyFilename(for reference: DatabaseReference, date: Date, timeZone: TimeZone = .current) -> String {
         "\(baseName(of: reference)) (NextPass copy \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
+    }
+
+    static func unsavedChangesFilename(for reference: DatabaseReference, date: Date, timeZone: TimeZone = .current) -> String {
+        "\(baseName(of: reference)) (NextPass unsaved changes \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
     }
 
     static func backupFilename(for reference: DatabaseReference, backup: Backup, timeZone: TimeZone = .current) -> String {

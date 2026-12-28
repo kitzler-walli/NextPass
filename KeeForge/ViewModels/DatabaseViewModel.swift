@@ -933,6 +933,27 @@ final class DatabaseViewModel {
         openedFormatVersion?.requiresReadOnlyMode == true
     }
 
+    /// Bumped by the lock warning's Export Copy; `UnsavedChangesBanner`, which
+    /// is on screen whenever there are unsaved changes, presents the export.
+    private(set) var unsavedChangesExportRequestID = 0
+
+    func requestUnsavedChangesExport() {
+        unsavedChangesExportRequestID += 1
+    }
+
+    /// The working copy with its unsaved changes as an encrypted database
+    /// file, for when a save cannot go through. Changes nothing in the session.
+    func exportUnsavedChanges() async throws -> DatabaseExportService.ExportPayload {
+        guard case .unlocked = state, let draft, draft.isDirty, let compositeKey else {
+            throw SaveError.saveContextUnavailable
+        }
+        return try await DatabaseExportService.exportUnsavedChanges(
+            draft: draft,
+            compositeKey: compositeKey,
+            reference: databaseReference
+        )
+    }
+
     /// Every entry outside the recycle bin that holds a passkey, in tree order.
     var passkeyEntries: [KPEntry] {
         _ = contentRevision

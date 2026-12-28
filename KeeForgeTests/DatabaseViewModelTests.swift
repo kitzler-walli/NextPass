@@ -1867,6 +1867,46 @@ final class DatabaseViewModelTests: XCTestCase {
     }
     #endif
 
+    func testExportUnsavedChangesEncryptsTheWorkingCopyAndLeavesTheSessionAndFileAlone() async throws {
+        let fileURL = try makeRelinkTarget(copying: fixtureURL())
+        let reference = try TestDatabaseSupport.makeReference(for: fileURL)
+        DatabaseListStore.update(reference)
+        let vm = try makeViewModel(reference: reference)
+        await vm.unlock(password: fixturePassword)
+        let bytesBefore = try Data(contentsOf: fileURL)
+
+        do {
+            _ = try await vm.exportUnsavedChanges()
+            XCTFail("A session without unsaved changes has nothing to export")
+        } catch {}
+
+        try vm.createGroup(named: "Unsaved Export Group", in: try XCTUnwrap(vm.visibleRootGroupID))
+        XCTAssertTrue(vm.isDirty)
+
+        let payload = try await vm.exportUnsavedChanges()
+
+        XCTAssertTrue(payload.suggestedFilename.contains("NextPass unsaved changes"))
+        XCTAssertTrue(payload.suggestedFilename.hasSuffix(".kdbx"))
+        let exported = try KDBXParser.parseWithMetaAndHeader(
+            data: payload.data,
+            compositeKey: try KDBXCrypto.compositeKey(password: fixturePassword, keyFileData: nil),
+            sessionKey: SymmetricKey(size: .bits256),
+            kdfPolicy: .mainApp
+        )
+        func contains(_ group: KPGroup) -> Bool {
+            group.name == "Unsaved Export Group" || group.groups.contains(where: contains)
+        }
+        XCTAssertTrue(contains(exported.rootGroup))
+        XCTAssertTrue(vm.isDirty, "Exporting is not saving")
+        XCTAssertEqual(try Data(contentsOf: fileURL), bytesBefore, "The database file must not be written")
+
+        vm.lock()
+        do {
+            _ = try await vm.exportUnsavedChanges()
+            XCTFail("A locked session has nothing to export")
+        } catch {}
+    }
+
     func testReunlockReopensTheEntrySelectedWhenLocking() async throws {
         SettingsService.reopenLastEntryAfterUnlock = true
         defer { SettingsService.reopenLastEntryAfterUnlock = false }

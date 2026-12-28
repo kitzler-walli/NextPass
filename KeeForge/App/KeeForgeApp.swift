@@ -1248,6 +1248,16 @@ struct DatabaseNavigationView: View {
                     Task { await viewModel.saveAndLockAfterLockRequest() }
                 }
             }
+            Button("Export Copy…") {
+                Task {
+                    await viewModel.continueEditingAfterLockRequest()
+                    // Presented while this alert is still dismissing, the
+                    // exporter would be dropped.
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard viewModel.isDirty else { return }
+                    viewModel.requestUnsavedChangesExport()
+                }
+            }
             Button("Lock and Discard", role: .destructive) {
                 let manuallyTriggered = viewModel.pendingLockRequest?.manuallyTriggered ?? false
                 viewModel.lockRequest(force: true, manuallyTriggered: manuallyTriggered)
@@ -1338,6 +1348,8 @@ struct DatabaseSavingOverlay: View {
 
 struct UnsavedChangesBanner: View {
     @Bindable var viewModel: DatabaseViewModel
+    @State private var exportRequest: DatabaseExportRequest?
+    @State private var exportCount = 0
 
     var body: some View {
         HStack(spacing: 8) {
@@ -1348,6 +1360,12 @@ struct UnsavedChangesBanner: View {
                 .font(.caption.weight(.medium))
 
             Spacer(minLength: 12)
+
+            // Until a save goes through, these changes exist only in memory;
+            // this hands them to Files as an encrypted database.
+            Button("Export Copy…", action: exportUnsavedChanges)
+                .font(.caption.weight(.semibold))
+                .accessibilityIdentifier("database.unsaved-indicator.export")
 
             Button("Retry Save") {
                 Task {
@@ -1361,8 +1379,18 @@ struct UnsavedChangesBanner: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Color.orange.opacity(0.12))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("database.unsaved-indicator")
+        // The lock warning's Export Copy lands here too.
+        .onChange(of: viewModel.unsavedChangesExportRequestID) { _, _ in
+            exportUnsavedChanges()
+        }
+        .databaseExporter(request: $exportRequest)
+    }
+
+    private func exportUnsavedChanges() {
+        exportCount += 1
+        exportRequest = .unsavedChanges(viewModel, requestID: exportCount)
     }
 }
 

@@ -240,6 +240,11 @@ final class SaveConflictMergeDeclineUITests: SaveConflictMergeUITestCase {
             waitForUnsavedIndicator(isPresent: true, timeout: Self.ciElementTimeout),
             "Declining the merge should leave the unsaved draft — and its banner — in place"
         )
+        // The draft exists only in memory here; the banner offers it as a file.
+        XCTAssertTrue(
+            app.buttons["database.unsaved-indicator.export"].isHittable,
+            "The unsaved-changes banner does not offer Export Copy"
+        )
 
         openGroup(named: attachmentsGroupName)
         XCTAssertTrue(

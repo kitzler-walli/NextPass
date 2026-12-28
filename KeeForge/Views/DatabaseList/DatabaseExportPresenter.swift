@@ -4,9 +4,19 @@ enum DatabaseExportRequest: Identifiable, Equatable {
     case currentCopy(DatabaseReference)
     case conflictedPendingUpload(DatabaseReference)
     case backup(DatabaseExportService.Backup, DatabaseReference)
+    /// An open session's working copy with its unsaved changes. The session
+    /// encrypts it when the export loads, so the request carries no bytes.
+    case unsavedChanges(DatabaseViewModel, requestID: Int)
+
+    /// By `id`: a session has no value equality.
+    static func == (lhs: DatabaseExportRequest, rhs: DatabaseExportRequest) -> Bool {
+        lhs.id == rhs.id
+    }
 
     var id: String {
         switch self {
+        case .unsavedChanges(let viewModel, let requestID):
+            "unsaved-changes-\(ObjectIdentifier(viewModel).hashValue)-\(requestID)"
         case .currentCopy(let reference):
             "current-copy-\(reference.id.uuidString)"
         case .conflictedPendingUpload(let reference):
@@ -82,6 +92,8 @@ private struct DatabaseExportPresenter: ViewModifier {
                 loaded = try await DatabaseExportService.exportConflictedPendingUpload(for: reference)
             case .backup(let backup, let reference):
                 loaded = try await DatabaseExportService.exportBackup(backup, for: reference)
+            case .unsavedChanges(let viewModel, _):
+                loaded = try await viewModel.exportUnsavedChanges()
             }
             guard !Task.isCancelled else { return }
             payload = loaded

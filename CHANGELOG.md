@@ -20,6 +20,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ### Fixes
 
+- iPhone and iPad: a long press on an entry's URL, user name or other field now offers Copy for the whole value. Before, the menu copied only one word of it or did not appear.
 - Merge Into: searching for the entry to keep now accepts several words and quoted terms, like the main search.
 - iPhone: a database's custom name is shown as the title of its entry list.
 - iPhone and iPad: the app's content is covered in the app switcher.

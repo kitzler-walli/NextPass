@@ -160,16 +160,40 @@ final class UnlockedDatabaseBrowseAndDetailUITests: UnlockedDatabaseUITestCase {
         for identifier in ["entry.copy.username", "entry.copy.password"] {
             let copyButton = app.buttons[identifier]
             XCTAssertTrue(revealElement(copyButton), "\(identifier) was not visible")
-            let idleLabel = copyButton.label
+            let confirmation = app.descendants(matching: .any)["copy-confirmation"]
 
             // Well left of the row's trailing buttons, on the value itself.
             copyButton.coordinate(withNormalizedOffset: CGVector(dx: -5, dy: 0.5)).tap()
 
-            let copied = expectation(for: NSPredicate(format: "label != %@", idleLabel), evaluatedWith: copyButton)
-            wait(for: [copied], timeout: 3)
+            XCTAssertTrue(confirmation.waitForExistence(timeout: 3), "Tapping the \(identifier) row did not copy")
+            XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
         }
 
         XCTAssertFalse(app.staticTexts["twitterpass123"].exists, "Tapping the password row revealed it")
+    }
+
+    /// A long press on the URL offers the row's own Copy every time. The
+    /// system selection menu it replaces copied only the word under the finger
+    /// and often did not appear. The pasteboard is not read, for the reason
+    /// `EntryRowCopyUITests` gives.
+    func testLongPressOnTheURLOffersCopyEveryTime() {
+        unlockSuccessfully()
+
+        openFixtureEntry()
+
+        let url = app.staticTexts["https://twitter.com"]
+        let usernameCopy = app.buttons["entry.copy.username"]
+        XCTAssertTrue(revealElement(url), "URL was not visible")
+        let menuCopy = app.buttons["entry.copy-menu.url"]
+
+        for attempt in 1...3 {
+            usernameCopy.tap()
+
+            url.press(forDuration: 1.0)
+            XCTAssertTrue(menuCopy.waitForExistence(timeout: 3), "Long press did not offer Copy (attempt \(attempt))")
+            menuCopy.tap()
+            XCTAssertTrue(menuCopy.waitForNonExistence(timeout: 3), "Copy did not close the menu (attempt \(attempt))")
+        }
     }
 
     func testFixtureEntryDetailShowsTimestamps() {

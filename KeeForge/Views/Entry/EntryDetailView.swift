@@ -743,6 +743,37 @@ struct SelectableNotesText: NSViewRepresentable {
 
 // MARK: - Field Rows
 
+private extension View {
+    /// Selectable on macOS, where dragging over a value and ⌘C copy part of
+    /// it. Not on iOS: the system selection menu there copies only the word
+    /// under the finger and often does not appear at all, so `fieldCopyMenu`
+    /// takes the long press instead.
+    @ViewBuilder
+    func macTextSelection() -> some View {
+        #if os(macOS)
+        textSelection(.enabled)
+        #else
+        self
+        #endif
+    }
+
+    /// On iOS a long press on the row offers Copy for the whole value, through
+    /// the row's own copy path.
+    @ViewBuilder
+    func fieldCopyMenu(identifier: String, copy: @escaping () -> Void) -> some View {
+        #if os(iOS)
+        contextMenu {
+            Button(action: copy) {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+            .accessibilityIdentifier(identifier)
+        }
+        #else
+        self
+        #endif
+    }
+}
+
 struct FieldRow: View {
     let label: String
     let value: String
@@ -788,7 +819,7 @@ struct FieldRow: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 24)
             Text(value)
-                .textSelection(.enabled)
+                .macTextSelection()
             Spacer()
             CopyButton(
                 text: value,
@@ -801,6 +832,7 @@ struct FieldRow: View {
         .onTapGesture {
             if copiesOnTap { rowTaps += 1 }
         }
+        .fieldCopyMenu(identifier: "\(accessibilityPrefix).copy-menu.\(normalizedLabel)") { rowTaps += 1 }
         .copyConfirmation(trigger: copyCount)
         .onChange(of: externalCopyID) { _, id in
             if id != nil { copyCount += 1 }
@@ -1031,6 +1063,7 @@ struct URLFieldRow: View {
     /// Changes when this URL was copied from outside the row (⇧⌘U).
     var externalCopyID: UUID?
     @Environment(\.openURL) private var openURL
+    @State private var rowTaps = 0
     @State private var copyCount = 0
 
     var body: some View {
@@ -1040,7 +1073,7 @@ struct URLFieldRow: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 24)
                 Text(url)
-                    .textSelection(.enabled)
+                    .macTextSelection()
                 Spacer()
                 if let link = WebsiteLink.openableURL(url) {
                     Button {
@@ -1055,8 +1088,10 @@ struct URLFieldRow: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("entry.url.open")
                 }
-                CopyButton(text: url, accessibilityID: "entry.copy.url", onCopied: { copyCount += 1 })
+                CopyButton(text: url, accessibilityID: "entry.copy.url", rowTaps: rowTaps, onCopied: { copyCount += 1 })
             }
+            .contentShape(Rectangle())
+            .fieldCopyMenu(identifier: "entry.copy-menu.url") { rowTaps += 1 }
             .copyConfirmation(trigger: copyCount)
         }
         .onChange(of: externalCopyID) { _, id in

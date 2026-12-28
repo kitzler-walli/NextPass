@@ -3223,6 +3223,9 @@ private extension KDBXCompatibilitySupport {
             tags: ["compat"],
             customFields: [
                 "Secret Custom": "custom-secret",
+                "Environment": "Staging",
+                "Obsolete": "old",
+                "Deleted Secret": "remove-me",
                 PasskeyCredential.credentialIDKey: "credential-id",
                 PasskeyCredential.relyingPartyKey: "example.com",
                 PasskeyCredential.usernameKey: "passkey-user",
@@ -3242,7 +3245,7 @@ private extension KDBXCompatibilitySupport {
                     xml: "<CustomData><Item><Key>CompatUnknown</Key><Value>PreserveMe</Value></Item></CustomData>"
                 ),
             ]),
-            protectedStringKeys: ["Secret Custom", PasskeyCredential.privateKeyPEMKey]
+            protectedStringKeys: ["Secret Custom", "Deleted Secret", PasskeyCredential.privateKeyPEMKey]
         )
 
         let softDeleteTarget = KPEntry(

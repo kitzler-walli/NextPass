@@ -83,6 +83,10 @@ enum FTPListingParser {
             if typeCharacter == "l", let arrow = name.range(of: " -> ") {
                 name = String(name[..<arrow.lowerBound])
             }
+            // A server that lists full pathnames; listings only need the leaf.
+            if name.contains("/") {
+                name = lastComponent(of: name)
+            }
             guard isListableName(name) else { return nil }
 
             return FTPListEntry(
@@ -109,7 +113,10 @@ enum FTPListingParser {
         let size = Int64(sizeOrDir)
         guard isFolder || size != nil else { return nil }
 
-        let name = String(line[tokens[3].lowerBound...])
+        var name = String(line[tokens[3].lowerBound...])
+        if name.contains("/") {
+            name = lastComponent(of: name)
+        }
         guard isListableName(name) else { return nil }
 
         return FTPListEntry(name: name, isFolder: isFolder, size: size, modifiedStamp: nil)

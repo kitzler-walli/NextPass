@@ -195,12 +195,39 @@ final class DatabaseExportServiceTests: XCTestCase {
         XCTAssertNotEqual(first, second, "Two shares of one database must not overwrite each other")
         XCTAssertEqual(try Data(contentsOf: first), payload.data)
 
-        DatabaseExportService.removeShareFile(first)
+        DatabaseExportService.removeShareFile(first, in: directory)
         XCTAssertFalse(FileManager.default.fileExists(atPath: first.deletingLastPathComponent().path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
 
         DatabaseExportService.purgeShareFiles(in: directory)
         XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    /// The filename comes from the database's own name, which a cloud server
+    /// supplies. It must not steer the write, or the cleanup, out of the
+    /// staging folder.
+    func testShareStagingKeepsAHostileNameInsideItsFolder() throws {
+        let directory = scratchDirectory.appendingPathComponent("share", isDirectory: true)
+        let outside = scratchDirectory.appendingPathComponent("keep", isDirectory: true)
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        let victim = outside.appendingPathComponent("victim.txt")
+        try Data("keep me".utf8).write(to: victim)
+
+        for name in ["../../keep/victim.txt", "..", ".", "", "a/b\\c:d.kdbx"] {
+            let payload = DatabaseExportService.ExportPayload(data: Data("ciphertext".utf8), suggestedFilename: name)
+            let staged = try DatabaseExportService.stageShareFile(payload, in: directory)
+            XCTAssertEqual(
+                staged.standardizedFileURL.deletingLastPathComponent().deletingLastPathComponent().path,
+                directory.standardizedFileURL.path,
+                "\(name) escaped the staging folder"
+            )
+            XCTAssertFalse(staged.lastPathComponent.contains("/"))
+        }
+        XCTAssertEqual(DatabaseExportService.shareFilename("a/b\\c:d.kdbx"), "a_b_c_d.kdbx")
+        XCTAssertEqual(try Data(contentsOf: victim), Data("keep me".utf8))
+
+        DatabaseExportService.removeShareFile(victim, in: directory)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: victim.path), "Only a staged file's own folder may be removed")
     }
 
     func testBackupDateParsesSaverFilenameInUTC() throws {

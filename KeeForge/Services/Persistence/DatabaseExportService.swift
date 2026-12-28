@@ -162,16 +162,34 @@ enum DatabaseExportService {
     /// which needs a file URL. Remove it with `removeShareFile(_:)` once the
     /// sheet closes.
     static func stageShareFile(_ payload: ExportPayload, in directory: URL = shareDirectory) throws -> URL {
-        let url = directory
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-            .appendingPathComponent(payload.suggestedFilename)
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try payload.data.write(to: url, options: .atomic)
+        let stagingDirectory = directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let url = stagingDirectory.appendingPathComponent(shareFilename(payload.suggestedFilename), isDirectory: false)
+        try FileManager.default.createDirectory(at: stagingDirectory, withIntermediateDirectories: true)
+        // Readable while the share sheet's receiver holds it open, sealed
+        // again once the device locks.
+        try payload.data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
         return url
     }
 
-    static func removeShareFile(_ url: URL) {
-        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    /// Removes a staged file with its own folder, and nothing else: a URL
+    /// that is not `<directory>/<folder>/<file>` is left alone.
+    static func removeShareFile(_ url: URL, in directory: URL = shareDirectory) {
+        let stagingDirectory = url.standardizedFileURL.deletingLastPathComponent()
+        guard stagingDirectory.deletingLastPathComponent().path == directory.standardizedFileURL.path else { return }
+        try? FileManager.default.removeItem(at: stagingDirectory)
+    }
+
+    /// One path component. The name comes from the database's filename, which
+    /// a cloud server supplies, so separators and dot names must not steer
+    /// the write out of the staging folder.
+    static func shareFilename(_ suggested: String) -> String {
+        let fallback = "Database.kdbx"
+        let cleaned = suggested
+            .components(separatedBy: CharacterSet(charactersIn: "/\\:\0"))
+            .joined(separator: "_")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleaned.isEmpty == false, cleaned != ".", cleaned != ".." else { return fallback }
+        return cleaned
     }
 
     /// Removes staged share copies an earlier launch left behind, when the

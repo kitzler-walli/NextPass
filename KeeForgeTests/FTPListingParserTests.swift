@@ -181,4 +181,15 @@ final class FTPURLTests: XCTestCase {
             "alex@nas.local"
         )
     }
+
+    /// A listed name is used as a filename on this device, so it is always
+    /// one path component, whatever the server sends.
+    func testListLinesWithPathnamesKeepOnlyTheLeafAndNeverADotName() {
+        XCTAssertEqual(
+            FTPListingParser.parseListLine("-rw-r--r-- 1 u g 12 Jan 01 12:00 ../../etc/vault.kdbx")?.name,
+            "vault.kdbx"
+        )
+        XCTAssertNil(FTPListingParser.parseListLine("-rw-r--r-- 1 u g 12 Jan 01 12:00 dir/.."))
+        XCTAssertEqual(FTPListingParser.parseListLine("01-31-24  09:15PM  1234  sub/vault.kdbx")?.name, "vault.kdbx")
+    }
 }

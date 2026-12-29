@@ -23,6 +23,8 @@ const footer = document.getElementById("connection");
 let pairing = null;
 let activeTab;
 let entries = [];
+/// The tab's site when `entries` was listed; a fill goes nowhere else.
+let entriesSite;
 /// Why the last fill could not reach the page, if the browser refused it.
 let fillError;
 /// What the fill found in each frame it ran in, shown when nothing was filled.
@@ -303,12 +305,15 @@ function showSearch() {
   let debounce;
   const run = async () => {
     const query = field.value.trim();
+    const site = currentSite();
     const response = await send({ action: "search", query, url: activeTab?.url ?? "" }).catch(() => null);
+    if (site !== currentSite() || !field.isConnected) return;
     if (!response?.ok) {
       if (response?.error === "locked") refresh();
       return;
     }
     entries = response.entries;
+    entriesSite = site;
     selectedIndex = 0;
     heading.textContent = query ? "Results" : "For this site";
     renderEntries(list, query);
@@ -324,7 +329,7 @@ function showSearch() {
       selectedIndex = Math.max(0, Math.min(entries.length - 1, selectedIndex + step));
       renderEntries(list, field.value.trim());
     } else if (event.key === "Enter" && entries[selectedIndex]) {
-      fill(entries[selectedIndex]);
+      fill(entries[selectedIndex], entriesSite);
     }
   });
   run();
@@ -371,36 +376,47 @@ function renderEntries(list, query) {
         ...(entry.username ? [copyUser] : []),
         copyPassword,
       ]);
-      row.addEventListener("click", () => fill(entry));
+      row.addEventListener("click", () => fill(entry, entriesSite));
       return row;
     })
   );
 }
 
-/// The picker window outlives the page it was opened for. True when the tab
-/// has gone or moved to another site, after showing that site's entries
-/// instead: nothing is filled on the strength of the old address.
-async function pageMoved() {
+function currentSite() {
+  return siteOf(hostOf(activeTab?.url ?? ""));
+}
+
+/// The picker window outlives the page it was opened for, so every step of a
+/// fill asks the browser where the tab is now. False unless it is still on the
+/// site the entry was listed for; the list then starts over for the new site.
+async function stillOn(expectedSite) {
   const current = activeTab?.id ? await chrome.tabs.get(activeTab.id).catch(() => null) : null;
   if (!current) {
     window.close();
-    return true;
+    return false;
   }
-  const moved = siteOf(hostOf(current.url)) !== siteOf(hostOf(activeTab.url));
   activeTab = current;
-  if (moved) refresh();
-  return moved;
+  if (currentSite() === expectedSite) return true;
+  pageChanged();
+  return false;
 }
 
-async function fill(entry) {
-  if (await pageMoved()) return;
+function pageChanged() {
+  entries = [];
+  entriesSite = undefined;
+  content.replaceChildren();
+  refresh();
+}
+
+async function fill(entry, expectedSite) {
+  if (!(await stillOn(expectedSite))) return;
   const response = await send({ action: "credentials", entryId: entry.id }).catch(() => null);
   if (!response?.ok) {
-    showRequestFailure(response, () => fill(entry));
+    showRequestFailure(response, () => fill(entry, expectedSite));
     return;
   }
-  if (await pageMoved()) return;
-  const pageSite = siteOf(hostOf(activeTab.url));
+  if (!(await stillOn(expectedSite))) return;
+  const pageSite = expectedSite;
   const allowedSites = [pageSite, ...(await grantedSites(pageSite))];
   if (await fillFrames(response, allowedSites)) {
     window.close();
@@ -409,7 +425,7 @@ async function fill(entry) {
 
   // Some sites load the login form from another site in a frame (ID Austria
   // from service.a-trust.at). Filling there takes the user's explicit consent.
-  if (await pageMoved()) return;
+  if (!(await stillOn(expectedSite))) return;
   const otherSites = skippedSites();
   if (otherSites.length === 0) {
     showMessage(fillError ? `NextPass couldn't reach this page: ${fillError}` : `No login fields found on this page. ${describeFrames()}`, { warn: true });
@@ -419,7 +435,7 @@ async function fill(entry) {
   showMessage(`The login form on this page comes from ${site}. Fill it there?`, {
     button: `Fill on ${site}`,
     onClick: async () => {
-      if (await pageMoved()) return;
+      if (!(await stillOn(expectedSite))) return;
       await rememberGrant(pageSite, site);
       if (await fillFrames(response, [...allowedSites, site])) {
         window.close();
@@ -577,8 +593,11 @@ function fillLogin(username, password, allowedSites) {
     chrome.tabs.onRemoved.addListener((id) => {
       if (id === tabId) window.close();
     });
-    chrome.tabs.onUpdated.addListener((id, change) => {
-      if (id === tabId && change.url) pageMoved();
+    chrome.tabs.onUpdated.addListener((id, change, tab) => {
+      if (id !== tabId || !change.url) return;
+      const site = currentSite();
+      activeTab = tab;
+      if (currentSite() !== site) pageChanged();
     });
   } else {
     [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });

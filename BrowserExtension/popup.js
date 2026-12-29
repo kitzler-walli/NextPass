@@ -377,14 +377,30 @@ function renderEntries(list, query) {
   );
 }
 
+/// The picker window outlives the page it was opened for. True when the tab
+/// has gone or moved to another site, after showing that site's entries
+/// instead: nothing is filled on the strength of the old address.
+async function pageMoved() {
+  const current = activeTab?.id ? await chrome.tabs.get(activeTab.id).catch(() => null) : null;
+  if (!current) {
+    window.close();
+    return true;
+  }
+  const moved = siteOf(hostOf(current.url)) !== siteOf(hostOf(activeTab.url));
+  activeTab = current;
+  if (moved) refresh();
+  return moved;
+}
+
 async function fill(entry) {
+  if (await pageMoved()) return;
   const response = await send({ action: "credentials", entryId: entry.id }).catch(() => null);
   if (!response?.ok) {
     showRequestFailure(response, () => fill(entry));
     return;
   }
-  if (!activeTab?.id) return;
-  const pageSite = siteOf(new URL(activeTab.url).hostname);
+  if (await pageMoved()) return;
+  const pageSite = siteOf(hostOf(activeTab.url));
   const allowedSites = [pageSite, ...(await grantedSites(pageSite))];
   if (await fillFrames(response, allowedSites)) {
     window.close();
@@ -393,6 +409,7 @@ async function fill(entry) {
 
   // Some sites load the login form from another site in a frame (ID Austria
   // from service.a-trust.at). Filling there takes the user's explicit consent.
+  if (await pageMoved()) return;
   const otherSites = skippedSites();
   if (otherSites.length === 0) {
     showMessage(fillError ? `NextPass couldn't reach this page: ${fillError}` : `No login fields found on this page. ${describeFrames()}`, { warn: true });
@@ -402,6 +419,7 @@ async function fill(entry) {
   showMessage(`The login form on this page comes from ${site}. Fill it there?`, {
     button: `Fill on ${site}`,
     onClick: async () => {
+      if (await pageMoved()) return;
       await rememberGrant(pageSite, site);
       if (await fillFrames(response, [...allowedSites, site])) {
         window.close();
@@ -556,6 +574,12 @@ function fillLogin(username, password, allowedSites) {
       if (event.key === "Escape") window.close();
     });
     activeTab = await chrome.tabs.get(tabId).catch(() => undefined);
+    chrome.tabs.onRemoved.addListener((id) => {
+      if (id === tabId) window.close();
+    });
+    chrome.tabs.onUpdated.addListener((id, change) => {
+      if (id === tabId && change.url) pageMoved();
+    });
   } else {
     [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
   }

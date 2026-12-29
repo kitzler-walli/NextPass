@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- Browser extension 2.2.0: fill a login that opens in a dialog window without a toolbar. Right-click the page and choose Fill with NextPass, or press ⌘⇧K.
+
 ## v1.21.0 (2026-12-28)
 
 ### New Features

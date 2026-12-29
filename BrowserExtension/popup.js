@@ -548,6 +548,16 @@ function fillLogin(username, password, allowedSites) {
 
 (async () => {
   pairing = await loadPairing();
-  [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  // Opened in a window of its own (background.js), the address names the tab.
+  const tabId = Number(new URLSearchParams(location.search).get("tabId"));
+  if (tabId) {
+    document.documentElement.classList.add("window");
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") window.close();
+    });
+    activeTab = await chrome.tabs.get(tabId).catch(() => undefined);
+  } else {
+    [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  }
   refresh();
 })();

@@ -6,6 +6,8 @@ macOS only. Connects the NextPass browser extension (`../../../BrowserExtension/
 
 extension popup → `fetch` `POST http://127.0.0.1:19735/` (one JSON message) → `BrowserBridgeServer` (Network.framework listener bound to loopback) → origin check → `BrowserBridgeRequestHandler` on the main actor → the active `DatabaseViewModel` (`BrowserBridgeVault`).
 
+In a window without a toolbar the popup cannot open, so the extension's service worker (`BrowserExtension/background.js`) opens `popup.html?tabId=…` in a window of its own. It is the same page and the same requests; `popup.html` is not web-accessible, so a site cannot open it or choose the tab.
+
 ## Files
 
 - `BrowserBridgeServer.swift` — the loopback listener and `BrowserBridgeHTTP`, just enough HTTP/1.1 for one request per connection (64 KB cap). A client gets `requestTimeout` (5 s) to deliver its request — only receiving is timed, since a `pair` answer waits for the user's click — and at most `maxConnections` (8) are served at once, so a local process cannot exhaust the app's file descriptors. Started and stopped by the "Allow Browser Extension" setting (`SettingsService.browserExtensionEnabled`, default off; `BrowserBridgeConnector.settingDidChangeNotification`). A request whose `Origin` is not `chrome-extension://<BrowserBridgeConnector.extensionID>` gets 403 before the handler sees it: the browser sets that header for extension requests and no web page can forge it.

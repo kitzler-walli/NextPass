@@ -4,6 +4,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- iPhone and iPad: a text field's AutoFill → Passwords menu now lists all your entries, sorted by name, and lets you insert the username, password or verification code. It used to list only entries with a verification code, so other logins could not be found (#5).
 - Browser extension 2.2.0: fill a login that opens in a dialog window without a toolbar. Right-click the page and choose Fill with NextPass, or press ⌘⇧K.
 
 ## v1.21.0 (2026-12-28)

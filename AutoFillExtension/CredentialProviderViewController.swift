@@ -366,6 +366,33 @@ extension CredentialProviderViewController: CredentialProviderPresenting {
         present(alert, animated: true)
     }
 
+    func presentTextInsertionFieldChoice(
+        entryTitle: String,
+        fields: [AutoFillTextInsertionField],
+        onSelect: @escaping (AutoFillTextInsertionField) -> Void,
+        onBack: @escaping () -> Void,
+        onCancel: @escaping () -> Void
+    ) {
+        // An alert, not an action sheet: it needs no popover anchor on iPad.
+        let alert = UIAlertController(
+            title: String(localized: "Choose What to Insert"),
+            message: entryTitle.isEmpty ? nil : entryTitle,
+            preferredStyle: .alert
+        )
+        for field in fields {
+            alert.addAction(UIAlertAction(title: field.title, style: .default) { _ in
+                onSelect(field)
+            })
+        }
+        alert.addAction(UIAlertAction(title: String(localized: "Back"), style: .default) { _ in
+            onBack()
+        })
+        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in
+            onCancel()
+        })
+        present(alert, animated: true)
+    }
+
     func presentGeneratedPassword(
         _ password: String,
         onUse: @escaping () -> Void,

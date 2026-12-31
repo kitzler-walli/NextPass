@@ -566,26 +566,108 @@ final class CredentialProviderCoordinatorTests: XCTestCase {
     /// specific one won and its lone host match was completed outright. A list
     /// request offers every host match under the requested domain instead, and
     /// the choice between them is the user's (#132).
-    func test_textInsertion_offersEveryCodeEntryAndInsertsTheSelectedCode() throws {
+    func test_textInsertion_listsEveryInsertableEntryByTitle() throws {
         let (coordinator, presenter) = makeCoordinator()
         let sessionKey = SymmetricKey(size: .bits256)
-        let withCode = try makeTOTPEntry(title: "GitHub", sessionKey: sessionKey)
-        let withoutCode = KPEntry(title: "No Code", username: "user")
+        let codeOnly = try makeTOTPEntry(title: "GitHub", sessionKey: sessionKey)
+        let login = KPEntry(title: "Burger", username: "user", password: try .encrypt("secret", using: sessionKey))
+        let empty = KPEntry(title: "Empty")
 
         coordinator.prepareTextInsertion()
         XCTAssertTrue(coordinator.hasPendingTextInsertion)
         XCTAssertTrue(coordinator.serviceIdentifiers.isEmpty)
-        seedUnlockedVaultState(coordinator, entries: [withCode, withoutCode], sessionKey: sessionKey)
+        seedUnlockedVaultState(coordinator, entries: [codeOnly, empty, login], sessionKey: sessionKey)
 
         coordinator.presentTextInsertionPicker()
 
-        let searchView = try XCTUnwrap(presenter.searchView)
-        XCTAssertEqual(searchView.entries.map(\.title), ["GitHub"])
-        searchView.onSelect(withCode)
+        XCTAssertEqual(try XCTUnwrap(presenter.searchView).entries.map(\.title), ["Burger", "GitHub"])
+    }
+
+    func test_textInsertion_asksForTheFieldAndInsertsThePassword() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let login = KPEntry(title: "Burger", username: "user", password: try .encrypt("secret", using: sessionKey))
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [login], sessionKey: sessionKey)
+        coordinator.presentTextInsertionPicker()
+        try XCTUnwrap(presenter.searchView).onSelect(login)
+
+        let choice = try XCTUnwrap(presenter.textInsertionFieldChoice)
+        XCTAssertEqual(choice.entryTitle, "Burger")
+        XCTAssertEqual(choice.fields, [.username, .password])
+        XCTAssertNil(presenter.insertedText, "Nothing is inserted before the field is chosen")
+        choice.onSelect(.password)
+
+        XCTAssertEqual(presenter.insertedText, "secret")
+        assertCleanedUp(coordinator)
+    }
+
+    func test_textInsertion_insertsTheUsername() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let login = KPEntry(title: "Burger", username: "user", password: try .encrypt("secret", using: sessionKey))
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [login], sessionKey: sessionKey)
+        coordinator.presentTextInsertionFieldChoice(for: login)
+        try XCTUnwrap(presenter.textInsertionFieldChoice).onSelect(.username)
+
+        XCTAssertEqual(presenter.insertedText, "user")
+        assertCleanedUp(coordinator)
+    }
+
+    func test_textInsertion_insertsTheCurrentCodeEvenWhenItIsTheOnlyField() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let withCode = try makeTOTPEntry(title: "GitHub", sessionKey: sessionKey)
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [withCode], sessionKey: sessionKey)
+        coordinator.presentTextInsertionPicker()
+        try XCTUnwrap(presenter.searchView).onSelect(withCode)
+
+        let choice = try XCTUnwrap(presenter.textInsertionFieldChoice)
+        XCTAssertEqual(choice.fields, [.verificationCode])
+        XCTAssertNil(presenter.insertedText)
+        choice.onSelect(.verificationCode)
 
         XCTAssertEqual(presenter.insertedText?.count, 6)
         XCTAssertNotEqual(presenter.insertedText, "------")
         XCTAssertNil(presenter.completedOneTimeCode)
+        assertCleanedUp(coordinator)
+    }
+
+    func test_textInsertion_backReturnsToTheEntryPicker() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let login = KPEntry(title: "Burger", username: "user", password: try .encrypt("secret", using: sessionKey))
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [login], sessionKey: sessionKey)
+        coordinator.presentTextInsertionFieldChoice(for: login)
+        presenter.searchView = nil
+        try XCTUnwrap(presenter.textInsertionFieldChoice).onBack()
+
+        XCTAssertEqual(presenter.searchView?.entries.map(\.title), ["Burger"])
+        XCTAssertNil(presenter.insertedText)
+        XCTAssertTrue(presenter.cancelledErrorCodes.isEmpty)
+    }
+
+    func test_textInsertion_cancellingTheFieldChoiceInsertsNothing() throws {
+        let (coordinator, presenter) = makeCoordinator()
+        let sessionKey = SymmetricKey(size: .bits256)
+        let login = KPEntry(title: "Burger", username: "user", password: try .encrypt("secret", using: sessionKey))
+
+        coordinator.prepareTextInsertion()
+        seedUnlockedVaultState(coordinator, entries: [login], sessionKey: sessionKey)
+        coordinator.presentTextInsertionFieldChoice(for: login)
+        let choice = try XCTUnwrap(presenter.textInsertionFieldChoice)
+        choice.onCancel()
+        choice.onSelect(.password)
+
+        XCTAssertNil(presenter.insertedText, "A choice made after the request ended is ignored")
+        XCTAssertEqual(presenter.cancelledErrorCodes, [.userCanceled])
         assertCleanedUp(coordinator)
     }
 

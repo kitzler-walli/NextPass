@@ -168,6 +168,16 @@ protocol CredentialProviderPresenting: AnyObject {
         onAcknowledge: @escaping () -> Void
     )
 
+    /// Text insertion only (iOS): which field of the chosen entry to insert.
+    /// `onBack` returns to the entry picker; `onCancel` ends the request.
+    func presentTextInsertionFieldChoice(
+        entryTitle: String,
+        fields: [AutoFillTextInsertionField],
+        onSelect: @escaping (AutoFillTextInsertionField) -> Void,
+        onBack: @escaping () -> Void,
+        onCancel: @escaping () -> Void
+    )
+
     func presentGeneratedPassword(
         _ password: String,
         onUse: @escaping () -> Void,
@@ -1242,14 +1252,52 @@ final class CredentialProviderCoordinator {
     }
 
     func presentTextInsertionPicker() {
-        let entries = parsedEntries.filter(\.hasTOTP)
+        let entries = parsedEntries
+            .filter { !AutoFillTextInsertionField.availableFields(for: $0).isEmpty }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         presentSearchView(entries: entries, includesDatabaseSwitcher: true) { [weak self] entry in
-            guard let self else { return }
-            guard let config = entry.totpConfig, let key = self.sessionKey else { self.cancelRequest(code: .failed); return }
-            let code = TOTPGenerator.generateCode(config: config, sessionKey: key)
-            guard code != "------" else { self.cancelRequest(code: .failed); return }
-            self.finishRequest { $0.completeTextInsertion(code) }
+            self?.presentTextInsertionFieldChoice(for: entry)
         }
+    }
+
+    /// Always asks, even for an entry with a single field: the menu names no
+    /// field, so nothing says which value the user meant.
+    func presentTextInsertionFieldChoice(for entry: KPEntry) {
+        let fields = AutoFillTextInsertionField.availableFields(for: entry)
+        guard !fields.isEmpty else {
+            presentTextInsertionPicker()
+            return
+        }
+        let generation = requestGeneration
+        presentWhenActive { [weak self] in
+            guard let self, isRequestActive(generation) else { return }
+            presenter?.presentTextInsertionFieldChoice(
+                entryTitle: entry.title,
+                fields: fields,
+                onSelect: { [weak self] field in
+                    guard let self, isRequestActive(generation) else { return }
+                    completeTextInsertion(from: entry, field: field)
+                },
+                onBack: { [weak self] in
+                    guard let self, isRequestActive(generation) else { return }
+                    presentTextInsertionPicker()
+                },
+                onCancel: { [weak self] in
+                    guard let self, isRequestActive(generation) else { return }
+                    cancelRequest(code: .userCanceled)
+                }
+            )
+        }
+    }
+
+    func completeTextInsertion(from entry: KPEntry, field: AutoFillTextInsertionField) {
+        guard let sessionKey,
+              let text = field.text(for: entry, allEntries: parsedRootGroup?.allEntries ?? parsedEntries, sessionKey: sessionKey) else {
+            cancelRequest(code: .failed)
+            return
+        }
+        AutoFillDiagnostics.log("completing text insertion")
+        finishRequest { $0.completeTextInsertion(text) }
     }
 
     /// Handles a pending save-password request after unlock. Save-password is

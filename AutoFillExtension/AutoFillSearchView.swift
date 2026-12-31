@@ -62,6 +62,11 @@ struct AutoFillSearchView: View {
         return searchEntries.filter(matchesSearch)
     }
 
+    /// "Matches" only fits a narrowed list: the full corpus matched nothing.
+    private var showsMatchesHeader: Bool {
+        !filteredEntries.isEmpty && filteredEntries.count < searchEntries.count
+    }
+
     /// Whether the picker is narrowed to matches — or to a domain search the
     /// coordinator pre-filled — while further credentials sit behind it. A
     /// request whose matching found nothing lands on that pre-filled search
@@ -165,7 +170,7 @@ struct AutoFillSearchView: View {
                         .accessibilityIdentifier("autofill.entry.exact")
                 }
             } header: {
-                if !filteredEntries.isEmpty { Text("Matches") }
+                if showsMatchesHeader { Text("Matches") }
             }
             if !possibleEntries.isEmpty {
                 Section("Possible matches") {

@@ -31,7 +31,7 @@ body:
     attributes:
       label: NextPass version
       description: Settings → About, or the TestFlight / App Store listing.
-      placeholder: e.g. 1.21.0
+      placeholder: e.g. 1.22.0
     validations:
       required: true
   - type: input

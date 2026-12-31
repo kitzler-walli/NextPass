@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.22.0 (2026-12-31)
+
 - New Settings → Display → Sidebar switches, as in Finder: choose whether All Entries, Verification Codes, Tags and Recycle Bin appear alongside your groups, in the sidebar on Mac and iPad and at the top of the database on iPhone. All Entries and Verification Codes are new lists that gather entries from every group; both are off by default. The Verification Codes list shows each entry's current code and countdown right in the row (#3, #4).
 - New Settings → Display → Colorful Icons switch: shows the standard entry and group icons in colour (blue folders, gold keys, red warnings) instead of the accent colour. Off by default (#1).
 - Long-press (or right-click on Mac) an entry in a list to copy its verification code with Copy Verification Code (#6).

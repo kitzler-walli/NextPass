@@ -522,7 +522,8 @@ struct RegularDatabaseWorkspaceView: View {
         return MacGroupNode(
             id: groupID,
             name: group.name,
-            icon: isRecycleBin ? "trash" : group.systemIconName,
+            iconID: group.iconID,
+            isRecycleBin: isRecycleBin,
             children: childNodes.isEmpty ? nil : childNodes
         )
     }
@@ -1059,7 +1060,8 @@ private struct MacTagRow: View {
 struct MacGroupNode: Identifiable {
     let id: UUID
     let name: String
-    let icon: String
+    let iconID: Int
+    let isRecycleBin: Bool
     let children: [MacGroupNode]?
 }
 
@@ -1126,7 +1128,7 @@ private struct MacGroupTreeRow: View {
             Text(node.name)
                 .lineLimit(1)
         } icon: {
-            Image(systemName: node.icon)
+            GroupStandardIcon(iconID: node.iconID, isRecycleBin: node.isRecycleBin)
         }
         .font(.body)
         .frame(maxWidth: .infinity, alignment: .leading)

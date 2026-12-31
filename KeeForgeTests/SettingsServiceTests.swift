@@ -78,6 +78,16 @@ final class SettingsServiceTests: XCTestCase {
         XCTAssertTrue(SettingsService.showDatabaseUsageStats)
     }
 
+    func testColorfulIconsDefaultsToOffAndPersists() {
+        AppDefaults.standard.removeObject(forKey: SettingsService.colorfulIconsKey)
+        XCTAssertFalse(SettingsService.colorfulIcons)
+
+        SettingsService.colorfulIcons = true
+        XCTAssertTrue(SettingsService.colorfulIcons)
+
+        AppDefaults.standard.removeObject(forKey: SettingsService.colorfulIconsKey)
+    }
+
     func testAppearanceModeDefaultsToSystem() {
         AppDefaults.standard.removeObject(forKey: appearanceModeKey)
         XCTAssertEqual(SettingsService.appearanceMode, .system)

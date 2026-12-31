@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var clipboardTimeout = SettingsService.clipboardTimeout
     @State private var autoUnlockWithFaceID = SettingsService.autoUnlockWithFaceID
     @State private var showWebsiteIcons = SettingsService.showWebsiteIcons
+    @State private var colorfulIcons = SettingsService.colorfulIcons
     @State private var showDatabaseUsageStats = SettingsService.showDatabaseUsageStats
     @State private var appearanceMode = SettingsService.appearanceMode
     @State private var quickAutoFillEnabled = SettingsService.quickAutoFillEnabled
@@ -80,6 +81,7 @@ struct SettingsView: View {
 
             MacDisplaySettingsTab(
                 showWebsiteIcons: $showWebsiteIcons,
+                colorfulIcons: $colorfulIcons,
                 showDatabaseUsageStats: $showDatabaseUsageStats,
                 appearanceMode: $appearanceMode,
                 sortOrder: $sortOrder,
@@ -179,6 +181,9 @@ struct SettingsView: View {
             .onChange(of: showWebsiteIcons) { _, newValue in
                 SettingsService.showWebsiteIcons = newValue
             }
+            .onChange(of: colorfulIcons) { _, newValue in
+                SettingsService.colorfulIcons = newValue
+            }
             .onChange(of: showDatabaseUsageStats) { _, newValue in
                 SettingsService.showDatabaseUsageStats = newValue
             }
@@ -249,6 +254,7 @@ struct SettingsView: View {
             NavigationLink {
                 DisplaySettingsView(
                     showWebsiteIcons: $showWebsiteIcons,
+                    colorfulIcons: $colorfulIcons,
                     showDatabaseUsageStats: $showDatabaseUsageStats,
                     appearanceMode: $appearanceMode,
                     sortOrder: $sortOrder,
@@ -686,6 +692,7 @@ private struct AutoFillSettingsView: View {
 
 private struct DisplaySettingsView: View {
     @Binding var showWebsiteIcons: Bool
+    @Binding var colorfulIcons: Bool
     @Binding var showDatabaseUsageStats: Bool
     @Binding var appearanceMode: SettingsService.AppearanceMode
     @Binding var sortOrder: DatabaseViewModel.SortOrder
@@ -735,6 +742,9 @@ private struct DisplaySettingsView: View {
 
     private var displaySection: some View {
         Section {
+            Toggle("Colorful Icons", isOn: $colorfulIcons)
+                .accessibilityIdentifier("settings.display.colorful-icons-toggle")
+
             Toggle("Download Website Favicons", isOn: $showWebsiteIcons)
                 .accessibilityIdentifier("settings.display.favicons-toggle")
         } header: {
@@ -924,6 +934,7 @@ private struct MacSecuritySettingsTab: View {
 
 private struct MacDisplaySettingsTab: View {
     @Binding var showWebsiteIcons: Bool
+    @Binding var colorfulIcons: Bool
     @Binding var showDatabaseUsageStats: Bool
     @Binding var appearanceMode: SettingsService.AppearanceMode
     @Binding var sortOrder: DatabaseViewModel.SortOrder
@@ -943,6 +954,9 @@ private struct MacDisplaySettingsTab: View {
             Section {
                 Toggle("Show Usage Stats in Database List", isOn: $showDatabaseUsageStats)
                     .accessibilityIdentifier("settings.display.usage-stats-toggle")
+
+                Toggle("Colorful Icons", isOn: $colorfulIcons)
+                    .accessibilityIdentifier("settings.display.colorful-icons-toggle")
 
                 Toggle("Download Website Favicons", isOn: $showWebsiteIcons)
                     .accessibilityIdentifier("settings.display.favicons-toggle")

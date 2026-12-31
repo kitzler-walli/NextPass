@@ -238,6 +238,17 @@ enum SettingsService {
         }
     }
 
+    static let colorfulIconsKey = "KeeForge.colorfulIcons"
+
+    static var colorfulIcons: Bool {
+        get {
+            AppDefaults.standard.bool(forKey: colorfulIconsKey)
+        }
+        set {
+            AppDefaults.standard.set(newValue, forKey: colorfulIconsKey)
+        }
+    }
+
     static var showDatabaseUsageStats: Bool {
         get {
             if AppDefaults.standard.object(forKey: Key.showDatabaseUsageStats) == nil {

@@ -4,6 +4,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- New Settings → Display → Colorful Icons switch: shows the standard entry and group icons in colour (blue folders, gold keys, red warnings) instead of the accent colour. Off by default (#1).
 - Long-press (or right-click on Mac) an entry in a list to copy its verification code with Copy Verification Code (#6).
 - Entry editor: switching Expires on now starts at today, midnight, as KeePass does, so the entry counts as expired unless you pick a later date or a preset. It used to start one month ahead (#2).
 - iPhone and iPad: a text field's AutoFill → Passwords menu now lists all your entries, sorted by name, and lets you insert the username, password or verification code. It used to list only entries with a verification code, so other logins could not be found (#5).

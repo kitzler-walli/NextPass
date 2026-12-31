@@ -762,8 +762,7 @@ struct GroupRow: View {
                             .frame(width: 22, height: 22)
                             .frame(width: 28)
                     } else {
-                        Image(systemName: isRecycleBin ? "trash" : group.systemIconName)
-                            .foregroundStyle(.tint)
+                        GroupStandardIcon(iconID: group.iconID, isRecycleBin: isRecycleBin)
                             .frame(width: 28)
                     }
 

@@ -1,7 +1,7 @@
 import XCTest
 
-/// Covers the Copy Username / Copy Password actions a long press adds to every
-/// entry row (#102). The copied value itself is not asserted: reading the
+/// Covers the Copy Username / Copy Password / Copy Verification Code actions a
+/// long press adds to every entry row (#102). The copied value itself is not asserted: reading the
 /// pasteboard from the runner process raises the system paste prompt, so these
 /// stay at the level the other row-context tests use — the action is offered
 /// where it should be, and hidden where the field is empty.
@@ -17,6 +17,8 @@ final class EntryRowCopyUITests: EntryEditUITestCase {
             preferredIdentifier: "entry.navlink"
         )
         XCTAssertTrue(app.buttons["entry-row.copy-password-context"].exists)
+        // Discord carries a verification code in `test.kdbx`.
+        XCTAssertTrue(app.buttons["entry-row.copy-verification-code-context"].exists)
 
         copyUsername.tap()
 

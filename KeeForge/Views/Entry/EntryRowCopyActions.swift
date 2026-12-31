@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Copy Username / Copy Password pair every entry row's context menu
-/// offers. Shared by the iOS group list, the entry list behind search and the
+/// The Copy Username / Copy Password / Copy Verification Code items every
+/// entry row's context menu offers. Shared by the iOS group list, the entry list behind search and the
 /// tag browser, and the macOS rows, so the wording, the device-owner gate, and
 /// the accessibility identifiers cannot drift per shell.
 struct EntryRowCopyActions: View {
@@ -21,6 +21,13 @@ struct EntryRowCopyActions: View {
                 Self.copyPassword(of: entry, viewModel: viewModel)
             }
             .accessibilityIdentifier("entry-row.copy-password-context")
+        }
+
+        if entry.hasTOTP, viewModel.sessionKey != nil {
+            Button("Copy Verification Code") {
+                Self.copyVerificationCode(of: entry, viewModel: viewModel)
+            }
+            .accessibilityIdentifier("entry-row.copy-verification-code-context")
         }
 
         #if os(macOS) && KEEFORGE_AUTO_TYPE
@@ -58,13 +65,14 @@ struct EntryRowCopyActions: View {
         }
     }
 
-    /// The macOS Copy Verification Code command (⇧⌘T) and its ⌘T alias. Not
-    /// behind the device-owner gate, matching the detail view's code row: the
+    /// This menu, the macOS Copy Verification Code command (⇧⌘T) and its ⌘T
+    /// alias. Not behind the device-owner gate, matching the detail view's code row: the
     /// code expires on its own.
     static func copyVerificationCode(of entry: KPEntry, viewModel: DatabaseViewModel) {
         guard let config = entry.totpConfig, let sessionKey = viewModel.sessionKey else { return }
         ClipboardService.copy(TOTPGenerator.generateCode(config: config, sessionKey: sessionKey))
         viewModel.recordEntryCopy(.verificationCode, entryID: entry.id)
+        HapticService.success()
     }
 
     private static func performPasswordCopy(of entry: KPEntry, viewModel: DatabaseViewModel) {

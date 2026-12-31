@@ -3755,6 +3755,62 @@ final class DatabaseViewModelTests: XCTestCase {
         XCTAssertNil(vm.selectedTag, "Selecting a group clears the tag selection")
     }
 
+    func testEntryCollectionsGatherLiveEntriesFromEveryGroup() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Collections")
+        let rootID = try XCTUnwrap(vm.visibleRootGroupID)
+        let existingCount = vm.entries(in: .allEntries).count
+        try vm.createGroup(named: "Nested", in: rootID)
+        let nestedID = try XCTUnwrap(vm.visibleRootGroup?.groups.first { $0.name == "Nested" }?.id)
+
+        try vm.applyEntryEdit(.createEntry(parentGroupID: rootID, draft: EntryDraftPayload(title: "Plain")))
+        try vm.applyEntryEdit(
+            .createEntry(
+                parentGroupID: nestedID,
+                draft: EntryDraftPayload(title: "With Code", totpConfig: .init(secret: "JBSWY3DPEHPK3PXP"))
+            )
+        )
+        try vm.applyEntryEdit(
+            .createEntry(
+                parentGroupID: rootID,
+                draft: EntryDraftPayload(title: "Recycled Code", totpConfig: .init(secret: "JBSWY3DPEHPK3PXP"))
+            )
+        )
+        let recycledID = try XCTUnwrap(vm.visibleRootGroup?.entries.first { $0.title == "Recycled Code" }?.id)
+        try vm.deleteEntry(recycledID, sendToRecycleBin: true)
+
+        XCTAssertEqual(vm.entryCount(in: .allEntries), existingCount + 2)
+        XCTAssertEqual(vm.entries(in: .verificationCodes).map(\.title), ["With Code"])
+    }
+
+    func testSelectingACollectionIsExclusiveWithGroupAndTagSelection() async throws {
+        let vm = try await makeCreatedViewModel(displayName: "Collection Selection")
+        let rootID = try XCTUnwrap(vm.visibleRootGroupID)
+        try vm.applyEntryEdit(
+            .createEntry(parentGroupID: rootID, draft: EntryDraftPayload(title: "Tagged", tags: ["work"]))
+        )
+        let entryID = try XCTUnwrap(vm.visibleRootGroup?.entries.first { $0.title == "Tagged" }?.id)
+        vm.selectedGroupID = rootID
+        vm.selectEntry(entryID)
+
+        vm.selectedCollection = .allEntries
+
+        XCTAssertNil(vm.selectedGroupID)
+        XCTAssertNil(vm.selectedEntryID)
+
+        try vm.applyEntryEdit(.createEntry(parentGroupID: rootID, draft: EntryDraftPayload(title: "Unrelated")))
+        XCTAssertEqual(vm.selectedCollection, .allEntries, "A rebuild must not snap back to the root group")
+        XCTAssertNil(vm.selectedGroupID)
+
+        vm.selectedTag = "work"
+        XCTAssertNil(vm.selectedCollection)
+
+        vm.selectedCollection = .verificationCodes
+        XCTAssertNil(vm.selectedTag)
+
+        vm.selectedGroupID = rootID
+        XCTAssertNil(vm.selectedCollection)
+    }
+
     func testSelectedTagSurvivesAnUnrelatedRebuild() async throws {
         let vm = try await makeCreatedViewModel(displayName: "Tag Selection Rebuild")
         let parentGroupID = try XCTUnwrap(vm.visibleRootGroupID)

@@ -13,6 +13,7 @@ struct RegularDatabaseWorkspaceView: View {
     /// pushes (`TagDestination`), the same pair the compact shell's path holds.
     @State private var navigationPath = NavigationPath()
     @State private var presentedSaveError: DatabaseSaveError?
+    private let sidebarVisibility = SidebarVisibility()
     @State private var isCloudReconnectInFlight = false
     #if os(iOS)
     /// Editor opened from the sidebar (New Entry, Edit Group). Hosted in the
@@ -325,6 +326,13 @@ struct RegularDatabaseWorkspaceView: View {
                         )
                     }
                 }
+                .navigationDestination(for: EntryCollection.self) { collection in
+                    EntryCollectionView(
+                        collection: collection,
+                        viewModel: viewModel,
+                        onSelectEntry: selectEntry
+                    )
+                }
             } else {
                 ContentUnavailableView(
                     "Vault Not Loaded",
@@ -418,7 +426,7 @@ struct RegularDatabaseWorkspaceView: View {
             }
             // The tag check keeps a re-fired onAppear from silently clearing a
             // sidebar tag selection — selecting a group deselects the tag.
-            if viewModel.selectedGroupID == nil, viewModel.selectedTag == nil {
+            if viewModel.selectedGroupID == nil, viewModel.selectedTag == nil, viewModel.selectedCollection == nil {
                 viewModel.selectedGroupID = viewModel.visibleRootGroupID
             }
         }
@@ -517,8 +525,12 @@ struct RegularDatabaseWorkspaceView: View {
 
     private func macGroupNode(for groupID: UUID) -> MacGroupNode? {
         guard let group = viewModel.group(withID: groupID) else { return nil }
-        let childNodes = viewModel.sortedGroups(group.groups).compactMap { macGroupNode(for: $0.id) }
-        let isRecycleBin = viewModel.currentRootGroup?.recycleBinUUID == groupID
+        let recycleBinID = viewModel.currentRootGroup?.recycleBinUUID
+        let childGroups = group.groups.filter {
+            $0.id != recycleBinID || sidebarVisibility.shows(.recycleBin)
+        }
+        let childNodes = viewModel.sortedGroups(childGroups).compactMap { macGroupNode(for: $0.id) }
+        let isRecycleBin = recycleBinID == groupID
         return MacGroupNode(
             id: groupID,
             name: group.name,
@@ -536,6 +548,7 @@ struct RegularDatabaseWorkspaceView: View {
         Binding(
             get: {
                 if let tag = viewModel.selectedTag { return .tag(tag) }
+                if let collection = viewModel.selectedCollection { return .collection(collection) }
                 if let groupID = viewModel.selectedGroupID { return .group(groupID) }
                 return nil
             },
@@ -545,6 +558,8 @@ struct RegularDatabaseWorkspaceView: View {
                     viewModel.selectedGroupID = groupID
                 case .tag(let tag):
                     viewModel.selectedTag = tag
+                case .collection(let collection):
+                    viewModel.selectedCollection = collection
                 case nil:
                     break
                 }
@@ -556,6 +571,16 @@ struct RegularDatabaseWorkspaceView: View {
     private var macSidebarColumn: some View {
         if let rootID = viewModel.visibleRootGroupID, let rootNode = macGroupNode(for: rootID) {
             List(selection: macSidebarSelection) {
+                let collections = sidebarVisibility.collections(in: viewModel)
+                if collections.isEmpty == false {
+                    Section {
+                        ForEach(collections, id: \.self) { collection in
+                            MacCollectionRow(collection: collection, viewModel: viewModel)
+                                .tag(MacSidebarSelection.collection(collection))
+                        }
+                    }
+                }
+
                 MacGroupTreeRow(
                     node: rootNode,
                     viewModel: viewModel,
@@ -570,7 +595,7 @@ struct RegularDatabaseWorkspaceView: View {
                 // Hidden at zero: unlike the iOS row, this section *is* the
                 // list, so an empty one would teach nothing.
                 let tags = viewModel.tagsInDisplayOrder
-                if tags.isEmpty == false {
+                if tags.isEmpty == false, sidebarVisibility.shows(.tags) {
                     Section("Tags") {
                         ForEach(Array(tags.enumerated()), id: \.element) { index, tag in
                             MacTagRow(tag: tag, fallbackIndex: index, viewModel: viewModel)
@@ -610,6 +635,14 @@ struct RegularDatabaseWorkspaceView: View {
             if let selectedTag = viewModel.selectedTag {
                 TagEntriesView(
                     tag: selectedTag,
+                    viewModel: viewModel,
+                    onSelectEntry: selectEntry,
+                    onRequestDeletion: { pendingDeletion = $0 }
+                )
+                .id(viewModel.contentRevision)
+            } else if let selectedCollection = viewModel.selectedCollection {
+                EntryCollectionView(
+                    collection: selectedCollection,
                     viewModel: viewModel,
                     onSelectEntry: selectEntry,
                     onRequestDeletion: { pendingDeletion = $0 }
@@ -863,6 +896,7 @@ struct RegularDatabaseWorkspaceView: View {
 enum MacSidebarSelection: Hashable {
     case group(UUID)
     case tag(String)
+    case collection(EntryCollection)
 }
 
 /// The macOS content column: the selected group's entries in a native
@@ -1023,6 +1057,32 @@ private struct MacSearchFieldKeys: ViewModifier {
 /// is the enclosing `List`'s, tagged `MacSidebarSelection.tag`; writing it
 /// clears the group selection through `DatabaseViewModel`, so exactly one
 /// sidebar row highlights.
+private struct MacCollectionRow: View {
+    let collection: EntryCollection
+    @Bindable var viewModel: DatabaseViewModel
+
+    var body: some View {
+        Label {
+            HStack {
+                Text(collection.title)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Text(viewModel.entryCount(in: collection).formatted())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: collection.systemImage)
+        }
+        .font(.body)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .macSelectableRowHover()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("sidebar.collection.\(collection.rawValue)")
+    }
+}
+
 private struct MacTagRow: View {
     let tag: String
     let fallbackIndex: Int

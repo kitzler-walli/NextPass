@@ -1195,6 +1195,9 @@ struct DatabaseNavigationView: View {
                     TagEntriesView(tag: tag, viewModel: viewModel)
                 }
             }
+            .navigationDestination(for: EntryCollection.self) { collection in
+                EntryCollectionView(collection: collection, viewModel: viewModel)
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 8) {
                     if viewModel.saveError?.isWriteScopeRequired == true {

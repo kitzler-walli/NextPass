@@ -22,6 +22,7 @@ struct MacEntriesList: View {
     /// Kept as the iOS lists' identifier so both platforms' UI tests match the
     /// same rows; the group column uses `entry.navlink`.
     var rowIdentifier: String = "search.entry.navlink"
+    var showsVerificationCodes = false
     /// A change hands keyboard focus to the list; search results use it to
     /// take over from the search field on an arrow key.
     var focusRequestID = 0
@@ -48,6 +49,7 @@ struct MacEntriesList: View {
                 entry: entry,
                 viewModel: viewModel,
                 showsFolderPath: showsFolderPath,
+                showsVerificationCodes: showsVerificationCodes,
                 rowIdentifier: rowIdentifier,
                 isListFocused: $isListFocused,
                 onOpenEntry: openEntry,
@@ -162,6 +164,7 @@ struct MacEntryRow: View {
     let entry: KPEntry
     @Bindable var viewModel: DatabaseViewModel
     var showsFolderPath: Bool = false
+    var showsVerificationCodes = false
     var rowIdentifier: String = "entry.navlink"
     @FocusState.Binding var isListFocused: Bool
     let onOpenEntry: (UUID) -> Void
@@ -188,7 +191,8 @@ struct MacEntryRow: View {
                 entry: entry,
                 username: viewModel.resolvingFieldReferences(entry.username),
                 customIconData: viewModel.customIconData(for: entry),
-                folderPath: showsFolderPath ? viewModel.folderPath(forEntryID: entry.id) : nil
+                folderPath: showsFolderPath ? viewModel.folderPath(forEntryID: entry.id) : nil,
+                liveCodeSessionKey: showsVerificationCodes ? viewModel.sessionKey : nil
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)

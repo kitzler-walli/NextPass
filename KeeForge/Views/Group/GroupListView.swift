@@ -1,3 +1,4 @@
+import CryptoKit
 import SwiftUI
 
 struct GroupListView: View {
@@ -24,6 +25,7 @@ struct GroupListView: View {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
+    private let sidebarVisibility = SidebarVisibility()
     @State private var showSettings = false
     @State private var activeEditor: EntryEditViewModel?
     /// The group editor's form state, or `nil` when no editor is presented.
@@ -46,7 +48,10 @@ struct GroupListView: View {
     }
 
     private var visibleGroups: [KPGroup] {
-        resolvedGroup?.groups ?? []
+        let groups = resolvedGroup?.groups ?? []
+        guard sidebarVisibility.shows(.recycleBin) == false else { return groups }
+        let recycleBinID = viewModel.currentRootGroup?.recycleBinUUID
+        return groups.filter { $0.id != recycleBinID }
     }
 
     private var visibleEntries: [KPEntry] {
@@ -80,11 +85,19 @@ struct GroupListView: View {
             if viewModel.searchText.isEmpty {
                 if let resolvedGroup {
                     List {
-                        // Stays visible at zero tags: its empty state is what
-                        // teaches the user how to add one.
                         if isVisibleRoot {
-                            Section {
-                                tagsRow()
+                            let collections = sidebarVisibility.collections(in: viewModel)
+                            if collections.isEmpty == false || sidebarVisibility.shows(.tags) {
+                                Section {
+                                    ForEach(collections, id: \.self) { collection in
+                                        collectionRow(for: collection)
+                                    }
+                                    // Stays visible at zero tags: its empty
+                                    // state teaches the user how to add one.
+                                    if sidebarVisibility.shows(.tags) {
+                                        tagsRow()
+                                    }
+                                }
                             }
                         }
 
@@ -397,6 +410,15 @@ struct GroupListView: View {
     /// `NavigationLink`: every shell that renders this view browses through a
     /// `NavigationStack` (the macOS split view builds its own sidebar Tags
     /// section instead and never shows this row).
+    @ViewBuilder
+    private func collectionRow(for collection: EntryCollection) -> some View {
+        NavigationLink(value: collection) {
+            EntryCollectionRow(collection: collection, viewModel: viewModel)
+        }
+        .accessibilityIdentifier("group-list.collection-row.\(collection.rawValue)")
+        .macHoverHighlight()
+    }
+
     @ViewBuilder
     private func tagsRow() -> some View {
         NavigationLink(value: TagDestination.allTags) {
@@ -815,6 +837,29 @@ struct TagBrowserRow: View {
     }
 }
 
+/// The current verification code and its countdown, for a list row.
+struct EntryRowLiveCode: View {
+    @State private var totp: TOTPViewModel
+
+    init(config: TOTPConfig, sessionKey: SymmetricKey) {
+        _totp = State(initialValue: TOTPViewModel(config: config, sessionKey: sessionKey))
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(totp.code)
+                .font(.body.monospacedDigit().weight(.semibold))
+                .contentTransition(.numericText())
+                .accessibilityIdentifier("entry-row.totp-code")
+            CountdownRing(progress: totp.progress, seconds: totp.secondsRemaining)
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
+        }
+        .onAppear { totp.start() }
+        .onDisappear { totp.stop() }
+    }
+}
+
 struct EntryRow: View {
     let entry: KPEntry
     /// The subtitle to show; callers pass the entry's username with field
@@ -822,6 +867,9 @@ struct EntryRow: View {
     var username: String
     var customIconData: Data? = nil
     var folderPath: String? = nil
+    /// Set by the Verification Codes list, the one list that shows the
+    /// current code in the row instead of the has-a-code badge.
+    var liveCodeSessionKey: SymmetricKey? = nil
 
     var body: some View {
         HStack {
@@ -868,7 +916,9 @@ struct EntryRow: View {
                     .accessibilityIdentifier("entry-row.passkey")
             }
 
-            if entry.totpConfig != nil {
+            if let config = entry.totpConfig, let liveCodeSessionKey {
+                EntryRowLiveCode(config: config, sessionKey: liveCodeSessionKey)
+            } else if entry.totpConfig != nil {
                 Image(systemName: "clock.badge.checkmark")
                     .font(.caption)
                     .foregroundStyle(.green)

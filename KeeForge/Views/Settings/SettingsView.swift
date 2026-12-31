@@ -703,6 +703,7 @@ private struct DisplaySettingsView: View {
             themeSection
             privacySection
             displaySection
+            SidebarSettingsSection()
             sortSection
 
             if showWebsiteIcons {
@@ -965,6 +966,8 @@ private struct MacDisplaySettingsTab: View {
                     Text("Fetches icons from DuckDuckGo. Only the website domain is sent.")
                 }
             }
+
+            SidebarSettingsSection()
 
             Section("Entry List") {
                 Picker("Default Sort Order", selection: $sortOrder) {

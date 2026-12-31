@@ -581,6 +581,7 @@ final class DatabaseViewModel {
                 selectedEntryID = nil
                 if selectedGroupID != nil {
                     selectedTag = nil
+                    selectedCollection = nil
                 }
             }
             resetInactivityTimer()
@@ -596,6 +597,21 @@ final class DatabaseViewModel {
                 selectedEntryID = nil
                 if selectedTag != nil {
                     selectedGroupID = nil
+                    selectedCollection = nil
+                }
+            }
+            resetInactivityTimer()
+        }
+    }
+    /// The entry collection selected in the macOS sidebar, mutually exclusive
+    /// with `selectedGroupID` and `selectedTag` the same way those two are.
+    var selectedCollection: EntryCollection? {
+        didSet {
+            if oldValue != selectedCollection {
+                selectedEntryID = nil
+                if selectedCollection != nil {
+                    selectedGroupID = nil
+                    selectedTag = nil
                 }
             }
             resetInactivityTimer()
@@ -1647,7 +1663,10 @@ final class DatabaseViewModel {
         guard let parentGroupID = entryParentGroupIDs[entryID] else { return }
         let matchesSelectedTag = selectedTag.map { tagEntryIDs[$0]?.contains(entryID) == true } ?? false
         let matchesSearch = isSearchQueryEmpty == false && searchResults.contains { $0.id == entryID }
-        if matchesSelectedTag == false, matchesSearch == false {
+        let matchesSelectedCollection = selectedCollection.map { collection in
+            entries(in: collection).contains { $0.id == entryID }
+        } ?? false
+        if matchesSelectedTag == false, matchesSearch == false, matchesSelectedCollection == false {
             selectedGroupID = parentGroupID
         }
         selectedEntryID = entryID
@@ -2368,6 +2387,7 @@ final class DatabaseViewModel {
         navigationPath = NavigationPath()
         selectedGroupID = nil
         selectedTag = nil
+        selectedCollection = nil
         selectedEntryID = nil
         entrySelection = nil
         #if os(macOS)
@@ -3458,6 +3478,7 @@ final class DatabaseViewModel {
         isSearchActive = false
         selectedGroupID = nil
         selectedTag = nil
+        selectedCollection = nil
         selectedEntryID = nil
         entrySelection = nil
         let expectedLockCycleID = lockCycleID
@@ -4130,6 +4151,7 @@ final class DatabaseViewModel {
         guard let visibleRootGroupID else {
             selectedGroupID = nil
             selectedTag = nil
+            selectedCollection = nil
             selectedEntryID = nil
             entrySelection = nil
             return
@@ -4152,10 +4174,10 @@ final class DatabaseViewModel {
 
         if let selectedGroupID, groupIndex[selectedGroupID] == nil {
             self.selectedGroupID = visibleRootGroupID
-        } else if selectedGroupID == nil, selectedTag == nil {
+        } else if selectedGroupID == nil, selectedTag == nil, selectedCollection == nil {
             // Only fall back to the root when nothing else is selected — a tag
-            // selection deliberately leaves `selectedGroupID` nil, and snapping
-            // it back here would clear the tag on the next rebuild.
+            // or collection selection deliberately leaves `selectedGroupID` nil,
+            // and snapping it back here would clear it on the next rebuild.
             selectedGroupID = visibleRootGroupID
         }
 

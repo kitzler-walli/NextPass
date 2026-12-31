@@ -31,7 +31,7 @@ struct TagEntriesView: View {
                     description: Text("No entries carry this tag anymore.")
                 )
             } else {
-                TagEntriesList(
+                ShellEntriesList(
                     entries: entries,
                     viewModel: viewModel,
                     onSelectEntry: onSelectEntry,
@@ -40,25 +40,27 @@ struct TagEntriesView: View {
                 .accessibilityIdentifier("tag-entries.list")
             }
         }
-        .modifier(TagEntriesTitle(tag: tag))
+        .modifier(ShellListTitle(title: tag))
     }
 }
 
-/// The tag's entries, per shell — the same split `SearchView` makes, and for
-/// the same reason: macOS selects an entry in the content column rather than
-/// pushing it, so the column needs the native `List(selection:)` that carries
-/// arrow keys and type-select.
-private struct TagEntriesList: View {
+/// A cross-group list's entries, per shell — the same split `SearchView` makes,
+/// and for the same reason: macOS selects an entry in the content column rather
+/// than pushing it, so the column needs the native `List(selection:)` that
+/// carries arrow keys and type-select.
+struct ShellEntriesList: View {
     let entries: [KPEntry]
     @Bindable var viewModel: DatabaseViewModel
     let onSelectEntry: ((KPEntry) -> Void)?
     let onRequestDeletion: ((PendingDeletion) -> Void)?
+    var showsVerificationCodes = false
 
     var body: some View {
         #if os(macOS)
         MacEntriesList(
             viewModel: viewModel,
             entries: entries,
+            showsVerificationCodes: showsVerificationCodes,
             onRequestDeletion: onRequestDeletion
         )
         #else
@@ -66,26 +68,27 @@ private struct TagEntriesList: View {
             entries: entries,
             viewModel: viewModel,
             onSelectEntry: onSelectEntry,
-            onRequestDeletion: onRequestDeletion
+            onRequestDeletion: onRequestDeletion,
+            showsVerificationCodes: showsVerificationCodes
         )
         #endif
     }
 }
 
-/// Titles the tag-filtered list per shell: iOS pushes it, so the tag becomes the
+/// Titles a cross-group list per shell: iOS pushes it, so the name becomes the
 /// navigation title (standard truncation for long names); macOS renders it in
 /// the split view's content column, where the window title belongs to the
-/// database, so the tag becomes the subtitle the way the group name does in
+/// database, so the name becomes the subtitle the way the group name does in
 /// `MacEntriesColumn`.
-private struct TagEntriesTitle: ViewModifier {
-    let tag: String
+struct ShellListTitle: ViewModifier {
+    let title: String
 
     func body(content: Content) -> some View {
         #if os(macOS)
-        content.navigationSubtitle(tag)
+        content.navigationSubtitle(title)
         #else
         content
-            .navigationTitle(tag)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.large)
         #endif
     }

@@ -1,5 +1,5 @@
 name: Bug report
-description: Something isn't working correctly in KeeForge
+description: Something isn't working correctly in NextPass
 type: Bug
 body:
   - type: markdown
@@ -29,9 +29,9 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: KeeForge version
-      description: Settings → About, or the App Store listing.
-      placeholder: e.g. 1.4.2
+      label: NextPass version
+      description: Settings → About, or the TestFlight / App Store listing.
+      placeholder: e.g. 1.21.0
     validations:
       required: true
   - type: input

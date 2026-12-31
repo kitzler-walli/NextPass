@@ -1644,9 +1644,9 @@ final class EntryEditViewModelTests: XCTestCase {
     }
 
     /// KeePassXC stores a date on every entry and only `Expires` says whether
-    /// it counts, so a disabled date must not seed the picker: switching
-    /// expiration on would otherwise expire the entry on the spot.
-    func testEditingAnEntryWithADisabledDateStartsOffWithAFutureDate() {
+    /// it counts, so a disabled date must not seed the picker; it starts at
+    /// today's midnight like any entry that never expired.
+    func testEditingAnEntryWithADisabledDateStartsOffAtTodaysMidnight() {
         let staleDate = Date(timeIntervalSince1970: 1_000)
         let viewModel = EntryEditViewModel(
             editing: KPEntry(title: "Bank", expires: false, expiryTime: staleDate),
@@ -1654,14 +1654,14 @@ final class EntryEditViewModelTests: XCTestCase {
         )
 
         XCTAssertFalse(viewModel.expires)
-        XCTAssertGreaterThan(viewModel.expiryDate, .now)
+        XCTAssertEqual(viewModel.expiryDate, Calendar.current.startOfDay(for: .now))
         XCTAssertFalse(viewModel.isDirty)
         XCTAssertEqual(viewModel.entryDraftPayload.expiry, .never)
 
         viewModel.expires = true
 
         XCTAssertTrue(viewModel.isDirty)
-        XCTAssertFalse(viewModel.isExpiryDateInPast)
+        XCTAssertTrue(viewModel.isExpiryDateInPast)
     }
 
     func testTurningExpiryOffAndBackOnReturnsToTheSavedState() {

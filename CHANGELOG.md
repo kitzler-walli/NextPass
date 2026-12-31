@@ -5,6 +5,7 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 ## Unreleased
 
 - Long-press (or right-click on Mac) an entry in a list to copy its verification code with Copy Verification Code (#6).
+- Entry editor: switching Expires on now starts at today, midnight, as KeePass does, so the entry counts as expired unless you pick a later date or a preset. It used to start one month ahead (#2).
 - iPhone and iPad: a text field's AutoFill → Passwords menu now lists all your entries, sorted by name, and lets you insert the username, password or verification code. It used to list only entries with a verification code, so other logins could not be found (#5).
 - Browser extension 2.2.0: fill a login that opens in a dialog window without a toolbar. Right-click the page and choose Fill with NextPass, or press ⌘⇧K.
 

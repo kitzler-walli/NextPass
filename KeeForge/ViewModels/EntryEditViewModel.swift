@@ -207,7 +207,7 @@ final class EntryEditViewModel {
         self.totpDigits = totpDigits
         self.totpAlgorithm = totpAlgorithm
         self.expires = expiryTime != nil
-        self.expiryDate = expiryTime ?? Self.date(months: Self.defaultExpiryMonths, after: .now)
+        self.expiryDate = expiryTime ?? Self.defaultExpiryDate()
         let seededAttachments = attachments.map { Attachment(name: $0.name, source: .existing($0)) }
         self.attachments = seededAttachments
         self.passkeyCredential = passkeyCredential
@@ -771,8 +771,11 @@ final class EntryEditViewModel {
     }
 
     /// Where the date picker starts when an entry that never expired is
-    /// switched to expiring.
-    private static let defaultExpiryMonths = 1
+    /// switched to expiring: today at midnight, as in KeePass, so the entry
+    /// reads as expired unless a later date is picked.
+    static func defaultExpiryDate(now: Date = .now) -> Date {
+        Calendar.current.startOfDay(for: now)
+    }
 
     private static func date(months: Int, after date: Date) -> Date {
         Calendar.current.date(byAdding: .month, value: months, to: date) ?? date

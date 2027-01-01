@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.22.1 (2027-01-01)
+
 - Mac: Perform Auto-Type is now a menu, as in KeePassXC. Besides the entry's own sequence you can type just the username, password, verification code or address, with or without Enter.
 
 ## v1.22.0 (2026-12-31)

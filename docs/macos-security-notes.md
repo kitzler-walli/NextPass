@@ -410,7 +410,10 @@ Store build alone. What bounds it:
 
 - The only permission is the post-event privilege (`CGPreflightPostEventAccess`
   / `CGRequestPostEventAccess`), listed under Privacy & Security ▸
-  Accessibility. Sandboxed apps may post events with it; NextPass does not use
+  Accessibility and, from macOS 27.3, ▸ System & App Protection Override. There
+  the user adds NextPass by hand and must choose Override System Protections,
+  the broad grant macOS warns about in five steps; the narrower Choose Apps
+  grant does not cover posted keystrokes. Sandboxed apps may post events with it; NextPass does not use
   the AX API and asks for no Screen Recording. Without it NextPass explains
   and posts nothing. No entitlement or Info.plist key was added for it; that
   still has to be confirmed on a sandboxed Developer ID build and an App Store

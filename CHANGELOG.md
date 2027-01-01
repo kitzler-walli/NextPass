@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- Mac: on macOS 27.3 and later, Auto-Type now explains how to allow typing in the new System & App Protection Override settings: add NextPass with + and choose Override System Protections.
+
 ## v1.22.1 (2027-01-01)
 
 - Mac: Perform Auto-Type is now a menu, as in KeePassXC. Besides the entry's own sequence you can type just the username, password, verification code or address, with or without Enter.

@@ -1023,10 +1023,12 @@ private struct AutoTypeSettingsSection: View {
 
             if isGranted == false {
                 HStack {
-                    Button("Allow Typing…") {
-                        isGranted = permission.request()
+                    if permission.requiresManualGrant == false {
+                        Button("Allow Typing…") {
+                            isGranted = permission.request()
+                        }
+                        .accessibilityIdentifier("settings.auto-type.grant")
                     }
-                    .accessibilityIdentifier("settings.auto-type.grant")
 
                     Button("Open System Settings") {
                         permission.openSystemSettings()
@@ -1037,7 +1039,11 @@ private struct AutoTypeSettingsSection: View {
         } header: {
             Text("Auto-Type")
         } footer: {
-            Text("Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ Accessibility. The receiving app, and any app that monitors keyboard input, sees the typed characters.")
+            if permission.requiresManualGrant {
+                Text("Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ System & App Protection Override; add NextPass there with + and choose Override System Protections. The receiving app, and any app that monitors keyboard input, sees the typed characters.")
+            } else {
+                Text("Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ Accessibility. The receiving app, and any app that monitors keyboard input, sees the typed characters.")
+            }
             Text("Press the hotkey in any app to type an entry that matches it. The picker shows entry titles and user names above that app; turn off Always Ask to type a single match right away.")
         }
         .onAppear { isGranted = permission.isGranted }

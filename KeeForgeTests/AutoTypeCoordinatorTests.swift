@@ -13,6 +13,7 @@ final class AutoTypeCoordinatorTests: XCTestCase {
 
     private final class FakePermission: AutoTypePermissionProviding {
         var isGranted = true
+        var requiresManualGrant = false
         func request() -> Bool { isGranted }
         func openSystemSettings() {}
     }

@@ -5598,6 +5598,46 @@
         }
       }
     },
+    "Auto-Type types an entry's username and password into the app you were using, as if you typed them yourself. macOS lists this permission under Privacy & Security ▸ System & App Protection Override." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Type gibt Benutzername und Passwort eines Eintrags in die App ein, die du zuletzt verwendet hast – so, als würdest du sie selbst tippen. macOS führt diese Berechtigung unter Datenschutz & Sicherheit ▸ Umgehen von Schutzfunktionen für System und Apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La escritura automática escribe el nombre de usuario y la contraseña de una entrada en la app que estabas usando, como si los escribieras tú. macOS muestra este permiso en Privacidad y seguridad ▸ Anulación de las protecciones del sistema y las apps."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie automatique tape le nom d'utilisateur et le mot de passe d'une entrée dans l'app que vous utilisiez, comme si vous les tapiez vous-même. macOS affiche cette autorisation dans Confidentialité et sécurité ▸ Ignorer les protections du système et des apps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動入力は、項目のユーザ名とパスワードを直前に使っていたアプリに、自分でタイプしたかのように入力します。この許可は macOS の「プライバシーとセキュリティ ▸ システムとアプリの保護の上書き」に表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动输入会将条目的用户名和密码输入到你之前使用的应用中，就像你亲自键入一样。macOS 在“隐私与安全性 ▸ 系统与App保护覆盖”中列出此权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動輸入會將項目的使用者名稱和密碼輸入到你先前使用的 App 中，就像你親自鍵入一樣。macOS 在「隱私權與安全性 ▸ 覆蓋系統與App防護」中列出此權限。"
+          }
+        }
+      }
+    },
     "Auto-Unlock with Face ID" : {
       "localizations" : {
         "de" : {
@@ -20588,6 +20628,46 @@
         }
       }
     },
+    "In System Settings, click +, choose NextPass and then Override System Protections. Allowing only selected apps is not enough for typing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke in den Systemeinstellungen auf +, wähle NextPass und dann „Schutzfunktionen des Systems umgehen“. Nur ausgewählte Apps zu erlauben reicht für das Eingeben nicht aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes del Sistema, haz clic en +, elige NextPass y después «Anular protecciones del sistema». Permitir solo algunas apps no basta para escribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Réglages Système, cliquez sur +, choisissez NextPass, puis « Ignorer les protections système ». Autoriser seulement certaines apps ne suffit pas pour la saisie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定で「+」をクリックし、NextPass を選んでから「システム保護を上書き」を選択してください。一部のアプリだけを許可しても入力はできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统设置中点按“+”，选取 NextPass，然后选取“覆盖系统保护”。仅允许所选应用不足以进行输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系統設定中按一下「+」，選擇 NextPass，然後選擇「覆蓋系統防護」。只允許所選的 App 不足以進行輸入。"
+          }
+        }
+      }
+    },
     "Include in AutoFill" : {
       "localizations" : {
         "de" : {
@@ -22665,6 +22745,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 一次只顯示一個資料庫的建議，即最近解鎖的那個。解鎖另一個已選取的資料庫，即可切換出現的條目。"
+          }
+        }
+      }
+    },
+    "macOS then warns about everything this permission could allow and asks you to confirm each point. NextPass uses it only to type." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS warnt anschließend vor allem, was diese Berechtigung ermöglichen könnte, und lässt dich jeden Punkt bestätigen. NextPass nutzt sie ausschließlich zum Eingeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A continuación, macOS advierte de todo lo que este permiso podría permitir y te pide confirmar cada punto. NextPass solo lo usa para escribir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous avertit ensuite de tout ce que cette autorisation pourrait permettre et vous demande de confirmer chaque point. NextPass ne l'utilise que pour la saisie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続いて macOS が、この許可で可能になることすべてについて警告を表示し、各項目の確認を求めます。NextPass はこの許可を入力にのみ使用します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随后 macOS 会就此权限可能允许的所有操作发出警告，并请你逐项确认。NextPass 仅将其用于输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接著 macOS 會就此權限可能允許的所有操作提出警告，並請你逐項確認。NextPass 僅將其用於輸入。"
           }
         }
       }
@@ -29490,6 +29610,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「執行自動輸入」（⇧⌘V）會將所選項目的使用者名稱和密碼輸入到你先前使用的 App 中。macOS 在「隱私權與安全性 ▸ 輔助使用」中列出此權限。接收輸入的 App 以及任何監視鍵盤輸入的 App 都能看到輸入的字元。"
+          }
+        }
+      }
+    },
+    "Perform Auto-Type (⇧⌘V) types the selected entry's username and password into the app you were using. macOS lists the permission under Privacy & Security ▸ System & App Protection Override; add NextPass there with + and choose Override System Protections. The receiving app, and any app that monitors keyboard input, sees the typed characters." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Auto-Type ausführen“ (⇧⌘V) gibt Benutzername und Passwort des ausgewählten Eintrags in die App ein, die du zuletzt verwendet hast. macOS führt die Berechtigung unter Datenschutz & Sicherheit ▸ Umgehen von Schutzfunktionen für System und Apps; füge NextPass dort mit + hinzu und wähle „Schutzfunktionen des Systems umgehen“. Die empfangende App und jede App, die Tastatureingaben überwacht, sieht die eingegebenen Zeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Ejecutar escritura automática» (⇧⌘V) escribe el nombre de usuario y la contraseña de la entrada seleccionada en la app que estabas usando. macOS muestra este permiso en Privacidad y seguridad ▸ Anulación de las protecciones del sistema y las apps; añade NextPass allí con + y elige «Anular protecciones del sistema». La app que recibe la escritura, y cualquier app que supervise el teclado, ve los caracteres escritos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Lancer la saisie automatique » (⇧⌘V) tape le nom d'utilisateur et le mot de passe de l'entrée sélectionnée dans l'app que vous utilisiez. macOS affiche cette autorisation dans Confidentialité et sécurité ▸ Ignorer les protections du système et des apps ; ajoutez-y NextPass avec +, puis choisissez « Ignorer les protections système ». L'app qui reçoit la saisie, et toute app qui surveille le clavier, voit les caractères tapés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自動入力を実行」（⇧⌘V）は、選択した項目のユーザ名とパスワードを直前に使っていたアプリに入力します。この許可は macOS の「プライバシーとセキュリティ ▸ システムとアプリの保護の上書き」に表示されます。そこで「+」から NextPass を追加し、「システム保護を上書き」を選択してください。入力先のアプリと、キーボード入力を監視するアプリは、入力された文字を見ることができます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“执行自动输入”（⇧⌘V）会将所选条目的用户名和密码输入到你之前使用的应用中。macOS 在“隐私与安全性 ▸ 系统与App保护覆盖”中列出此权限；请在那里用“+”添加 NextPass，并选取“覆盖系统保护”。接收输入的应用以及任何监视键盘输入的应用都能看到输入的字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「執行自動輸入」（⇧⌘V）會將所選項目的使用者名稱和密碼輸入到你先前使用的 App 中。macOS 在「隱私權與安全性 ▸ 覆蓋系統與App防護」中列出此權限；請在那裡用「+」加入 NextPass，並選擇「覆蓋系統防護」。接收輸入的 App 以及任何監視鍵盤輸入的 App 都能看到輸入的字元。"
           }
         }
       }

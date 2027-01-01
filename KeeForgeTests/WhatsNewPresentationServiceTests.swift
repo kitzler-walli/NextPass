@@ -141,6 +141,26 @@ final class WhatsNewPresentationServiceTests: XCTestCase {
         XCTAssertFalse(release.features.contains { $0.id == "spanish-localization" })
     }
 
+    func testForcedUITestPresentationFallsBackToTheLatestCatalogRelease() {
+        for platform in [WhatsNewPlatform.iOS, .macOS] {
+            let release = WhatsNewPresentationService.releaseToPresent(
+                currentVersion: "99.0.0",
+                platform: platform,
+                defaults: defaults,
+                uiTestingPresentationOverride: true
+            )
+            XCTAssertEqual(release?.version, WhatsNewCatalog.latestVersion)
+        }
+        XCTAssertNil(
+            WhatsNewPresentationService.releaseToPresent(
+                currentVersion: "99.0.0",
+                platform: .macOS,
+                defaults: defaults,
+                uiTestingPresentationOverride: nil
+            )
+        )
+    }
+
     func testUITestingCanSuppressOrForcePresentation() {
         XCTAssertNil(
             WhatsNewPresentationService.releaseToPresent(

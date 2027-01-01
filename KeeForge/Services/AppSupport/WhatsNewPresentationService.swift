@@ -54,6 +54,10 @@ struct WhatsNewRelease: Identifiable, Sendable {
 /// platform-specific destination. A feature one platform does not have belongs
 /// behind `platforms:`, or needs a second entry carrying that platform's wording.
 enum WhatsNewCatalog {
+    /// The newest case below; what an opted-in UI test shows when the
+    /// current version has no catalog entry.
+    static let latestVersion = "1.16.0"
+
     static func release(version: String, platform: WhatsNewPlatform) -> WhatsNewRelease? {
         let features: [WhatsNewFeature]
 
@@ -375,18 +379,20 @@ enum WhatsNewPresentationService {
             return nil
         }
 
+        // Opted-in UI tests need deterministic presentation even when the
+        // simulator's defaults survived a previous test run, or the current
+        // version has nothing to show.
+        if uiTestingPresentationOverride == true {
+            return currentVersion.flatMap { WhatsNewCatalog.release(version: $0, platform: platform) }
+                ?? WhatsNewCatalog.release(version: WhatsNewCatalog.latestVersion, platform: platform)
+        }
+
         guard let currentVersion,
               let release = WhatsNewCatalog.release(
                   version: currentVersion,
                   platform: platform
               ) else {
             return nil
-        }
-
-        // Opted-in UI tests need deterministic presentation even when the
-        // simulator's defaults survived a previous test run.
-        if uiTestingPresentationOverride == true {
-            return release
         }
 
         let history = WhatsNewPresentationHistory(defaults: defaults)

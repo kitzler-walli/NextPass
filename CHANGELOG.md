@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+## v1.22.3 (2027-01-01)
+
 - Mac: with Reopen Last Entry After Unlock on, the entry list now scrolls to the reopened entry instead of leaving it out of sight further down.
 
 ## v1.22.2 (2027-01-01)

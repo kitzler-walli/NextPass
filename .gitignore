@@ -87,6 +87,7 @@ Secrets/
 !.claude/skills/**
 .claude/skills/**/.DS_Store
 scratch/
+.playwright-mcp/
 
 # Distribution settings (SSH alias, server path, team ID)
 distribution/config.local.sh

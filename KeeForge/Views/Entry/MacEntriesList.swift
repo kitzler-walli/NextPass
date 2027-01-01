@@ -126,6 +126,10 @@ extension View {
     /// selection. A click in the list's empty area deselects in AppKit and
     /// writes nil: the view model keeps its entry, and the local value is
     /// restored, since only a real change makes the table highlight it again.
+    ///
+    /// A selection the list did not make itself — the entry reopened after
+    /// unlock, a new or duplicated entry — is scrolled into view by
+    /// `MacSelectedRowScroller`; AppKit only does that for clicks and arrow keys.
     func macEntrySelection(_ listSelection: Binding<UUID?>, viewModel: DatabaseViewModel) -> some View {
         onChange(of: viewModel.selectedEntryID, initial: true) { _, entryID in
             listSelection.wrappedValue = entryID
@@ -137,6 +141,7 @@ extension View {
                 listSelection.wrappedValue = viewModel.selectedEntryID
             }
         }
+        .background(MacSelectedRowScroller(selection: viewModel.selectedEntryID))
     }
 
     /// Edit ▸ Copy (⌘C) on a focused entry list or entry detail copies the
@@ -272,6 +277,93 @@ struct MacEntryRow: View {
 
     private var sendToRecycleBin: Bool {
         viewModel.isEntryInRecycleBin(entryID: entry.id) == false
+    }
+}
+/// Keeps a list's selected row visible. `ScrollViewReader.scrollTo` does
+/// nothing for a list that is still loading its rows, which is the case right
+/// after unlock, so this asks the list's own table once it has the row.
+private struct MacSelectedRowScroller: NSViewRepresentable {
+    let selection: UUID?
+
+    func makeNSView(context: Context) -> Probe {
+        Probe()
+    }
+
+    func updateNSView(_ probe: Probe, context: Context) {
+        guard context.coordinator.selection != selection else { return }
+        context.coordinator.selection = selection
+        probe.selectionChanged()
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator {
+        var selection: UUID?
+    }
+
+    final class Probe: NSView {
+        private weak var table: NSTableView?
+        private var needsScroll = true
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            scheduleScroll()
+        }
+
+        func selectionChanged() {
+            needsScroll = true
+            scheduleScroll()
+        }
+
+        private func scheduleScroll() {
+            DispatchQueue.main.async { [weak self] in
+                self?.scrollIfNeeded()
+            }
+        }
+
+        private func scrollIfNeeded() {
+            guard needsScroll, let table = attachedTable(), table.window != nil,
+                  table.selectedRow >= 0, table.bounds.height > 0 else { return }
+            needsScroll = false
+            table.scrollRowToVisible(table.selectedRow)
+        }
+
+        /// The table of the list this view is the background of: the nearest
+        /// ancestor's first table. Its selection and frame notifications retry
+        /// a scroll that came before the row existed.
+        private func attachedTable() -> NSTableView? {
+            if let table { return table }
+            var ancestor = superview
+            while let view = ancestor {
+                if let found = view.firstDescendantTable() {
+                    table = found
+                    found.postsFrameChangedNotifications = true
+                    for name in [NSTableView.selectionDidChangeNotification, NSView.frameDidChangeNotification] {
+                        NotificationCenter.default.addObserver(self, selector: #selector(tableChanged), name: name, object: found)
+                    }
+                    return found
+                }
+                ancestor = view.superview
+            }
+            return nil
+        }
+
+        @objc private func tableChanged(_ notification: Notification) {
+            scheduleScroll()
+        }
+    }
+}
+
+private extension NSView {
+    func firstDescendantTable() -> NSTableView? {
+        for subview in subviews {
+            if let table = subview as? NSTableView ?? subview.firstDescendantTable() {
+                return table
+            }
+        }
+        return nil
     }
 }
 #endif

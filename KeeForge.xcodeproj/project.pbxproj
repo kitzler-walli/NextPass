@@ -52,6 +52,7 @@
 		0C90D211537483D4DCFB9977 /* AutoFillSaveCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553C63DEBDFFD48E4FC4646E /* AutoFillSaveCoordinator.swift */; };
 		0C956F373E3BF4C1DA9B7852 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 345F85088E798C5B426CFFF2 /* PrivacyInfo.xcprivacy */; };
 		0D59ABCEF906DC0410B0D4A7 /* SharedVaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B29C7E6A73F5DDFE71DB6E /* SharedVaultStore.swift */; };
+		0D64FE0360F6C287AA3C03DF /* long-list.kdbx in Resources */ = {isa = PBXBuildFile; fileRef = D339FB8B68BE16E56B645CFB /* long-list.kdbx */; };
 		0D8F5AAD36E2E99D58BE5BCE /* DatabaseListStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E56924FBDB62B185403ECA2 /* DatabaseListStore.swift */; };
 		0DB261D955659EE3DFF1505A /* FaviconIconEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 021DE9F44EFF3D719BCE76DB /* FaviconIconEncoder.swift */; };
 		0DFF7C87E66AB78D968C59C0 /* WebDAVCloudProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B34D490C64CC4D568F1384 /* WebDAVCloudProviderTests.swift */; };
@@ -322,6 +323,7 @@
 		57CDC87DBE02EAE8FA11700B /* AutoTypeCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30B5B0641EF7DB88B3B7A3DD /* AutoTypeCoordinatorTests.swift */; };
 		5824A096CA626030F971EC2C /* AutoFillEntryCreatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6878B6041AE23174ADDCE6 /* AutoFillEntryCreatorView.swift */; };
 		59085F03BBFD6149C900AF6E /* EntrySelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1396505556F1A30E312193A4 /* EntrySelection.swift */; };
+		591ED4926D3E8884188CCEE6 /* MacReopenLastEntryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50EB653307E8891A5338F3A2 /* MacReopenLastEntryUITests.swift */; };
 		593F3597EC5E308BE2BA67BC /* AutoLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A60D769EF54ACAE8FAFEC73 /* AutoLockTests.swift */; };
 		598299941927D52B73BA73BE /* URLSchemeFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B2FABC051E0E4F1B4BCFBE /* URLSchemeFormatTests.swift */; };
 		59ADE684D5F68C0BC02EB0CC /* LocalDatabaseSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B6F08C62E668E72877D297 /* LocalDatabaseSaver.swift */; };
@@ -1201,6 +1203,7 @@
 		4F97E4DEBF17DC23B5695A4A /* CredentialProviderPickerCreationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialProviderPickerCreationTests.swift; sourceTree = "<group>"; };
 		50107994AC5A4E705F829F17 /* WebDAVConnectViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVConnectViewModel.swift; sourceTree = "<group>"; };
 		50AEA9210D3D3DA7B54C67F5 /* AutoFillStoreInspectorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoFillStoreInspectorModel.swift; sourceTree = "<group>"; };
+		50EB653307E8891A5338F3A2 /* MacReopenLastEntryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReopenLastEntryUITests.swift; sourceTree = "<group>"; };
 		51105ADF7C41EB47401418D9 /* TOTPGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOTPGenerator.swift; sourceTree = "<group>"; };
 		5262DAD579E97D03F4BBD00C /* FieldReferenceResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldReferenceResolver.swift; sourceTree = "<group>"; };
 		52E6959E8F9A249BED612C30 /* AttachmentPreviewFileStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentPreviewFileStoreTests.swift; sourceTree = "<group>"; };
@@ -1412,6 +1415,7 @@
 		D110757CD127D7FD4DA8F9AB /* PasswordStrengthEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordStrengthEstimator.swift; sourceTree = "<group>"; };
 		D15DBC84769C820D86294442 /* KeyFileUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyFileUITests.swift; sourceTree = "<group>"; };
 		D265572977E75D10885314BB /* IOSUserActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSUserActivityTests.swift; sourceTree = "<group>"; };
+		D339FB8B68BE16E56B645CFB /* long-list.kdbx */ = {isa = PBXFileReference; path = "long-list.kdbx"; sourceTree = "<group>"; };
 		D3E1425327264227236C2B67 /* FTPConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FTPConnectView.swift; sourceTree = "<group>"; };
 		D763140F783B299E5E1BD920 /* KDBXMergerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KDBXMergerTests.swift; sourceTree = "<group>"; };
 		D92FD27E759F00EDA86B1F88 /* DatabaseReferenceMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseReferenceMigrationTests.swift; sourceTree = "<group>"; };
@@ -1824,6 +1828,7 @@
 				F3D5CCD3DC2893DC1A65D6DC /* demo.kdbx */,
 				7C952B79722C3508D5DCBEFD /* invalid-xml.keyx */,
 				320AC2496F42E61F67071683 /* kitchen-sink.kdbx */,
+				D339FB8B68BE16E56B645CFB /* long-list.kdbx */,
 				DA7E69D810AF109169A84A63 /* screenshots.kdbx */,
 				8F5D08487A8DF3C72204ADEB /* test-arbitrary.key */,
 				D0A537AE058B5206F5260C70 /* test-hex.key */,
@@ -1856,6 +1861,7 @@
 			isa = PBXGroup;
 			children = (
 				455FD53F5742BDF61762E71D /* MacListKeyboardNavigationUITests.swift */,
+				50EB653307E8891A5338F3A2 /* MacReopenLastEntryUITests.swift */,
 				6CB88CC16B6EF72B737A8030 /* MacScreenshotAuditUITests.swift */,
 				2AA6343D62E6D446EC5AD832 /* MacSmokeUITests.swift */,
 				BE3F7365E8B09C1E10D9EEBA /* MacUITestCase.swift */,
@@ -2660,6 +2666,7 @@
 				54BB20CF78BEF18B76E556B7 /* demo-keyfile.key in Resources */,
 				F15FD8501FA0278ABD3EB902 /* demo.kdbx in Resources */,
 				F936028E4A85CE3878123A66 /* kitchen-sink.kdbx in Resources */,
+				0D64FE0360F6C287AA3C03DF /* long-list.kdbx in Resources */,
 				EFD8C7FEC2B152CC7E3F0D52 /* screenshots.kdbx in Resources */,
 				A05D930AFFD3F011100F4C5D /* test.kdbx in Resources */,
 			);
@@ -3661,6 +3668,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				194088D1E95D2D23636FD257 /* MacListKeyboardNavigationUITests.swift in Sources */,
+				591ED4926D3E8884188CCEE6 /* MacReopenLastEntryUITests.swift in Sources */,
 				6B84A04EB2748B6AA14D6603 /* MacScreenshotAuditUITests.swift in Sources */,
 				1FA75E9BF4CCDE4BB34A5EE1 /* MacSmokeUITests.swift in Sources */,
 				FDD8325D11F3007AF254C73A /* MacUITestCase.swift in Sources */,

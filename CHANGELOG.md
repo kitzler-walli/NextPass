@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- Mac: with Reopen Last Entry After Unlock on, the entry list now scrolls to the reopened entry instead of leaving it out of sight further down.
+
 ## v1.22.2 (2027-01-01)
 
 - Mac: on macOS 27.3 and later, Auto-Type now explains how to allow typing in the new System & App Protection Override settings: add NextPass with + and choose Override System Protections.

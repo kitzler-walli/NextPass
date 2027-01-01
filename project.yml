@@ -540,6 +540,8 @@ targets:
     sources:
       - path: KeeForgeMacUITests
         excludes: ["README.md", "CLAUDE.md", "AGENTS.md"]
+      - path: TestFixtures/long-list.kdbx
+        buildPhase: resources
 
   KeeForgeMacTests:
     type: bundle.unit-test

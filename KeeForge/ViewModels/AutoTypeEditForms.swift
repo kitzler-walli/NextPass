@@ -132,7 +132,7 @@ final class EntryAutoTypeForm {
 
     /// The text of `AutoTypeSequence.defaultSequence(for:)`; an entry with
     /// neither field starts from KeePassXC's full default.
-    static func builtInSequence(username: String, hasPassword: Bool) -> String {
+    nonisolated static func builtInSequence(username: String, hasPassword: Bool) -> String {
         switch (username.isEmpty == false, hasPassword) {
         case (false, true): "{PASSWORD}{ENTER}"
         case (true, false): "{USERNAME}{ENTER}"

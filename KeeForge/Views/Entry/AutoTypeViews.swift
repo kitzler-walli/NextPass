@@ -2,11 +2,19 @@
 import SwiftUI
 
 /// Perform Auto-Type in an entry row's context menu and the entry detail
-/// toolbar. Renders nothing where the app did not install the coordinator.
+/// toolbar, with KeePassXC's submenu of sequences. Renders nothing where the
+/// app did not install the coordinator.
 struct AutoTypeEntryAction: View {
     enum Placement {
         case contextMenu
         case toolbar
+
+        var identifier: String {
+            switch self {
+            case .contextMenu: "entry-row.auto-type-context"
+            case .toolbar: "entry-detail.auto-type"
+            }
+        }
     }
 
     let entryID: UUID
@@ -15,27 +23,47 @@ struct AutoTypeEntryAction: View {
     @Environment(AutoTypeCoordinator.self) private var coordinator: AutoTypeCoordinator?
 
     var body: some View {
-        if let coordinator, viewModel.sessionKey != nil {
+        if let coordinator, viewModel.sessionKey != nil, let menu = viewModel.autoTypeMenu(forEntryID: entryID) {
             let isEnabled = viewModel.isAutoTypeEnabled(forEntryID: entryID)
-            switch placement {
-            case .contextMenu:
-                Button("Perform Auto-Type") {
-                    coordinator.start(entryID: entryID, in: viewModel)
+            Group {
+                switch placement {
+                case .contextMenu:
+                    Menu("Perform Auto-Type") {
+                        items(menu, coordinator: coordinator)
+                    }
+                case .toolbar:
+                    Menu {
+                        items(menu, coordinator: coordinator)
+                    } label: {
+                        Label("Perform Auto-Type", systemImage: "keyboard")
+                    } primaryAction: {
+                        coordinator.start(entryID: entryID, in: viewModel)
+                    }
                 }
-                .disabled(coordinator.isRunning || isEnabled == false)
-                .help(isEnabled ? Text("Perform Auto-Type") : Text(AutoTypeFailure.disabledReason))
-                .accessibilityIdentifier("entry-row.auto-type-context")
-            case .toolbar:
-                Button {
-                    coordinator.start(entryID: entryID, in: viewModel)
-                } label: {
-                    Label("Perform Auto-Type", systemImage: "keyboard")
-                }
-                .disabled(coordinator.isRunning || isEnabled == false)
-                .help(isEnabled ? Text("Perform Auto-Type") : Text(AutoTypeFailure.disabledReason))
-                .accessibilityIdentifier("entry-detail.auto-type")
             }
+            .disabled(coordinator.isRunning || isEnabled == false)
+            .help(isEnabled ? Text("Perform Auto-Type") : Text(AutoTypeFailure.disabledReason))
+            .accessibilityIdentifier(placement.identifier)
         }
+    }
+
+    @ViewBuilder
+    private func items(_ menu: AutoTypeMenu, coordinator: AutoTypeCoordinator) -> some View {
+        item(menu.effective, coordinator: coordinator)
+        Divider()
+        ForEach(menu.fields) { field in
+            item(field, coordinator: coordinator)
+        }
+    }
+
+    private func item(_ item: AutoTypeMenu.Item, coordinator: AutoTypeCoordinator) -> some View {
+        Button {
+            coordinator.start(entryID: entryID, in: viewModel, sequence: item.sequence)
+        } label: {
+            Text(verbatim: item.title)
+        }
+        .disabled(item.isEnabled == false)
+        .accessibilityIdentifier("\(placement.identifier).\(item.id)")
     }
 }
 

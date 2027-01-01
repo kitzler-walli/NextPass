@@ -141,6 +141,63 @@ final class AutoTypePlanTests: XCTestCase {
         }
     }
 
+    // MARK: - Menu
+
+    func testMenuLeadsWithTheEffectiveSequenceThenSingleFields() throws {
+        var entry = try makeEntry(username: "ada", password: "hunter2")
+        entry.url = "https://example.com"
+        entry.autoType = KPAutoType(defaultSequence: "{PASSWORD}{TAB}{USERNAME}")
+
+        let menu = entry.autoTypeMenu(groupChain: [KPGroup(name: "Root")])
+
+        XCTAssertEqual(menu.effective.title, "{PASSWORD}{TAB}{USERNAME}")
+        XCTAssertNil(menu.effective.sequence)
+        XCTAssertTrue(menu.effective.isEnabled)
+        XCTAssertEqual(
+            menu.fields.map(\.sequence),
+            ["{USERNAME}", "{USERNAME}{ENTER}", "{PASSWORD}", "{PASSWORD}{ENTER}", "{URL}", "{URL}{ENTER}"]
+        )
+        XCTAssertEqual(
+            menu.fields.map(\.id),
+            ["username", "username-enter", "password", "password-enter", "url", "url-enter"]
+        )
+        XCTAssertTrue(menu.fields.allSatisfy(\.isEnabled))
+    }
+
+    func testMenuDisablesItemsForEmptyFields() throws {
+        let entry = try makeEntry(password: "hunter2")
+
+        let menu = entry.autoTypeMenu(groupChain: [KPGroup(name: "Root")])
+
+        XCTAssertEqual(menu.effective.title, "{PASSWORD}{ENTER}")
+        XCTAssertEqual(menu.fields.filter(\.isEnabled).map(\.id), ["password", "password-enter"])
+    }
+
+    func testMenuOffersTheVerificationCodeOnlyWhenTheEntryHasOne() throws {
+        var entry = try makeEntry(username: "ada")
+        XCTAssertFalse(entry.autoTypeMenu(groupChain: []).fields.contains { $0.id == "totp" })
+
+        entry.totpConfig = TOTPConfig(secret: try EncryptedValue.encrypt("GEZDGNBVGY3TQOJQ", using: sessionKey))
+        let ids = entry.autoTypeMenu(groupChain: []).fields.map(\.id)
+        XCTAssertEqual(ids, ["username", "username-enter", "password", "password-enter", "totp", "url", "url-enter"])
+    }
+
+    func testMenuForAnEmptyEntryHasNothingEnabled() throws {
+        let menu = try makeEntry().autoTypeMenu(groupChain: [KPGroup(name: "Root")])
+
+        XCTAssertEqual(menu.effective.title, "{USERNAME}{TAB}{PASSWORD}{ENTER}")
+        XCTAssertFalse(menu.effective.isEnabled)
+        XCTAssertFalse(menu.fields.contains(where: \.isEnabled))
+    }
+
+    func testMenuItemsParse() throws {
+        var entry = try makeEntry(username: "ada", password: "hunter2")
+        entry.totpConfig = TOTPConfig(secret: try EncryptedValue.encrypt("GEZDGNBVGY3TQOJQ", using: sessionKey))
+        for item in entry.autoTypeMenu(groupChain: []).fields {
+            XCTAssertNoThrow(try AutoTypeSequenceParser.parse(try XCTUnwrap(item.sequence)))
+        }
+    }
+
     // MARK: - Plan building
 
     func testNewlinesAndTabsInValuesTypeKeys() throws {

@@ -4,6 +4,8 @@ NextPass is a modified version of [KeeForge](https://github.com/KeeForge/KeeForg
 
 ## Unreleased
 
+- Mac: Perform Auto-Type is now a menu, as in KeePassXC. Besides the entry's own sequence you can type just the username, password, verification code or address, with or without Enter.
+
 ## v1.22.0 (2026-12-31)
 
 - New Settings → Display → Sidebar switches, as in Finder: choose whether All Entries, Verification Codes, Tags and Recycle Bin appear alongside your groups, in the sidebar on Mac and iPad and at the top of the database on iPhone. All Entries and Verification Codes are new lists that gather entries from every group; both are off by default. The Verification Codes list shows each entry's current code and countdown right in the row (#3, #4).

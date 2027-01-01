@@ -6,7 +6,7 @@ Auto-Type types an entry's credentials into the app that was active before NextP
 
 ## Path of one Auto-Type
 
-Menu ⇧⌘V / row context menu / detail toolbar → `AutoTypeCoordinator.start(entryID:in:)` → `perform(entry:groupChain:fields:)`:
+Menu ⇧⌘V / row context menu / detail toolbar → `AutoTypeCoordinator.start(entryID:in:)` (a submenu item of `AutoTypeMenu` passes its own one-field `sequence`) → `perform(entry:groupChain:fields:)`:
 
 1. Enabled: `KPEntry.isAutoTypeEnabled(groupChain:)` (nearest explicit group value wins). The actions are already disabled for such entries (`DatabaseViewModel.isAutoTypeEnabled(forEntryID:)`); `perform` re-checks and reports `.disabled`.
 2. Sequence: `AutoTypeSequence.effective(for:groupChain:)` — entry `DefaultSequence`, else the nearest group's, else `defaultSequence(for:)` — parsed by `AutoTypeSequenceParser`. Parse errors and `{S:…}` naming a missing field are reported before anything else happens. Empty → "nothing to type".
@@ -31,7 +31,7 @@ Matching (`AutoTypeMatcher`, pure): candidates are entries with Auto-Type effect
 
 ## Files
 
-- `AutoTypePlan.swift` — `AutoTypeSequence` (secret-free tokens, effective-sequence resolution, the Touch ID rule), `AutoTypePlan` (resolved steps: text, key + modifiers, delay, set-key-delay), `AutoTypeFieldResolver`.
+- `AutoTypePlan.swift` — `AutoTypeSequence` (secret-free tokens, effective-sequence resolution, the Touch ID rule), `AutoTypePlan` (resolved steps: text, key + modifiers, delay, set-key-delay), `AutoTypeFieldResolver`, and `AutoTypeMenu` (`KPEntry.autoTypeMenu(groupChain:)`, the Perform Auto-Type submenu).
 - `AutoTypeSequenceParser.swift` — KeePassXC's grammar: field placeholders, `{S:name}`, named keys and `{KEY n}` repeats (≤ 100), `{DELAY n}` (≤ 10 s), `{DELAY=n}` (≤ 500 ms), `+ ^ % #` (Shift, Control, Option, Command) on the next key or character, `~` as Enter, literal escapes, `{CLEARFIELD}` (⌘A, Backspace). Case-insensitive; unknown and out-of-scope placeholders are `AutoTypeSequenceError`s with a position.
 - `AutoTypeKeyboardLayout.swift` — reverse lookup built from `UCKeyTranslate` over keycodes 0–127 with no modifier, Shift, Option, Option-Shift (dead keys skipped; plainest combination wins). Text goes out on its real keycode with the Unicode string attached, so remote-desktop and VM clients that read keycodes get the right key; characters with no key (emoji, CJK) fall back to keycode 0 + Unicode string. Modified characters (`^a`, `#z`) use the same table. Named keys use fixed `kVK_*` codes (Insert is `kVK_Help`). The table is injectable (`init(translate:)`) for tests.
 - `AutoTypeEventPoster.swift` — `AutoTypeEventPosting` and the `CGEvent` poster: posts a layout keystroke (keycode, modifier flags, optional Unicode string) to the session tap, with explicit `flagsChanged` presses of the modifier keys around it (RDP/VM clients track modifier state from those). Modifier releases run in a `defer`, so a failed send never leaves one held; the event sink is injectable (`init(send:)`).

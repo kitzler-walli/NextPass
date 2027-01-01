@@ -115,7 +115,48 @@ struct AutoTypeSequence: Sendable, Equatable {
     }
 }
 
+/// The Perform Auto-Type submenu, as in KeePassXC: the effective sequence,
+/// then fixed sequences that type a single field.
+struct AutoTypeMenu: Sendable, Equatable {
+    struct Item: Sendable, Equatable, Identifiable {
+        /// Identifier suffix, stable across entries.
+        let id: String
+        /// The sequence as written; it is also the item's title.
+        let title: String
+        /// What to type; nil types the entry's effective sequence.
+        let sequence: String?
+        let isEnabled: Bool
+    }
+
+    let effective: Item
+    let fields: [Item]
+}
+
 extension KPEntry {
+    func autoTypeMenu(groupChain: [KPGroup]) -> AutoTypeMenu {
+        let custom = effectiveAutoTypeSequence(groupChain: groupChain)
+        let effective = AutoTypeMenu.Item(
+            id: "sequence",
+            title: custom ?? EntryAutoTypeForm.builtInSequence(username: username, hasPassword: hasPassword),
+            sequence: nil,
+            isEnabled: custom != nil || AutoTypeSequence.defaultSequence(for: self).isEmpty == false
+        )
+
+        func pair(_ id: String, _ placeholder: String, _ isEnabled: Bool) -> [AutoTypeMenu.Item] {
+            [
+                AutoTypeMenu.Item(id: id, title: placeholder, sequence: placeholder, isEnabled: isEnabled),
+                AutoTypeMenu.Item(id: "\(id)-enter", title: "\(placeholder){ENTER}", sequence: "\(placeholder){ENTER}", isEnabled: isEnabled),
+            ]
+        }
+        var fields = pair("username", "{USERNAME}", username.isEmpty == false)
+            + pair("password", "{PASSWORD}", hasPassword)
+        if hasTOTP {
+            fields.append(AutoTypeMenu.Item(id: "totp", title: "{TOTP}", sequence: "{TOTP}", isEnabled: true))
+        }
+        fields += pair("url", "{URL}", url.isEmpty == false)
+        return AutoTypeMenu(effective: effective, fields: fields)
+    }
+
     /// The custom field `{S:name}` refers to: an exact match, else the only
     /// case-insensitive one (KeePass matches placeholders case-insensitively).
     func autoTypeCustomFieldKey(named name: String) -> String? {

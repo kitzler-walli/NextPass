@@ -1379,6 +1379,15 @@ final class DatabaseViewModel {
         _ = contentRevision
         return currentRootGroup?.isAutoTypeEnabled(forEntryID: entryID) ?? false
     }
+
+    /// The Perform Auto-Type submenu for the entry; nil for an unknown entry.
+    func autoTypeMenu(forEntryID entryID: UUID) -> AutoTypeMenu? {
+        _ = contentRevision
+        guard let chain = currentRootGroup?.groupChain(toEntryID: entryID),
+              let entry = chain.last?.entries.first(where: { $0.id == entryID })
+        else { return nil }
+        return entry.autoTypeMenu(groupChain: chain)
+    }
     #endif
 
     private func currentFieldReferenceResolver() -> FieldReferenceResolver {
